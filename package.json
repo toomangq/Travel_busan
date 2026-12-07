@@ -1,0 +1,31 @@
+{
+  "name": "travel-busan",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "data:import": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/excel/import.mjs",
+    "data:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/excel/export.mjs",
+    "predev": "npm run data:import",
+    "dev": "next dev",
+    "prebuild": "npm run data:import",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "exceljs": "^4.4.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

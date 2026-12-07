@@ -1,0 +1,47 @@
+## Travel Busan (부산 여행 설명 서비스)
+
+## 프로젝트 개요
+부산의 지도 중 명소를 표시해서 그 명소를 클릭하면 카드 형태의 정보가 보이는 서비스
+각 카드 형태의 자료는 사진정보, 특징, 추천도, 주소, 위치정보 를 포함
+
+## 기술 스택
+- Next.js 16 (App Router)
+- Tailwind CSS
+- MongoDB Atlas (클릭 수 저장)
+- Vercel (배포)
+
+## 주요 기능
+- 명소 Searching 기능
+- 각 명소를 지역으로 선택하는 선택 Tree
+- 지도를 확대해서 각 명소를 클릭하는 기능
+- 최종 위의 방법으로 클릭하면 카드형태의 정보가 팝업 형태로 뜨는 기능
+
+## 코드 규칙
+- TypeScript 사용
+- 컴포넌트는 src/components/ 아래에 작성
+- 환경 변수는 .env.local에 저장 (절대 커밋하지 않음)
+- 모바일 우선 반응형 디자인
+
+## 지도
+- 지도 API를 사용하지 않음. `2025_BUSANMAP.pdf` 1페이지(부산관광지도)에서 해안선·녹지를 추출해 일러스트 풍 SVG로 다시 그림
+- 좌표계: viewBox `0 0 1600 1446` (PDF 1페이지 좌표 pt 기준 x-290, y-28). 명소·구 이름도 같은 좌표계
+- 데이터: `src/data/busanMapPaths.ts`(해안선·녹지), `attractions.ts`(PDF 색인 목록 165곳), `districts.ts`(15구 1군), `categories.ts`(색인 분류 13개·색)
+- 명소 데이터의 원본은 엑셀 `data/attractions.xlsx`(시트: 명소·분류·사용법). `src/data/attractions.ts`는 `npm run data:import`(`scripts/excel/import.mjs`)가 만드는 자동 생성 파일이라 직접 고치지 말 것 — 좌표 수정도 엑셀에서. `predev`/`prebuild`에서 자동 실행됨. 엑셀 열 구성은 `scripts/excel/schema.mjs`. 코드로 고친 내용을 엑셀에 되돌릴 때만 `npm run data:export -- --force`
+- 카드(AttractionPopup) 순서: 분류 → 제목 → 정사각형 사진(+사진 출처) → 추천도 → 특징 → 주소·전화 → 카카오맵 링크(위도·경도). 주소·위경도 초기값은 카카오 장소 검색 결과. 원본 지도 격자(구역)는 엑셀에만 두고 카드에는 표시하지 않음
+- 명소 사진: `public/images/attractions/<명소 이름>.jpg|jpeg|png|webp`. 엑셀 '사진' 칸이 비어 있으면 `data:import`가 이 파일을 자동으로 찾음(파일 이름 규칙은 `scripts/excel/schema.mjs`의 `photoBase`). 사진만 같은 이름으로 바꿔 넣으면 카드 사진이 바뀜
+- 사진 수집: `scripts/photos/fetch-photos.mjs` — 한국관광공사 TourAPI(`.env.local`의 `TOURAPI_KEY`, 공공누리) 먼저, 없으면 위키미디어 공용(자유 라이선스, 한국어 위키백과 대표 사진). 저작권 때문에 일반 웹 검색 사진은 쓰지 않음. 출처는 엑셀 '사진 출처'에 기록해 카드에 표시. 받은 사진의 해시를 `photo-results.json`에 남겨, 직접 바꿔 넣은 사진은 덮어쓰지 않음. 엉뚱한 사진은 같은 파일에 `rejected: true`(모든 출처) 또는 `wikiRejected: true`로 표시해 다시 받지 않음. TourAPI 검색은 띄어쓰기를 구분하고 "갤럭시 OO백화점"처럼 안쪽 매장이 잡히므로, 이름 앞뒤에 지역명 외의 말이 붙은 결과는 받지 않음(`isSubPlace`)
+- 명소 좌표 출처: PDF 1페이지 이름표 위치 → 없으면 2페이지 확대 지도에서 변환 → 그래도 없으면 주변 지명으로 추정(`approximate: true`, 17곳)
+- 위치 검증: `scripts/verify-locations/` (카카오 로컬 API `fetch-kakao.mjs`(키: `.env.local`의 `KAKAO_REST_API_KEY`) 또는 OpenStreetMap `fetch-osm.mjs` 조회 → `analyze.mjs --source kakao|osm`으로 비교). 네이버 검색 API는 신규 앱 등록 목록에 없어 사용 못 함. 관광지도 자체가 도심을 과장한 그림 지도라 실제 좌표와 30~40 정도 차이는 정상. 기준은 원본 PDF의 아이콘 위치이고, 큰 차이가 나면 원본과 겹쳐 보고 판단할 것
+- 컴포넌트: `src/components/map/` — BusanMap(본체), AttractionLayer(마커·이름표 겹침 처리), AttractionPopup, MapDecorations, useMapViewport(확대/이동)
+- 주요 명소: 엑셀 '주요 명소' 열(Y, 원본 PDF 색인에서 형광펜 표시한 41곳). 지도에서 큰 원+흰 별 마커, 파란 이름표(`FEATURED_COLOR`, 이름표 배치 우선), 카드 제목도 파란색+오른쪽 '★ 추천' 배지
+- 확대 단계: 축소 상태에서는 구·군 이름만, 화면 1px당 지도 0.85단위보다 확대하면 마커+이름표 (`AttractionLayer.tsx`의 `MARKER_U`/`LABEL_U`)
+- 글자·테두리는 확대 배율과 관계없이 화면에서 일정한 크기가 되도록 `u`(1px당 지도 단위)를 곱해서 그림
+- 도로: `src/data/busanRoads.ts`(일반 도로·큰 도로, 육지 위만). `scripts/map-extract/roads.mjs`가 PDF 벡터 선(회색 #9b9c9f 0.35pt = 일반 도로 중심선, 주황 #ff9358 1.15pt·#ffba75 2.3pt = 큰 도로)에서 뽑음. 흰 선은 글자 테두리와 섞여 있어 안 씀. 큰 도로가 낙동강을 건너는 짧은 물 위 구간(x≤760, 길이≤90)은 끊지 않고 이어 `ROAD_BRIDGE_PATH`로 다리 상판을 그림. 지도에서는 녹지 위·장식 아래에 여린 색으로 그림. 수영강·온천천(`busanRivers.ts`)을 따라 달리는 도로는 `pushFromRivers`가 강변(강 폭/2 + 4~4.5)으로 밀어내고, 짧게 건너는 곳은 다리(큰 도로 `ROAD_BRIDGE_PATH`, 일반 도로 길이 30 이하 `ROAD_MINOR_BRIDGE_PATH`)로 그림. 강 좌표를 바꾸면 `roads.mjs`를 다시 실행
+- 도시철도: `src/data/busanSubway.ts`(노선 6개 선 + 역 127곳). `scripts/map-extract/subway.mjs`가 PDF의 1.15pt 노선 색 선과 역 원 안의 번호 글자(글꼴 g_d0_f8)에서 뽑음. 환승역(태극 기호)은 번호가 없어 스크립트의 `TRANSFERS` 표(원본 오른쪽 아래 노선도 기준)로 채움("119·219"처럼 노선별 번호). 원본 오타(경전철 불암이 109로 인쇄)는 `LABEL_FIX`로 110. 그리기는 `SubwayLayer.tsx` — 노선 선은 도로 묶음 바로 위에 흐린 노선 색, 역 점은 `STATION_U`(0.85)보다, 역 번호는 `STATION_LABEL_U`(0.42)보다 확대하면 보임. 역 이름은 스크립트의 `NAMES` 표(노선도 기준, 노선도 글자에 있는지 자동 확인) → 번호가 보이는 단계에서 역에 커서를 대면(모바일은 탭, 2.5초 뒤 닫힘) `StationTooltip` 말풍선으로 "OO역 + 노선"
+- 동백섬·해운대 해변(페이지 2x 좌표 x 2760~3000, y 1620~1860)은 원본에서 연한 확대 박스로 덧칠돼 있고 섬 목이 좁아 일반 처리(close 7)로는 바다로 메워짐 → `seg.cjs`에서 이 구역만 색으로 따로 분류(파랑=바다, 분홍·베이지·초록빛=육지, 흰 글씨·도로는 가까운 쪽)
+- 강줄기: 수영강·온천천은 원본에서 가늘고 도로·글씨에 가려 육지 구멍으로는 조각난 가짜 호수가 됨 → `seg.cjs`의 `NO_WATER` 상자에서 물을 지우고, `src/data/busanRivers.ts`(원본 강 그림을 따라 손으로 짚은 중심선·폭)로 따로 그림. 육지 모양(`land-clip`)으로 잘라 바다·회동수원지와 이어짐. 강물은 바다와 같은 그라데이션(`#sea`, 지도 좌표 기준)으로 칠하고, 강 자리는 육지·해안선을 마스크(`river-cut`)로 비우며, 강어귀(`RIVER_MOUTHS`) 둘레는 해안 물결·밝은 테두리·그림자를 흐리게 지워(`mouth-cut`) 강과 바다 사이에 경계선이 안 생김. 강 좌표를 바꾸면 `RIVER_MOUTHS`(중심선이 해안선과 만나는 점)도 다시 구할 것. 센텀 쪽 명소(영화의전당·신세계·롯데 센텀·APEC나루공원·뮤지엄원)는 실제처럼 강 동쪽에 둠
+- 명소 마커는 육지 위에 있어야 함(다리·케이블카·구름다리·스카이워크·요트경기장 제외). 해안선을 바꾸면 바다 위로 밀린 명소가 없는지 다시 확인하고, 좌표는 엑셀에서 고칠 것. 강변 명소는 가장 가까운 육지가 강 건너편일 수 있으니 방향을 확인
+- 추출 스크립트: `scripts/map-extract/` (pdfjs-dist, @napi-rs/canvas, sharp, potrace 필요 — 프로젝트 의존성 아님)
+
+## 폰트
+- Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴

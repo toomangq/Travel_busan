@@ -1,0 +1,15 @@
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { createCanvas } from '@napi-rs/canvas';
+import fs from 'fs';
+const [,, file, pageNo, scale, out] = process.argv;
+const data = new Uint8Array(fs.readFileSync(file));
+const doc = await getDocument({ data, cMapUrl: './node_modules/pdfjs-dist/cmaps/', cMapPacked: true, standardFontDataUrl: './node_modules/pdfjs-dist/standard_fonts/' }).promise;
+console.log('pages', doc.numPages);
+const page = await doc.getPage(Number(pageNo));
+const vp0 = page.getViewport({ scale: 1 });
+console.log('size pt', vp0.width, vp0.height);
+const vp = page.getViewport({ scale: Number(scale) });
+const canvas = createCanvas(Math.round(vp.width), Math.round(vp.height));
+await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, canvas }).promise;
+fs.writeFileSync(out, canvas.toBuffer('image/png'));
+console.log('wrote', out, canvas.width, canvas.height);

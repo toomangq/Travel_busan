@@ -1,0 +1,231 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ATTRACTIONS } from "@/data/attractions";
+import { GREEN_PATH, LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from "@/data/busanMapPaths";
+import { RIVER_MOUTHS, RIVERS, riverPath } from "@/data/busanRivers";
+import { ROAD_BRIDGE_PATH, ROAD_MAJOR_PATH, ROAD_MINOR_BRIDGE_PATH, ROAD_MINOR_PATH } from "@/data/busanRoads";
+import { DISTRICTS } from "@/data/districts";
+import type { SubwayStation } from "@/data/busanSubway";
+import type { Attraction } from "@/types/attraction";
+import AttractionLayer, { MARKER_U } from "./AttractionLayer";
+import AttractionPopup from "./AttractionPopup";
+import { Compass, LandDecorations, SeaDecorations, SkyDecorations } from "./MapDecorations";
+import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
+import { useMapViewport } from "./useMapViewport";
+
+/** 바다 사각형 (지도보다 넉넉히) */
+const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000 };
+const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
+
+export default function BusanMap() {
+  const { containerRef, svgRef, cam, size, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, wasDrag, handlers } =
+    useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
+  const [selected, setSelected] = useState<Attraction | null>(null);
+  // 커서를 댄(터치는 탭한) 역 → 역 이름 말풍선
+  const [station, setStation] = useState<{ s: SubwayStation; touch: boolean } | null>(null);
+  const hoverStation = useCallback((s: SubwayStation | null, touch = false) => setStation(s ? { s, touch } : null), []);
+  useEffect(() => {
+    if (!station?.touch) return;
+    const t = setTimeout(() => setStation(null), 2500); // 터치로 띄운 말풍선은 잠시 뒤 닫음
+    return () => clearTimeout(t);
+  }, [station]);
+
+  const u = cam.u;
+  // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환
+  /** 축소 상태 기준 굵기(지도 단위)와, 확대했을 때 화면에서의 최대 굵기(px) 중 작은 값 */
+  const px = (base: number, maxPx: number) => Math.min(base, maxPx * u);
+  const dotScale = Math.min(1, u);
+  const districtOpacity = Math.min(1, Math.max(0, (u - (MARKER_U - 0.05)) / 0.15));
+
+  const select = (a: Attraction) => {
+    setSelected(a);
+    flyTo(a.x, a.y, Math.min(u, 0.5));
+  };
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-[#7cc8ec]">
+      <svg
+        ref={svgRef}
+        viewBox={viewBox}
+        preserveAspectRatio="xMidYMid meet"
+        className={`block h-full w-full touch-none select-none outline-none cursor-grab active:cursor-grabbing transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
+        role="application"
+        aria-label="부산 일러스트 지도. 드래그로 이동, 휠이나 두 손가락으로 확대·축소"
+        tabIndex={0}
+        {...handlers}
+      >
+        <defs>
+          {/* 바다 색. 강물도 같은 그라데이션을 써서 강어귀에서 색이 이어지게 지도 좌표 기준으로 둠 (예전 바다 사각형 기준 70%·70%·80%와 같음) */}
+          <radialGradient
+            id="sea"
+            gradientUnits="userSpaceOnUse"
+            cx={SEA_RECT.x + SEA_RECT.w * 0.7}
+            cy={SEA_RECT.y + SEA_RECT.h * 0.7}
+            r={SEA_RECT.w * 0.8}
+            gradientTransform={`translate(0 ${SEA_RECT.y + SEA_RECT.h * 0.7}) scale(1 ${SEA_RECT.h / SEA_RECT.w}) translate(0 ${-(SEA_RECT.y + SEA_RECT.h * 0.7)})`}
+          >
+            <stop offset="0%" stopColor="#5bb4e5" />
+            <stop offset="100%" stopColor="#8fd5f2" />
+          </radialGradient>
+          <pattern id="land-dots" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform={`scale(${dotScale})`}>
+            <circle cx="6" cy="6" r="1.6" fill="#f0d9b0" />
+            <circle cx="20" cy="20" r="1.6" fill="#f0d9b0" />
+          </pattern>
+          <pattern id="green-dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform={`scale(${dotScale})`}>
+            <circle cx="5" cy="5" r="2" fill="#86c46d" />
+            <circle cx="16" cy="15" r="2" fill="#86c46d" />
+          </pattern>
+          {/* 강줄기 자리: 육지·해안선을 비워 강과 바다(호수)가 이어지게 */}
+          <mask id="river-cut" maskUnits="userSpaceOnUse" x={SEA_RECT.x} y={SEA_RECT.y} width={SEA_RECT.w} height={SEA_RECT.h}>
+            <rect x={SEA_RECT.x} y={SEA_RECT.y} width={SEA_RECT.w} height={SEA_RECT.h} fill="#fff" />
+            {RIVERS.map((r) => (
+              <path key={r.name} d={riverPaths[r.name]} fill="none" stroke="#000" strokeWidth={r.width} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+          </mask>
+          {/* 강어귀 둘레: 해안 물결·밝은 테두리·그림자를 흐리게 지움 */}
+          <filter id="mouth-blur" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+          <mask id="mouth-cut" maskUnits="userSpaceOnUse" x={SEA_RECT.x} y={SEA_RECT.y} width={SEA_RECT.w} height={SEA_RECT.h}>
+            <rect x={SEA_RECT.x} y={SEA_RECT.y} width={SEA_RECT.w} height={SEA_RECT.h} fill="#fff" />
+            <g filter="url(#mouth-blur)">
+              {RIVER_MOUTHS.map((m) => (
+                <circle key={m.name} cx={m.x} cy={m.y} r={m.r} fill="#000" />
+              ))}
+            </g>
+          </mask>
+          {/* 강줄기를 육지 안에서만 그리기 위한 육지 모양 */}
+          <clipPath id="land-clip">
+            <path d={LAND_PATH} clipRule="evenodd" />
+          </clipPath>
+        </defs>
+
+        {/* 바다 */}
+        <rect x={SEA_RECT.x} y={SEA_RECT.y} width={SEA_RECT.w} height={SEA_RECT.h} fill="url(#sea)" />
+        <SeaDecorations />
+
+        {/* 강줄기 자리는 비움 (강과 바다가 만나는 곳에 해안선이 생기지 않게) */}
+        <g mask="url(#river-cut)">
+          <g mask="url(#mouth-cut)">
+            {/* 해안 물결(흰 거품 테두리) */}
+            <path className="map-foam" d={LAND_PATH} fill="none" stroke="#ffffff" strokeWidth={px(26, 18)} strokeLinejoin="round" opacity="0.45" />
+            <path d={LAND_PATH} fill="none" stroke="#bfe9fb" strokeWidth={px(12, 9)} strokeLinejoin="round" />
+            {/* 육지 그림자 */}
+            <path d={LAND_PATH} fill="#2d6f96" fillRule="evenodd" opacity="0.35" transform={`translate(${px(7, 5)} ${px(11, 7)})`} />
+          </g>
+          {/* 육지 본체 → 질감 */}
+          <path d={LAND_PATH} fill="#fff1d6" fillRule="evenodd" stroke="#4a3426" strokeWidth={px(4, 3)} strokeLinejoin="round" />
+          <path d={LAND_PATH} fill="url(#land-dots)" fillRule="evenodd" />
+        </g>
+
+        {/* 녹지(산·공원) */}
+        <path d={GREEN_PATH} fill="#a6dc86" stroke="#6fae58" strokeWidth={px(3, 2)} strokeLinejoin="round" />
+        <path d={GREEN_PATH} fill="url(#green-dots)" />
+
+        {/* 강줄기 (수영강·온천천): 테두리 → 물. 바다·호수와 만나는 끝은 육지 모양으로 잘라 이어지게 */}
+        <g clipPath="url(#land-clip)" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden="true">
+          {RIVERS.map((r) => (
+            <path key={r.name} d={riverPaths[r.name]} stroke="#4a3426" strokeWidth={r.width + 2 * px(2, 1.5)} />
+          ))}
+          {RIVERS.map((r) => (
+            <path key={r.name} d={riverPaths[r.name]} stroke="url(#sea)" strokeWidth={r.width} />
+          ))}
+          {/* 물빛 (강어귀에서는 흐려지며 사라짐) */}
+          <g mask="url(#mouth-cut)">
+            {RIVERS.map((r) => (
+              <path key={r.name} d={riverPaths[r.name]} stroke="#bfe9fb" strokeWidth={r.width * 0.28} opacity="0.6" />
+            ))}
+          </g>
+        </g>
+
+        {/* 도로 (원본 지도의 도로를 여리게) */}
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" aria-hidden="true">
+          {/* 일반 도로가 수영강·온천천을 건너는 작은 다리: 테두리 → 상판 → 도로 */}
+          <path d={ROAD_MINOR_BRIDGE_PATH} stroke="#4a3426" strokeWidth={px(4.2, 4.6)} strokeLinecap="butt" opacity="0.7" />
+          <path d={ROAD_MINOR_BRIDGE_PATH} stroke="#fff6e3" strokeWidth={px(2.6, 3)} strokeLinecap="butt" />
+          <path d={ROAD_MINOR_PATH} stroke="#d9bf94" strokeWidth={px(1.3, 1.8)} opacity="0.55" />
+          {/* 큰 도로가 강(낙동강·수영강)을 건너는 다리: 테두리 → 상판 */}
+          <path d={ROAD_BRIDGE_PATH} stroke="#4a3426" strokeWidth={px(6.5, 7)} strokeLinecap="butt" opacity="0.8" />
+          <path d={ROAD_BRIDGE_PATH} stroke="#fff6e3" strokeWidth={px(4.2, 4.6)} strokeLinecap="butt" />
+          <path d={ROAD_MAJOR_PATH} stroke="#f3a86b" strokeWidth={px(2.6, 3.4)} opacity="0.5" />
+        </g>
+
+        {/* 도시철도 노선 (도로처럼 여리게) */}
+        <SubwayLines px={px} />
+
+        <LandDecorations />
+
+        {/* 구·군 이름 (화면에서 일정한 크기) */}
+        {districtOpacity > 0 && (
+          <g style={{ opacity: districtOpacity }} pointerEvents="none" aria-hidden="true">
+            {DISTRICTS.map((d) => (
+              <text
+                key={d.name}
+                x={d.x}
+                y={d.y}
+                dy="0.35em"
+                textAnchor="middle"
+                fontSize={(size.w < 480 ? 13 : 16) * u}
+                fontWeight={800}
+                letterSpacing={0.5 * u}
+                fill="#4a3426"
+                stroke="#fffaf0"
+                strokeWidth={4.5 * u}
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              >
+                {d.name}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {/* 역 점·역 번호 (확대했을 때만) */}
+        <SubwayStations u={u} onHover={hoverStation} />
+
+        <SkyDecorations />
+
+        <AttractionLayer
+          attractions={ATTRACTIONS}
+          cam={cam}
+          size={size}
+          selectedId={selected?.id ?? null}
+          onSelect={select}
+          wasDrag={wasDrag}
+        />
+
+        {station && u < STATION_LABEL_U && <StationTooltip s={station.s} cam={cam} size={size} />}
+
+        <Compass x={1500} y={1340} />
+      </svg>
+
+      {/* 확대/축소 컨트롤 */}
+      <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
+        {[
+          { label: "확대", text: "+", onClick: zoomIn },
+          { label: "축소", text: "−", onClick: zoomOut },
+          { label: "전체 보기", text: "⟲", onClick: reset },
+        ].map((b) => (
+          <button
+            key={b.label}
+            type="button"
+            aria-label={b.label}
+            title={b.label}
+            onClick={b.onClick}
+            className="grid h-11 w-11 place-items-center rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] text-2xl font-bold leading-none text-[#4a3426] shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] max-[480px]:h-10 max-[480px]:w-10 max-[480px]:text-xl"
+          >
+            {b.text}
+          </button>
+        ))}
+      </div>
+
+      <div className="pointer-events-none absolute left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-full border-2 border-[#4a3426] bg-[#fffaf0]/90 px-3 py-1 text-xs font-bold text-[#4a3426] sm:text-sm max-[480px]:left-2">
+        x{zoom.toFixed(1)}
+        {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
+      </div>
+
+      {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
+    </div>
+  );
+}

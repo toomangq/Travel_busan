@@ -1,0 +1,1542 @@
+{
+ "p001": {
+  "name": "용두산공원",
+  "result": {
+   "score": 1,
+   "title": "용두산공원",
+   "category": "leisure/park",
+   "address": "용두산공원, 37-55, 광복동, 중구, 부산광역시, 대한민국",
+   "lat": 35.1004923,
+   "lng": 129.0326268,
+   "query": "용두산공원"
+  }
+ },
+ "p002": {
+  "name": "UN기념공원",
+  "result": {
+   "score": 0.85,
+   "title": "재한국 국제연합 기념공원",
+   "category": "leisure/park",
+   "address": "재한국 국제연합 기념공원, 대연4동, 남구, 부산광역시, 대한민국",
+   "lat": 35.1276823,
+   "lng": 129.0976635,
+   "query": "재한유엔기념공원"
+  }
+ },
+ "p003": {
+  "name": "을숙도생태공원",
+  "result": null
+ },
+ "p004": {
+  "name": "삼락생태공원",
+  "result": null
+ },
+ "p005": {
+  "name": "대저생태공원",
+  "result": {
+   "score": 1,
+   "title": "대저생태공원",
+   "category": "place/square",
+   "address": "대저생태공원, 대저1동, 강서구, 부산광역시, 대한민국",
+   "lat": 35.2107449,
+   "lng": 128.9889401,
+   "query": "대저생태공원"
+  }
+ },
+ "p006": {
+  "name": "온천천시민공원",
+  "result": {
+   "score": 0.85,
+   "title": "안락 온천천시민공원",
+   "category": "leisure/park",
+   "address": "안락 온천천시민공원, 안락2동, 동래구, 부산광역시, 대한민국",
+   "lat": 35.1914271,
+   "lng": 129.1015836,
+   "query": "온천천시민공원"
+  }
+ },
+ "p007": {
+  "name": "부산시민공원",
+  "result": {
+   "score": 1,
+   "title": "부산시민공원",
+   "category": "leisure/park",
+   "address": "부산시민공원, 부전1동, 부산진구, 부산광역시, 대한민국",
+   "lat": 35.1689195,
+   "lng": 129.057338,
+   "query": "부산시민공원"
+  }
+ },
+ "p008": {
+  "name": "금강공원",
+  "result": {
+   "score": 1,
+   "title": "금강공원",
+   "category": "leisure/park",
+   "address": "금강공원, 온천1동, 동래구, 부산광역시, 대한민국",
+   "lat": 35.2207289,
+   "lng": 129.0743306,
+   "query": "금강공원"
+  }
+ },
+ "p009": {
+  "name": "해운대수목원",
+  "result": {
+   "score": 1,
+   "title": "해운대수목원",
+   "category": "leisure/garden",
+   "address": "해운대수목원, 반송1동, 해운대구, 부산광역시, 대한민국",
+   "lat": 35.2275918,
+   "lng": 129.1337918,
+   "query": "해운대수목원"
+  }
+ },
+ "p010": {
+  "name": "아홉산 숲",
+  "result": null
+ },
+ "p011": {
+  "name": "치유의 숲",
+  "result": null
+ },
+ "p012": {
+  "name": "APEC 나루공원",
+  "result": {
+   "score": 1,
+   "title": "APEC 나루공원",
+   "category": "leisure/park",
+   "address": "APEC 나루공원, 우2동, 해운대구, 부산광역시, 대한민국",
+   "lat": 35.1709172,
+   "lng": 129.125296,
+   "query": "APEC 나루공원"
+  }
+ },
+ "p013": {
+  "name": "금강식물원",
+  "result": {
+   "score": 1,
+   "title": "금강식물원",
+   "category": "shop/florist",
+   "address": "금강식물원, 중앙대로, 남산동, 청룡노포동, 금정구, 부산광역시, 46214, 대한민국",
+   "lat": 35.2758239,
+   "lng": 129.0932065,
+   "query": "금강식물원"
+  }
+ },
+ "p014": {
+  "name": "송상현광장",
+  "result": {
+   "score": 1,
+   "title": "송상현광장",
+   "category": "leisure/park",
+   "address": "송상현광장, 전포2동, 부산진구, 부산광역시, 대한민국",
+   "lat": 35.1692151,
+   "lng": 129.0676928,
+   "query": "송상현광장"
+  }
+ },
+ "p015": {
+  "name": "암남공원",
+  "result": {
+   "score": 1,
+   "title": "암남공원",
+   "category": "natural/wood",
+   "address": "암남공원, 서구, 부산광역시, 대한민국",
+   "lat": 35.0580746,
+   "lng": 129.015292,
+   "query": "암남공원"
+  }
+ },
+ "p016": {
+  "name": "화명생태공원",
+  "result": {
+   "score": 1,
+   "title": "화명생태공원",
+   "category": "leisure/park",
+   "address": "화명생태공원, 북구, 부산광역시, 대한민국",
+   "lat": 35.238469,
+   "lng": 129.0054716,
+   "query": "화명생태공원"
+  }
+ },
+ "p017": {
+  "name": "화명수목원",
+  "result": {
+   "score": 1,
+   "title": "화명수목원",
+   "category": "leisure/park",
+   "address": "화명수목원, 화명2동, 북구, 부산광역시, 대한민국",
+   "lat": 35.252826,
+   "lng": 129.0418314,
+   "query": "화명수목원"
+  }
+ },
+ "p018": {
+  "name": "수영사적공원",
+  "result": {
+   "score": 1,
+   "title": "수영사적공원",
+   "category": "leisure/park",
+   "address": "수영사적공원, 수영동, 수영구, 부산광역시, 대한민국",
+   "lat": 35.1711152,
+   "lng": 129.1140212,
+   "query": "수영사적공원"
+  }
+ },
+ "p019": {
+  "name": "이기대공원",
+  "result": {
+   "score": 0.85,
+   "title": "이기대공원로",
+   "category": "highway/tertiary",
+   "address": "이기대공원로, 용호2동, 남구, 부산광역시, 48581, 대한민국",
+   "lat": 35.1135699,
+   "lng": 129.1242697,
+   "query": "이기대공원"
+  }
+ },
+ "p020": {
+  "name": "부산민주공원",
+  "result": null
+ },
+ "p021": {
+  "name": "사상근린공원",
+  "result": {
+   "score": 1,
+   "title": "사상근린공원",
+   "category": "leisure/park",
+   "address": "사상근린공원, 감전동, 사상구, 부산광역시, 대한민국",
+   "lat": 35.1594339,
+   "lng": 128.9925016,
+   "query": "사상근린공원"
+  }
+ },
+ "p022": {
+  "name": "금정산성",
+  "result": {
+   "score": 0.5714285714285714,
+   "title": "금정산서문",
+   "category": "historic/city_gate",
+   "address": "금정산서문, 산성로, 금성동, 화명2동, 금정구, 부산광역시, 46237, 대한민국",
+   "lat": 35.2514859,
+   "lng": 129.0454231,
+   "query": "금정산성"
+  }
+ },
+ "p023": {
+  "name": "동래읍성",
+  "result": {
+   "score": 1,
+   "title": "동래읍성",
+   "category": "natural/wood",
+   "address": "동래읍성, 복산동, 동래구, 부산광역시, 대한민국",
+   "lat": 35.209171,
+   "lng": 129.087844,
+   "query": "동래읍성"
+  }
+ },
+ "p024": {
+  "name": "초량이바구길",
+  "result": null
+ },
+ "p025": {
+  "name": "감천문화마을",
+  "result": {
+   "score": 1,
+   "title": "감천문화마을",
+   "category": "tourism/attraction",
+   "address": "감천문화마을, 감내1로, 감천2동, 사하구, 부산광역시, 49364, 대한민국",
+   "lat": 35.0963371,
+   "lng": 129.0087897,
+   "query": "감천문화마을"
+  }
+ },
+ "p026": {
+  "name": "흰여울문화마을",
+  "result": {
+   "score": 1,
+   "title": "흰여울문화마을",
+   "category": "tourism/viewpoint",
+   "address": "흰여울문화마을, 갈맷길, 영선동4가, 영선2동, 영도구, 부산광역시, 49078, 대한민국",
+   "lat": 35.0773961,
+   "lng": 129.0456513,
+   "query": "흰여울문화마을"
+  }
+ },
+ "p027": {
+  "name": "40계단 문화관광테마거리",
+  "result": {
+   "score": 1,
+   "title": "40계단",
+   "category": "information/board",
+   "address": "40계단, 40계단문화관광 테마거리, 중앙동3가, 중앙동, 중구, 부산광역시, 48927, 대한민국",
+   "lat": 35.1039013,
+   "lng": 129.0346592,
+   "query": "40계단"
+  }
+ },
+ "p028": {
+  "name": "BIFF거리",
+  "result": {
+   "score": 1,
+   "title": "비프광장",
+   "category": "tourism/attraction",
+   "address": "비프광장, 비프광장로, 남포동3가, 남포동, 중구, 부산광역시, 48983, 대한민국",
+   "lat": 35.0987648,
+   "lng": 129.0289801,
+   "query": "비프광장"
+  }
+ },
+ "p029": {
+  "name": "아미산전망대",
+  "result": {
+   "score": 1,
+   "title": "아미산전망대",
+   "category": "tourism/viewpoint",
+   "address": "아미산전망대, 다대낙조2길, 롯데캐슬몰운대아파트 4단지, 홍티, 다대1동, 사하구, 부산광역시, 49497, 대한민국",
+   "lat": 35.0528896,
+   "lng": 128.9607581,
+   "query": "아미산전망대"
+  }
+ },
+ "p030": {
+  "name": "낙동강하구에코센터",
+  "result": null
+ },
+ "p031": {
+  "name": "황령산봉수대",
+  "result": null
+ },
+ "p032": {
+  "name": "누리마루APEC하우스",
+  "result": {
+   "score": 1,
+   "title": "누리마루 APEC 하우스",
+   "category": "historic/memorial",
+   "address": "누리마루 APEC 하우스, Dongbaekseom Island Suspension Bridge, 우1동, 해운대구, 부산광역시, 48093, 대한민국",
+   "lat": 35.1523543,
+   "lng": 129.151369,
+   "query": "누리마루 APEC 하우스"
+  }
+ },
+ "p033": {
+  "name": "동래온천",
+  "result": {
+   "score": 1,
+   "title": "허심청",
+   "category": "amenity/public_bath",
+   "address": "허심청, 온천장로107번길, 온천1동, 동래구, 부산광역시, 47709, 대한민국",
+   "lat": 35.2211355,
+   "lng": 129.0826775,
+   "query": "허심청"
+  }
+ },
+ "p034": {
+  "name": "죽성드림세트장",
+  "result": null
+ },
+ "p035": {
+  "name": "오시리아 관광단지",
+  "result": {
+   "score": 1,
+   "title": "오시리아",
+   "category": "railway/station",
+   "address": "오시리아, 14, 동부산관광5로, 기장읍, 기장군, 부산광역시, 48069, 대한민국",
+   "lat": 35.1962844,
+   "lng": 129.2083168,
+   "query": "오시리아"
+  }
+ },
+ "p036": {
+  "name": "달맞이길",
+  "result": {
+   "score": 1,
+   "title": "달맞이길",
+   "category": "highway/tertiary",
+   "address": "달맞이길, 송정동, 좌2동, 해운대구, 부산광역시, 48110, 대한민국",
+   "lat": 35.1698617,
+   "lng": 129.1915191,
+   "query": "달맞이길"
+  }
+ },
+ "p037": {
+  "name": "해운대해수욕장",
+  "result": {
+   "score": 1,
+   "title": "해운대해수욕장",
+   "category": "highway/bus_stop",
+   "address": "해운대해수욕장, 해운대해변로, 우동, 우1동, 해운대구, 부산광역시, 48093, 대한민국",
+   "lat": 35.1591818,
+   "lng": 129.1590295,
+   "query": "해운대해수욕장"
+  }
+ },
+ "p038": {
+  "name": "광안리해수욕장",
+  "result": {
+   "score": 1,
+   "title": "광안리해수욕장",
+   "category": "natural/beach",
+   "address": "광안리해수욕장, 광안2동, 수영구, 부산광역시, 대한민국",
+   "lat": 35.1508879,
+   "lng": 129.1167806,
+   "query": "광안리해수욕장"
+  }
+ },
+ "p039": {
+  "name": "다대포해수욕장",
+  "result": {
+   "score": 1,
+   "title": "다대포해수욕장",
+   "category": "railway/station",
+   "address": "다대포해수욕장, 지하 692, 다대로, 다대동, 다대1동, 사하구, 부산광역시, 49506, 대한민국",
+   "lat": 35.0481953,
+   "lng": 128.9660188,
+   "query": "다대포해수욕장"
+  }
+ },
+ "p040": {
+  "name": "송도해수욕장",
+  "result": {
+   "score": 1,
+   "title": "송도해수욕장",
+   "category": "natural/beach",
+   "address": "송도해수욕장, 암남동, 서구, 부산광역시, 대한민국",
+   "lat": 35.0755128,
+   "lng": 129.0173082,
+   "query": "송도해수욕장"
+  }
+ },
+ "p041": {
+  "name": "송정해수욕장",
+  "result": {
+   "score": 1,
+   "title": "송정해수욕장",
+   "category": "natural/beach",
+   "address": "송정해수욕장, 해운대구, 부산광역시, 대한민국",
+   "lat": 35.177653,
+   "lng": 129.1985831,
+   "query": "송정해수욕장"
+  }
+ },
+ "p042": {
+  "name": "일광해수욕장",
+  "result": {
+   "score": 1,
+   "title": "일광해수욕장",
+   "category": "highway/pedestrian",
+   "address": "일광해수욕장, 일광읍, 기장군, 부산광역시, 46044, 대한민국",
+   "lat": 35.2610856,
+   "lng": 129.2337392,
+   "query": "일광해수욕장"
+  }
+ },
+ "p043": {
+  "name": "임랑해수욕장",
+  "result": {
+   "score": 1,
+   "title": "임랑해수욕장",
+   "category": "natural/beach",
+   "address": "임랑해수욕장, 장안읍, 기장군, 부산광역시, 대한민국",
+   "lat": 35.3213997,
+   "lng": 129.2677023,
+   "query": "임랑해수욕장"
+  }
+ },
+ "p044": {
+  "name": "다대포 꿈의 낙조분수",
+  "result": null
+ },
+ "p045": {
+  "name": "광안대교",
+  "result": {
+   "score": 1,
+   "title": "광안대교",
+   "category": "man_made/bridge",
+   "address": "광안대교, 광안대로, 수영구, 부산광역시, 48280, 대한민국",
+   "lat": 35.1456901,
+   "lng": 129.1283872,
+   "query": "광안대교"
+  }
+ },
+ "p046": {
+  "name": "영도대교",
+  "result": {
+   "score": 1,
+   "title": "영도대교",
+   "category": "man_made/bridge",
+   "address": "영도대교, 태종로, 남포동1가, 남포동, 중구, 부산광역시, 48984, 대한민국",
+   "lat": 35.0955739,
+   "lng": 129.0364551,
+   "query": "영도대교"
+  }
+ },
+ "p047": {
+  "name": "청사포",
+  "result": {
+   "score": 1,
+   "title": "청사포",
+   "category": "railway/tram_stop",
+   "address": "청사포, 청사포로128번길, 중2동, 해운대구, 부산광역시, 48113, 대한민국",
+   "lat": 35.1612578,
+   "lng": 129.1913842,
+   "query": "청사포"
+  }
+ },
+ "p048": {
+  "name": "태종대",
+  "result": {
+   "score": 0.85,
+   "title": "태종대유원지",
+   "category": "tourism/picnic_site",
+   "address": "태종대유원지, 24, 전망로, 동삼2동, 영도구, 부산광역시, 49127, 대한민국",
+   "lat": 35.05851,
+   "lng": 129.0876858,
+   "query": "태종대"
+  }
+ },
+ "p049": {
+  "name": "동백섬",
+  "result": {
+   "score": 1,
+   "title": "동백섬",
+   "category": "place/island",
+   "address": "동백섬, 부산광역시, 48093, 대한민국",
+   "lat": 35.1540639,
+   "lng": 129.1520862,
+   "query": "동백섬"
+  }
+ },
+ "p050": {
+  "name": "오륙도스카이워크",
+  "result": {
+   "score": 1,
+   "title": "오륙도스카이워크",
+   "category": "highway/bus_stop",
+   "address": "오륙도스카이워크, 오륙도로, 용호2동, 남구, 부산광역시, 48563, 대한민국",
+   "lat": 35.1015425,
+   "lng": 129.1216948,
+   "query": "오륙도스카이워크"
+  }
+ },
+ "p051": {
+  "name": "송도해상케이블카",
+  "result": {
+   "score": 1,
+   "title": "송도해상케이블카",
+   "category": "aerialway/gondola",
+   "address": "송도해상케이블카, 송도해변로, 암남동, 서구, 부산광역시, 49269, 대한민국",
+   "lat": 35.0689247,
+   "lng": 129.0220234,
+   "query": "송도해상케이블카"
+  }
+ },
+ "p052": {
+  "name": "송도용궁구름다리",
+  "result": {
+   "score": 1,
+   "title": "송도용궁구름다리",
+   "category": "tourism/attraction",
+   "address": "송도용궁구름다리, 암남공원로, 암남동, 서구, 부산광역시, 49269, 대한민국",
+   "lat": 35.0619206,
+   "lng": 129.0219475,
+   "query": "송도용궁구름다리"
+  }
+ },
+ "p053": {
+  "name": "바다빛미술관",
+  "result": null
+ },
+ "p054": {
+  "name": "수영만요트경기장",
+  "result": {
+   "score": 1,
+   "title": "수영만 요트경기장 (Busan Yachting Center)",
+   "category": "leisure/marina",
+   "address": "수영만 요트경기장 (Busan Yachting Center), 갈맷길, 우동, 우1동, 해운대구, 부산광역시, 48092, 대한민국",
+   "lat": 35.1600749,
+   "lng": 129.1405084,
+   "query": "수영만 요트경기장"
+  }
+ },
+ "p055": {
+  "name": "장림포구",
+  "result": {
+   "score": 0.85,
+   "title": "장림포구 입구",
+   "category": "tourism/attraction",
+   "address": "장림포구 입구, 낙동강 자전거길, 보덕포, 장림1동, 사하구, 부산광역시, 49478, 대한민국",
+   "lat": 35.0793218,
+   "lng": 128.9509838,
+   "query": "장림포구"
+  }
+ },
+ "p056": {
+  "name": "롯데월드 어드벤처 부산",
+  "result": {
+   "score": 0.85,
+   "title": "부산 롯데월드",
+   "category": "tourism/theme_park",
+   "address": "부산 롯데월드, 동부산관광2로, 기장읍, 기장군, 부산광역시, 46084, 대한민국",
+   "lat": 35.1972848,
+   "lng": 129.2142857,
+   "query": "롯데월드"
+  }
+ },
+ "p057": {
+  "name": "스카이라인 루지 부산",
+  "result": null
+ },
+ "p058": {
+  "name": "해운대 블루라인파크",
+  "result": {
+   "score": 0.85,
+   "title": "해운대블루라인파크 미포정거장",
+   "category": "building/yes",
+   "address": "해운대블루라인파크 미포정거장, 미포블루라인광장, 중동, 중1동, 해운대구, 부산광역시, 48099, 대한민국",
+   "lat": 35.1581707,
+   "lng": 129.1728278,
+   "query": "미포정거장"
+  }
+ },
+ "p059": {
+  "name": "부산어린이대공원",
+  "result": {
+   "score": 1,
+   "title": "부산어린이대공원",
+   "category": "leisure/park",
+   "address": "부산어린이대공원, 부산진구, 부산광역시, 대한민국",
+   "lat": 35.1859608,
+   "lng": 129.0418755,
+   "query": "부산어린이대공원"
+  }
+ },
+ "p060": {
+  "name": "부산아쿠아리움",
+  "result": null
+ },
+ "p061": {
+  "name": "부산엑스더스카이",
+  "result": {
+   "score": 1,
+   "title": "Busan X the SKY",
+   "category": "tourism/attraction",
+   "address": "Busan X the SKY, 갈맷길, 중동, 중1동, 해운대구, 부산광역시, 48099, 대한민국",
+   "lat": 35.1598316,
+   "lng": 129.1697374,
+   "query": "BUSAN X the SKY"
+  }
+ },
+ "p062": {
+  "name": "태종대 오션플라잉 테마파크",
+  "result": null
+ },
+ "p063": {
+  "name": "브릭캠퍼스 부산",
+  "result": null
+ },
+ "p064": {
+  "name": "렛츠런파크",
+  "result": {
+   "score": 0.85,
+   "title": "렛츠런파크 부산경남",
+   "category": "leisure/pitch",
+   "address": "렛츠런파크 부산경남, 경마공원 뒷길, 수가동, 강서구, 김해시, 경상남도, 46727, 대한민국",
+   "lat": 35.1549307,
+   "lng": 128.873077,
+   "query": "렛츠런파크"
+  }
+ },
+ "p065": {
+  "name": "삼진어묵체험관",
+  "result": null
+ },
+ "p066": {
+  "name": "스포원파크",
+  "result": {
+   "score": 1,
+   "title": "스포원파크",
+   "category": "leisure/sports_centre",
+   "address": "스포원파크, 체육공원로399번길, 선두구동, 금정구, 부산광역시, 46208, 대한민국",
+   "lat": 35.2916703,
+   "lng": 129.1049849,
+   "query": "스포원파크"
+  }
+ },
+ "p067": {
+  "name": "더베이101",
+  "result": null
+ },
+ "p068": {
+  "name": "KT&G 상상마당 부산",
+  "result": {
+   "score": 0.85,
+   "title": "KT&G 상상마당",
+   "category": "amenity/arts_centre",
+   "address": "KT&G 상상마당, 중앙대로691번길, 부전동, 부전2동, 부산진구, 부산광역시, 47286, 대한민국",
+   "lat": 35.1543229,
+   "lng": 129.0575864,
+   "query": "KT&G 상상마당 부산"
+  }
+ },
+ "p069": {
+  "name": "밀락더마켓",
+  "result": null
+ },
+ "p070": {
+  "name": "피아크",
+  "result": {
+   "score": 1,
+   "title": "피아크",
+   "category": "building/retail",
+   "address": "피아크, 해양로195번길, 영도 조선단지, 동삼3동, 영도구, 부산광역시, 49089, 대한민국",
+   "lat": 35.0864287,
+   "lng": 129.0767313,
+   "query": "피아크"
+  }
+ },
+ "p071": {
+  "name": "삼정타워",
+  "result": {
+   "score": 1,
+   "title": "삼정타워",
+   "category": "building/commercial",
+   "address": "삼정타워, 672, 중앙대로, 부전동, 부전2동, 부산진구, 부산광역시, 47295, 대한민국",
+   "lat": 35.1530039,
+   "lng": 129.0596225,
+   "query": "삼정타워"
+  }
+ },
+ "p072": {
+  "name": "F1963",
+  "result": {
+   "score": 1,
+   "title": "F1963",
+   "category": "building/retail",
+   "address": "F1963, 구락로123번길, 망미2동, 수영구, 부산광역시, 48212, 대한민국",
+   "lat": 35.1771063,
+   "lng": 129.1149266,
+   "query": "F1963"
+  }
+ },
+ "p073": {
+  "name": "미식일상",
+  "result": {
+   "score": 1,
+   "title": "미식일상",
+   "category": "amenity/food_court",
+   "address": "미식일상, 34, 동부산관광로, 기장읍, 기장군, 부산광역시, 46084, 대한민국",
+   "lat": 35.1939794,
+   "lng": 129.2142626,
+   "query": "미식일상"
+  }
+ },
+ "p074": {
+  "name": "비콘그라운드",
+  "result": null
+ },
+ "p075": {
+  "name": "사상인디스테이션",
+  "result": null
+ },
+ "p076": {
+  "name": "동구 문화플랫폼",
+  "result": null
+ },
+ "p077": {
+  "name": "해리단길",
+  "result": {
+   "score": 0.85,
+   "title": "모루씨 해리단길",
+   "category": "amenity/cafe",
+   "address": "모루씨 해리단길, 44, 우동1로, 우1동, 해운대구, 부산광역시, 48087, 대한민국",
+   "lat": 35.1653656,
+   "lng": 129.1576231,
+   "query": "해리단길"
+  }
+ },
+ "p078": {
+  "name": "망미단길",
+  "result": null
+ },
+ "p079": {
+  "name": "전포공구길",
+  "result": null
+ },
+ "p080": {
+  "name": "전포 카페거리",
+  "result": null
+ },
+ "p081": {
+  "name": "온천천 카페거리",
+  "result": null
+ },
+ "p082": {
+  "name": "봉산마을 마실길",
+  "result": null
+ },
+ "p083": {
+  "name": "다대 바다누리길",
+  "result": null
+ },
+ "p084": {
+  "name": "신세계백화점 센텀시티점",
+  "result": null
+ },
+ "p085": {
+  "name": "롯데백화점 센텀시티점",
+  "result": null
+ },
+ "p086": {
+  "name": "롯데백화점 부산본점",
+  "result": null
+ },
+ "p087": {
+  "name": "롯데백화점 동래점",
+  "result": {
+   "score": 0.7058823529411765,
+   "title": "롯데백화점&롯데마트 동래점",
+   "category": "shop/department_store",
+   "address": "롯데백화점&롯데마트 동래점, 중앙대로, 온천2동, 동래구, 부산광역시, 47735, 대한민국",
+   "lat": 35.2117229,
+   "lng": 129.0774733,
+   "query": "롯데백화점 동래점"
+  }
+ },
+ "p088": {
+  "name": "롯데백화점 광복점",
+  "result": {
+   "score": 1,
+   "title": "롯데백화점 광복점",
+   "category": "amenity/parking",
+   "address": "롯데백화점 광복점, 태종로, 중앙동7가, 중앙동, 중구, 부산광역시, 48984, 대한민국",
+   "lat": 35.0970651,
+   "lng": 129.0363674,
+   "query": "롯데백화점 광복점"
+  }
+ },
+ "p089": {
+  "name": "커넥트현대",
+  "result": null
+ },
+ "p090": {
+  "name": "NC백화점 해운대점",
+  "result": null
+ },
+ "p091": {
+  "name": "NC백화점 부산대점",
+  "result": null
+ },
+ "p092": {
+  "name": "이케아 동부산점",
+  "result": null
+ },
+ "p093": {
+  "name": "롯데 프리미엄 아울렛",
+  "result": {
+   "score": 1,
+   "title": "롯데프리미엄아울렛 동부산점",
+   "category": "shop/mall",
+   "address": "롯데프리미엄아울렛 동부산점, 147, 기장해안로, 기장읍, 기장군, 부산광역시, 46084, 대한민국",
+   "lat": 35.192307,
+   "lng": 129.2125516,
+   "query": "롯데프리미엄아울렛 동부산점"
+  }
+ },
+ "p094": {
+  "name": "기장시장",
+  "result": {
+   "score": 1,
+   "title": "기장시장",
+   "category": "amenity/marketplace",
+   "address": "기장시장, 차성동로67번길, 기장읍, 기장군, 부산광역시, 46065, 대한민국",
+   "lat": 35.2435334,
+   "lng": 129.2152334,
+   "query": "기장시장"
+  }
+ },
+ "p095": {
+  "name": "해운대시장",
+  "result": {
+   "score": 1,
+   "title": "해운대시장",
+   "category": "amenity/marketplace",
+   "address": "해운대시장, 구남로41번길, 중1동, 해운대구, 부산광역시, 48095, 대한민국",
+   "lat": 35.1615547,
+   "lng": 129.1624282,
+   "query": "해운대시장"
+  }
+ },
+ "p096": {
+  "name": "자갈치시장",
+  "result": {
+   "score": 1,
+   "title": "자갈치시장",
+   "category": "landuse/commercial",
+   "address": "자갈치시장, 충무동, 서구, 부산광역시, 대한민국",
+   "lat": 35.095744,
+   "lng": 129.0251226,
+   "query": "자갈치시장"
+  }
+ },
+ "p097": {
+  "name": "국제시장",
+  "result": {
+   "score": 1,
+   "title": "국제시장",
+   "category": "landuse/retail",
+   "address": "국제시장, 신창동4가, 광복동, 중구, 부산광역시, 대한민국",
+   "lat": 35.1011643,
+   "lng": 129.0281925,
+   "query": "국제시장"
+  }
+ },
+ "p098": {
+  "name": "부전시장",
+  "result": {
+   "score": 1,
+   "title": "부전시장",
+   "category": "highway/bus_stop",
+   "address": "부전시장, 중앙대로, 범전동, 부전1동, 부산진구, 부산광역시, 47251, 대한민국",
+   "lat": 35.1596192,
+   "lng": 129.0607373,
+   "query": "부전시장"
+  }
+ },
+ "p099": {
+  "name": "구포시장",
+  "result": {
+   "score": 1,
+   "title": "구포시장",
+   "category": "highway/bus_stop",
+   "address": "구포시장, 낙동대로, 구포1동, 북구, 부산광역시, 46595, 대한민국",
+   "lat": 35.2095751,
+   "lng": 129.00288,
+   "query": "구포시장"
+  }
+ },
+ "p100": {
+  "name": "부평깡통야시장",
+  "result": null
+ },
+ "p101": {
+  "name": "동래시장",
+  "result": {
+   "score": 1,
+   "title": "동래시장",
+   "category": "amenity/marketplace",
+   "address": "동래시장, 동래시장길, 수안동, 수민동, 동래구, 부산광역시, 47748, 대한민국",
+   "lat": 35.2038091,
+   "lng": 129.0859407,
+   "query": "동래시장"
+  }
+ },
+ "p102": {
+  "name": "벡스코",
+  "result": {
+   "score": 1,
+   "title": "벡스코",
+   "category": "railway/station",
+   "address": "벡스코, 해운대로, 우2동, 해운대구, 부산광역시, 48062, 대한민국",
+   "lat": 35.1688889,
+   "lng": 129.1387511,
+   "query": "벡스코"
+  }
+ },
+ "p103": {
+  "name": "영화의전당",
+  "result": {
+   "score": 1,
+   "title": "영화의전당",
+   "category": "amenity/cinema",
+   "address": "영화의전당, 120, 수영강변대로, 우2동, 해운대구, 부산광역시, 48058, 대한민국",
+   "lat": 35.1712188,
+   "lng": 129.1266587,
+   "query": "영화의전당"
+  }
+ },
+ "p104": {
+  "name": "부산문화회관",
+  "result": {
+   "score": 1,
+   "title": "부산문화회관",
+   "category": "amenity/theatre",
+   "address": "부산문화회관, 유엔평화로76번길, 대연4동, 남구, 부산광역시, 48534, 대한민국",
+   "lat": 35.1274889,
+   "lng": 129.0939818,
+   "query": "부산문화회관"
+  }
+ },
+ "p105": {
+  "name": "부산시민회관",
+  "result": {
+   "score": 1,
+   "title": "부산시민회관",
+   "category": "amenity/arts_centre",
+   "address": "부산시민회관, 조방로10번길, 범일동, 범일2동, 동구, 부산광역시, 48743, 대한민국",
+   "lat": 35.1388781,
+   "lng": 129.0652905,
+   "query": "부산시민회관"
+  }
+ },
+ "p106": {
+  "name": "해운대문화회관",
+  "result": {
+   "score": 1,
+   "title": "해운대문화회관",
+   "category": "amenity/arts_centre",
+   "address": "해운대문화회관, 해운대로781번길, 중동, 중1동, 해운대구, 부산광역시, 48106, 대한민국",
+   "lat": 35.1711334,
+   "lng": 129.1739747,
+   "query": "해운대문화회관"
+  }
+ },
+ "p107": {
+  "name": "금정문화회관",
+  "result": {
+   "score": 1,
+   "title": "금정문화회관",
+   "category": "amenity/arts_centre",
+   "address": "금정문화회관, 체육공원로, 구서1동, 금정구, 부산광역시, 46274, 대한민국",
+   "lat": 35.2459186,
+   "lng": 129.0944242,
+   "query": "금정문화회관"
+  }
+ },
+ "p108": {
+  "name": "드림씨어터",
+  "result": {
+   "score": 1,
+   "title": "드림씨어터",
+   "category": "amenity/theatre",
+   "address": "드림씨어터, 전포대로, 전포동, 문현2동, 남구, 부산광역시, 48400, 대한민국",
+   "lat": 35.148459,
+   "lng": 129.0652512,
+   "query": "드림씨어터"
+  }
+ },
+ "p109": {
+  "name": "국립부산국악원",
+  "result": {
+   "score": 1,
+   "title": "국립부산국악원",
+   "category": "amenity/arts_centre",
+   "address": "국립부산국악원, 국악로, 연지동, 부산진구, 부산광역시, 47130, 대한민국",
+   "lat": 35.1713728,
+   "lng": 129.0542402,
+   "query": "국립부산국악원"
+  }
+ },
+ "p110": {
+  "name": "CGV DRIVE IN 영도",
+  "result": null
+ },
+ "p111": {
+  "name": "부산영화촬영스튜디오",
+  "result": {
+   "score": 1,
+   "title": "부산영화촬영스튜디오",
+   "category": "building/yes",
+   "address": "부산영화촬영스튜디오, 해운대해변로, 우2동, 해운대구, 부산광역시, 48092, 대한민국",
+   "lat": 35.1624401,
+   "lng": 129.1379597,
+   "query": "부산영화촬영스튜디오"
+  }
+ },
+ "p112": {
+  "name": "수영민속예술관",
+  "result": {
+   "score": 1,
+   "title": "수영민속예술관",
+   "category": "building/yes",
+   "address": "수영민속예술관, 놀이마당, 수영동, 수영구, 부산광역시, 48229, 대한민국",
+   "lat": 35.1712211,
+   "lng": 129.1139553,
+   "query": "수영민속예술관"
+  }
+ },
+ "p113": {
+  "name": "부산콘서트홀",
+  "result": {
+   "score": 1,
+   "title": "부산콘서트홀",
+   "category": "building/yes",
+   "address": "부산콘서트홀, 부산시민공원 기억의 숲길, 연지동, 부산진구, 부산광역시, 47130, 대한민국",
+   "lat": 35.1694304,
+   "lng": 129.0542182,
+   "query": "부산콘서트홀"
+  }
+ },
+ "p114": {
+  "name": "낙동강문화관",
+  "result": {
+   "score": 1,
+   "title": "낙동강문화관",
+   "category": "highway/path",
+   "address": "낙동강문화관, 하단2동, 사하구, 부산광역시, 49300, 대한민국",
+   "lat": 35.1083158,
+   "lng": 128.9480862,
+   "query": "낙동강문화관"
+  }
+ },
+ "p115": {
+  "name": "동삼동패총전시관",
+  "result": {
+   "score": 1,
+   "title": "동삼동패총전시관",
+   "category": "tourism/museum",
+   "address": "동삼동패총전시관, 태종로, 동삼2동, 영도구, 부산광역시, 49126, 대한민국",
+   "lat": 35.0712281,
+   "lng": 129.0797849,
+   "query": "동삼동패총전시관"
+  }
+ },
+ "p116": {
+  "name": "동아대학교 석당박물관",
+  "result": {
+   "score": 1,
+   "title": "동아대학교 석당박물관",
+   "category": "tourism/museum",
+   "address": "동아대학교 석당박물관, 구덕로, 부민동1가, 부민동, 서구, 부산광역시, 49236, 대한민국",
+   "lat": 35.1048457,
+   "lng": 129.0194678,
+   "query": "동아대학교 석당박물관"
+  }
+ },
+ "p117": {
+  "name": "백산기념관",
+  "result": {
+   "score": 1,
+   "title": "백산기념관",
+   "category": "tourism/museum",
+   "address": "백산기념관, 대청로134번길, 동광동3가, 동광동, 중구, 부산광역시, 48956, 대한민국",
+   "lat": 35.101642,
+   "lng": 129.034646,
+   "query": "백산기념관"
+  }
+ },
+ "p118": {
+  "name": "복천박물관",
+  "result": {
+   "score": 1,
+   "title": "복천박물관",
+   "category": "tourism/museum",
+   "address": "복천박물관, 복천로59번길, 복천동, 복산동, 동래구, 부산광역시, 47748, 대한민국",
+   "lat": 35.2087587,
+   "lng": 129.0912475,
+   "query": "복천박물관"
+  }
+ },
+ "p119": {
+  "name": "부산시립미술관",
+  "result": {
+   "score": 1,
+   "title": "부산시립미술관",
+   "category": "tourism/gallery",
+   "address": "부산시립미술관, APEC로, 우2동, 해운대구, 부산광역시, 48060, 대한민국",
+   "lat": 35.1667888,
+   "lng": 129.1369848,
+   "query": "부산시립미술관"
+  }
+ },
+ "p120": {
+  "name": "부산현대미술관",
+  "result": {
+   "score": 1,
+   "title": "부산현대미술관",
+   "category": "highway/bus_stop",
+   "address": "부산현대미술관, 낙동남로, 하단2동, 사하구, 부산광역시, 49300, 대한민국",
+   "lat": 35.1088176,
+   "lng": 128.9424111,
+   "query": "부산현대미술관"
+  }
+ },
+ "p121": {
+  "name": "뮤지엄원",
+  "result": null
+ },
+ "p122": {
+  "name": "부산박물관",
+  "result": {
+   "score": 1,
+   "title": "부산박물관",
+   "category": "tourism/museum",
+   "address": "부산박물관, 63, 유엔평화로, 대연4동, 남구, 부산광역시, 48529, 대한민국",
+   "lat": 35.1293619,
+   "lng": 129.0942026,
+   "query": "부산박물관"
+  }
+ },
+ "p123": {
+  "name": "국립부산과학관",
+  "result": {
+   "score": 1,
+   "title": "국립부산과학관",
+   "category": "tourism/museum",
+   "address": "국립부산과학관, 59, 동부산관광6로, 기장읍, 기장군, 부산광역시, 40681, 대한민국",
+   "lat": 35.2042335,
+   "lng": 129.2128776,
+   "query": "국립부산과학관"
+  }
+ },
+ "p124": {
+  "name": "국립해양박물관",
+  "result": {
+   "score": 1,
+   "title": "국립해양박물관",
+   "category": "tourism/museum",
+   "address": "국립해양박물관, 45, 해양로301번길, 동삼동, 동삼1동, 영도구, 부산광역시, 49111, 대한민국",
+   "lat": 35.0786526,
+   "lng": 129.0802577,
+   "query": "국립해양박물관"
+  }
+ },
+ "p125": {
+  "name": "임시수도기념관",
+  "result": {
+   "score": 1,
+   "title": "임시수도기념관",
+   "category": "tourism/museum",
+   "address": "임시수도기념관, 임시수도기념로, 부민동2가, 부민동, 서구, 부산광역시, 49236, 대한민국",
+   "lat": 35.1033273,
+   "lng": 129.0173613,
+   "query": "임시수도기념관"
+  }
+ },
+ "p126": {
+  "name": "부산어촌민속관",
+  "result": {
+   "score": 1,
+   "title": "부산어촌민속관",
+   "category": "tourism/museum",
+   "address": "부산어촌민속관, 학사로, 화명동, 화명3동, 북구, 부산광역시, 46527, 대한민국",
+   "lat": 35.233796,
+   "lng": 129.0085352,
+   "query": "부산어촌민속관"
+  }
+ },
+ "p127": {
+  "name": "부산커피박물관",
+  "result": null
+ },
+ "p128": {
+  "name": "부산해양자연사박물관",
+  "result": {
+   "score": 1,
+   "title": "부산해양자연사박물관",
+   "category": "tourism/museum",
+   "address": "부산해양자연사박물관, 우장춘로, 온천동, 온천1동, 동래구, 부산광역시, 47703, 대한민국",
+   "lat": 35.2218326,
+   "lng": 129.0758373,
+   "query": "부산해양자연사박물관"
+  }
+ },
+ "p129": {
+  "name": "사상생활사박물관",
+  "result": null
+ },
+ "p130": {
+  "name": "UN평화기념관",
+  "result": {
+   "score": 1,
+   "title": "유엔평화기념관",
+   "category": "tourism/museum",
+   "address": "유엔평화기념관, 홍곡로320번길, 용당동, 대연4동, 남구, 부산광역시, 48532, 대한민국",
+   "lat": 35.1247248,
+   "lng": 129.0932872,
+   "query": "유엔평화기념관"
+  }
+ },
+ "p131": {
+  "name": "부산근현대역사관",
+  "result": null
+ },
+ "p132": {
+  "name": "아르떼뮤지엄",
+  "result": {
+   "score": 0.85,
+   "title": "아르떼뮤지엄 부산",
+   "category": "tourism/gallery",
+   "address": "아르떼뮤지엄 부산, 해양로, 동삼동, 동삼3동, 영도구, 부산광역시, 49111, 대한민국",
+   "lat": 35.0865249,
+   "lng": 129.0759058,
+   "query": "아르떼뮤지엄"
+  }
+ },
+ "p133": {
+  "name": "수산과학관",
+  "result": {
+   "score": 1,
+   "title": "수산과학관 (C21)",
+   "category": "building/university",
+   "address": "수산과학관 (C21), 신선로, 대연3동, 남구, 부산광역시, 48515, 대한민국",
+   "lat": 35.133602,
+   "lng": 129.1077551,
+   "query": "수산과학관"
+  }
+ },
+ "p134": {
+  "name": "오륜대한국순교자박물관",
+  "result": null
+ },
+ "p135": {
+  "name": "부산광복기념관",
+  "result": null
+ },
+ "p136": {
+  "name": "민주항쟁기념관",
+  "result": {
+   "score": 1,
+   "title": "민주항쟁기념관",
+   "category": "building/yes",
+   "address": "민주항쟁기념관, 민주공원길, 보수동1가, 영주2동, 중구, 부산광역시, 48959, 대한민국",
+   "lat": 35.1096112,
+   "lng": 129.0279159,
+   "query": "민주항쟁기념관"
+  }
+ },
+ "p137": {
+  "name": "국립일제강제동원역사관",
+  "result": null
+ },
+ "p138": {
+  "name": "범어사",
+  "result": {
+   "score": 1,
+   "title": "범어사",
+   "category": "amenity/place_of_worship",
+   "address": "범어사, 250, 범어사로, 청룡동, 청룡노포동, 금정구, 부산광역시, 46200, 대한민국",
+   "lat": 35.2840836,
+   "lng": 129.0686722,
+   "query": "범어사"
+  }
+ },
+ "p139": {
+  "name": "삼광사",
+  "result": {
+   "score": 1,
+   "title": "삼광사",
+   "category": "amenity/place_of_worship",
+   "address": "삼광사, 초읍천로43번길, 초읍동, 부산진구, 부산광역시, 47124, 대한민국",
+   "lat": 35.1747615,
+   "lng": 129.0436713,
+   "query": "삼광사"
+  }
+ },
+ "p140": {
+  "name": "충렬사",
+  "result": {
+   "score": 1,
+   "title": "충렬사",
+   "category": "railway/station",
+   "address": "충렬사, 반송로, 건물, 명장동, 안락1동, 동래구, 부산광역시, 47764, 대한민국",
+   "lat": 35.1997162,
+   "lng": 129.0976523,
+   "query": "충렬사"
+  }
+ },
+ "p141": {
+  "name": "장안사",
+  "result": {
+   "score": 1,
+   "title": "장안사",
+   "category": "amenity/place_of_worship",
+   "address": "장안사, 장안로, 장안읍, 기장군, 부산광역시, 46028, 대한민국",
+   "lat": 35.3743156,
+   "lng": 129.2329808,
+   "query": "장안사"
+  }
+ },
+ "p142": {
+  "name": "복천사",
+  "result": {
+   "score": 1,
+   "title": "복천사",
+   "category": "amenity/place_of_worship",
+   "address": "복천사, 봉래산둘렛길, 신선동, 영선2동, 영도구, 부산광역시, 49078, 대한민국",
+   "lat": 35.0826176,
+   "lng": 129.0506923,
+   "query": "복천사"
+  }
+ },
+ "p143": {
+  "name": "홍법사",
+  "result": {
+   "score": 1,
+   "title": "홍법사",
+   "category": "amenity/place_of_worship",
+   "address": "홍법사, 중앙대로, 선두구동, 금정구, 부산광역시, 46208, 대한민국",
+   "lat": 35.3033461,
+   "lng": 129.1096048,
+   "query": "홍법사"
+  }
+ },
+ "p144": {
+  "name": "해동용궁사",
+  "result": {
+   "score": 1,
+   "title": "해동용궁사",
+   "category": "amenity/place_of_worship",
+   "address": "해동용궁사, 용궁길, 기장읍, 기장군, 부산광역시, 46084, 대한민국",
+   "lat": 35.1884335,
+   "lng": 129.2229764,
+   "query": "해동용궁사"
+  }
+ },
+ "p145": {
+  "name": "그랜드조선 부산",
+  "result": {
+   "score": 1,
+   "title": "그랜드조선 부산",
+   "category": "tourism/hotel",
+   "address": "그랜드조선 부산, 해운대해변로, 중동, 중1동, 해운대구, 부산광역시, 48095, 대한민국",
+   "lat": 35.1601506,
+   "lng": 129.1632158,
+   "query": "그랜드조선 부산"
+  }
+ },
+ "p146": {
+  "name": "윈덤그랜드부산",
+  "result": null
+ },
+ "p147": {
+  "name": "아난티 앳 부산 빌라쥬",
+  "result": {
+   "score": 0.7272727272727273,
+   "title": "빌라쥬 드 아난티",
+   "category": "building/commercial",
+   "address": "빌라쥬 드 아난티, 기장해안로, 기장읍, 기장군, 부산광역시, 46083, 대한민국",
+   "lat": 35.2001832,
+   "lng": 129.2202931,
+   "query": "아난티 빌라쥬"
+  }
+ },
+ "p148": {
+  "name": "호텔롯데 시그니엘부산",
+  "result": null
+ },
+ "p149": {
+  "name": "농심 호텔",
+  "result": null
+ },
+ "p150": {
+  "name": "파라다이스 호텔 부산",
+  "result": {
+   "score": 1,
+   "title": "파라다이스 호텔 부산",
+   "category": "tourism/hotel",
+   "address": "파라다이스 호텔 부산, 296, 해운대해변로298번길, 중동, 중1동, 해운대구, 부산광역시, 48095, 대한민국",
+   "lat": 35.1602041,
+   "lng": 129.1652071,
+   "query": "파라다이스 호텔 부산"
+  }
+ },
+ "p151": {
+  "name": "파크 하얏트 부산",
+  "result": {
+   "score": 0.7142857142857143,
+   "title": "파크 하얏트 호텔 부산",
+   "category": "building/hotel",
+   "address": "파크 하얏트 호텔 부산, 51, 마린시티1로, 우동, 우1동, 해운대구, 부산광역시, 48118, 대한민국",
+   "lat": 35.1565227,
+   "lng": 129.1418521,
+   "query": "파크 하얏트 부산"
+  }
+ },
+ "p152": {
+  "name": "웨스틴 조선 부산",
+  "result": null
+ },
+ "p153": {
+  "name": "아난티 앳 부산 코브",
+  "result": null
+ },
+ "p154": {
+  "name": "롯데호텔 부산",
+  "result": null
+ },
+ "p155": {
+  "name": "신라스테이 서부산",
+  "result": {
+   "score": 1,
+   "title": "신라스테이 서부산",
+   "category": "tourism/hotel",
+   "address": "신라스테이 서부산, 명지국제7로, 명지동, 강서구, 부산광역시, 46726, 대한민국",
+   "lat": 35.096842,
+   "lng": 128.9051716,
+   "query": "신라스테이 서부산"
+  }
+ },
+ "p156": {
+  "name": "코모도 호텔",
+  "result": null
+ },
+ "p157": {
+  "name": "레이어스 호텔",
+  "result": null
+ },
+ "p158": {
+  "name": "아스티호텔 부산",
+  "result": {
+   "score": 1,
+   "title": "아스티호텔 부산",
+   "category": "building/hotel",
+   "address": "아스티호텔 부산, 7-8, 중앙대로214번길, 초량동, 초량3동, 동구, 부산광역시, 48733, 대한민국",
+   "lat": 35.1161517,
+   "lng": 129.0417854,
+   "query": "아스티호텔 부산"
+  }
+ },
+ "p159": {
+  "name": "아바니 센트럴 부산",
+  "result": {
+   "score": 1,
+   "title": "아바니 센트럴 부산",
+   "category": "tourism/hotel",
+   "address": "아바니 센트럴 부산, 전포대로, 전포동, 문현2동, 남구, 부산광역시, 48400, 대한민국",
+   "lat": 35.1487827,
+   "lng": 129.0653415,
+   "query": "아바니 센트럴 부산"
+  }
+ },
+ "p160": {
+  "name": "신라스테이 해운대",
+  "result": {
+   "score": 1,
+   "title": "신라스테이 해운대",
+   "category": "tourism/hotel",
+   "address": "신라스테이 해운대, 해운대해변로209번나길, 우1동, 해운대구, 부산광역시, 48093, 대한민국",
+   "lat": 35.1597964,
+   "lng": 129.1587338,
+   "query": "신라스테이 해운대"
+  }
+ },
+ "p161": {
+  "name": "신세계면세점 부산점",
+  "result": null
+ },
+ "p162": {
+  "name": "롯데면세점 부산점",
+  "result": null
+ },
+ "p163": {
+  "name": "롯데면세점 김해국제공항점",
+  "result": null
+ },
+ "p164": {
+  "name": "부산면세점 용두산점",
+  "result": null
+ },
+ "p165": {
+  "name": "가덕도",
+  "result": {
+   "score": 0.85,
+   "title": "가덕도 동백군락",
+   "category": "leisure/nature_reserve",
+   "address": "가덕도 동백군락, 가덕도동, 외양포, 강서구, 부산광역시, 46771, 대한민국",
+   "lat": 35.0023625,
+   "lng": 128.8346881,
+   "query": "가덕도"
+  }
+ }
+}

@@ -1,0 +1,1454 @@
+{
+ "p001": {
+  "name": "용두산공원",
+  "source": "tour",
+  "file": "용두산공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "용두산공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/34/3494834_image2_1.jpg",
+  "sha1": "558f366122ee7721909bd97f380b606982161601"
+ },
+ "p037": {
+  "name": "해운대해수욕장",
+  "source": "tour",
+  "file": "해운대해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "해운대해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/47/4105447_image2_1.jpg",
+  "sha1": "2e59df05630ba15978f7e56b4db6ab2262874ee5"
+ },
+ "p007": {
+  "name": "부산시민공원",
+  "source": "tour",
+  "file": "부산시민공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부산시민공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/08/3497008_image2_1.jpg",
+  "sha1": "55a75306b434eeb5864078bac6427692ee069579"
+ },
+ "p014": {
+  "name": "송상현광장",
+  "source": "tour",
+  "file": "송상현광장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "송상현광장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/22/3495522_image2_1.jpg",
+  "sha1": "bbb94f5ddcac1683656f74006757581e29c15556"
+ },
+ "p018": {
+  "name": "수영사적공원",
+  "source": "tour",
+  "file": "수영사적공원.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "수영사적공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/78/3491478_image2_1.jpg",
+  "sha1": "ce1e0919f68b8183297fc74bdc5d27e48c1ccde8"
+ },
+ "p002": {
+  "name": "UN기념공원",
+  "source": "wiki",
+  "file": "UN기념공원.jpg",
+  "credit": "Leon Petrosyan / CC BY-SA 3.0 (위키미디어 공용)",
+  "match": "재한유엔기념공원",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/UN_Memorial_Cemetery.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:UN_Memorial_Cemetery.JPG",
+  "sha1": "e7b09a745b917f454acc6142eddf15e1b2b984a6"
+ },
+ "p003": {
+  "name": "을숙도생태공원",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p004": {
+  "name": "삼락생태공원",
+  "source": "tour",
+  "file": "삼락생태공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "삼락생태공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/90/3497090_image2_1.jpg",
+  "sha1": "c7cf3ccbd4025d1832be05867c7abfb471289618"
+ },
+ "p005": {
+  "name": "대저생태공원",
+  "source": "tour",
+  "file": "대저생태공원.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "대저생태공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/14/3491914_image2_1.jpg",
+  "sha1": "c7103423e10632d3d027d5c11c85c89b325d99d9"
+ },
+ "p006": {
+  "name": "온천천시민공원",
+  "source": "tour",
+  "file": "온천천시민공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "온천천시민공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/18/3498718_image2_1.jpg",
+  "sha1": "befb79d4fede19ec402022c22e80fcb7c5ab257a"
+ },
+ "p008": {
+  "name": "금강공원",
+  "source": "tour",
+  "file": "금강공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "금강공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/87/4083687_image2_1.jpg",
+  "sha1": "5f4083ede180d8d6df627ebd86f2266e18c55c93"
+ },
+ "p009": {
+  "name": "해운대수목원",
+  "source": "tour",
+  "file": "해운대수목원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "해운대수목원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/91/3353991_image2_1.jpg",
+  "sha1": "826d6ab5f5850fbee950c4a1604ba02d594f092b"
+ },
+ "p010": {
+  "name": "아홉산 숲",
+  "source": "tour",
+  "file": "아홉산 숲.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "아홉산숲",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/91/3309791_image2_1.jpg",
+  "sha1": "37a1ed5f48ad8a92a9755615cfde6573cb01c58a"
+ },
+ "p011": {
+  "name": "치유의 숲",
+  "source": "tour",
+  "file": "치유의 숲.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산 치유의 숲",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/00/4096200_image2_1.jpg",
+  "sha1": "a213115a2b3fecc1687e6be7af185a83585bdb46"
+ },
+ "p012": {
+  "name": "APEC 나루공원",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p013": {
+  "name": "금강식물원",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p015": {
+  "name": "암남공원",
+  "source": "tour",
+  "file": "암남공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부산 암남공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/84/3498484_image2_1.jpg",
+  "sha1": "9a632e6927d2e82287152dc7eca68bd16266b7e0"
+ },
+ "p016": {
+  "name": "화명생태공원",
+  "source": "tour",
+  "file": "화명생태공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "화명생태공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/60/3497060_image2_1.jpg",
+  "sha1": "44fcb7a55bc905dffbb0c034ec35725975d5e407"
+ },
+ "p017": {
+  "name": "화명수목원",
+  "source": "tour",
+  "file": "화명수목원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "화명수목원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/41/3497041_image2_1.jpg",
+  "sha1": "022ff6bff72ab4e0424674f86c8fd37a649b5e88"
+ },
+ "p020": {
+  "name": "부산민주공원",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p021": {
+  "name": "사상근린공원",
+  "source": "tour",
+  "file": "사상근린공원.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "사상근린공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/07/3370707_image2_1.jpg",
+  "sha1": "1e549dfa418a97fcb007053510339a3b0088e267"
+ },
+ "p022": {
+  "name": "금정산성",
+  "source": "tour",
+  "file": "금정산성.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "금정산성",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/45/3494945_image2_1.jpg",
+  "sha1": "f66ce78a1214b2d50815502e11c1fc04bc12958d"
+ },
+ "p024": {
+  "name": "초량이바구길",
+  "source": "tour",
+  "file": "초량이바구길.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "초량 이바구길",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/42/3496842_image2_1.jpg",
+  "sha1": "ac9cc73fdf50a6d3e66938085eabb31622a7a5b3"
+ },
+ "p026": {
+  "name": "흰여울문화마을",
+  "source": "tour",
+  "file": "흰여울문화마을.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "흰여울문화마을",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/23/4111423_image2_1.jpg",
+  "sha1": "5da94bdeb8216ff65760eaa65e03926679f24f65"
+ },
+ "p027": {
+  "name": "40계단 문화관광테마거리",
+  "source": "tour",
+  "file": "40계단 문화관광테마거리.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "40계단 문화관광테마거리",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/32/3493432_image2_1.jpg",
+  "sha1": "29831e5f2f7fa359ddae247943458d67fdd4de4e"
+ },
+ "p028": {
+  "name": "BIFF거리",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p029": {
+  "name": "아미산전망대",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p030": {
+  "name": "낙동강하구에코센터",
+  "source": "tour",
+  "file": "낙동강하구에코센터.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "낙동강하구에코센터",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/22/3495822_image2_1.jpg",
+  "sha1": "4024de5982a1c574a0042d8ffae0ea5a3f8d9577"
+ },
+ "p031": {
+  "name": "황령산봉수대",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p032": {
+  "name": "누리마루APEC하우스",
+  "source": "wiki",
+  "file": "누리마루APEC하우스.jpg",
+  "credit": "Michiel1972 / CC BY-SA 3.0 (위키미디어 공용)",
+  "match": "누리마루 APEC 하우스",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Nurimaru_APEC_House.jpg/1280px-Nurimaru_APEC_House.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Nurimaru_APEC_House.jpg",
+  "sha1": "3ff0f6c5be99a13a569b5ee8d32aaeda16da2b98"
+ },
+ "p034": {
+  "name": "죽성드림세트장",
+  "source": "tour",
+  "file": "죽성드림세트장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "죽성드림세트장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/74/3495474_image2_1.jpg",
+  "sha1": "bccbdb7d0d22572f44424384e8ba340441554db3"
+ },
+ "p035": {
+  "name": "오시리아 관광단지",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p036": {
+  "name": "달맞이길",
+  "source": "tour",
+  "file": "달맞이길.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "해운대 달맞이길",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/48/3412848_image2_1.jpg",
+  "sha1": "2ef499c76b5810a1d6cbca211e6dbd63a084ed1b"
+ },
+ "p038": {
+  "name": "광안리해수욕장",
+  "source": "tour",
+  "file": "광안리해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "광안리해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource_photo/46/4140046_image2_1.JPG",
+  "sha1": "704d75087bf7352ae2d916cd6aa89933c862f490"
+ },
+ "p039": {
+  "name": "다대포해수욕장",
+  "source": "tour",
+  "file": "다대포해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "다대포해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/15/3497115_image2_1.jpg",
+  "sha1": "862980c748ddc86dd710ecd62710574cb1476fd2"
+ },
+ "p040": {
+  "name": "송도해수욕장",
+  "source": "tour",
+  "file": "송도해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산 송도해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/86/2504686_image2_1.jpg",
+  "sha1": "8c91ccc00b342d1c1fbf8d38fd706cb7b44c35b7"
+ },
+ "p041": {
+  "name": "송정해수욕장",
+  "source": "tour",
+  "file": "송정해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "송정해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/22/3495922_image2_1.jpg",
+  "sha1": "92f52879d0c8c7c6b425e091c1004875f6272851"
+ },
+ "p042": {
+  "name": "일광해수욕장",
+  "source": "tour",
+  "file": "일광해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "일광해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/94/3495494_image2_1.jpg",
+  "sha1": "ff888f808e25adc6eecb5e987b871d66b1aab988"
+ },
+ "p043": {
+  "name": "임랑해수욕장",
+  "source": "tour",
+  "file": "임랑해수욕장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "임랑해수욕장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/79/3495479_image2_1.jpg",
+  "sha1": "37a6bb5d6aa6be070eeaa49d31e986cf1641376f"
+ },
+ "p044": {
+  "name": "다대포 꿈의 낙조분수",
+  "source": "tour",
+  "file": "다대포 꿈의 낙조분수.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "다대포 꿈의 낙조분수",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/08/3506208_image2_1.jpg",
+  "sha1": "0104bb4fbc90ccbd97ff947159a6c5227a0e1498"
+ },
+ "p045": {
+  "name": "광안대교",
+  "source": "tour",
+  "file": "광안대교.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "광안대교",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/77/3368477_image2_1.jpg",
+  "sha1": "4f382a99902302ba4999fe7495d0ced1886ea3ac"
+ },
+ "p046": {
+  "name": "영도대교",
+  "source": "tour",
+  "file": "영도대교.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "영도대교",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/70/3495570_image2_1.jpg",
+  "sha1": "8f6b1da1af96b67d6eb3ee7f9c9abaeb2eb8b213"
+ },
+ "p047": {
+  "name": "청사포",
+  "source": "tour",
+  "file": "청사포.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "청사포",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/30/3495930_image2_1.jpg",
+  "sha1": "304af602a41160a325845d0ceebec2053d8bfdf3"
+ },
+ "p048": {
+  "name": "태종대",
+  "source": "tour",
+  "file": "태종대.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "태종대",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/83/3506383_image2_1.jpg",
+  "sha1": "1d1de6a9ee93589bfce6a39e12159d640905d262"
+ },
+ "p049": {
+  "name": "동백섬",
+  "source": "tour",
+  "file": "동백섬.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "해운대 동백섬",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/62/4105462_image2_1.JPG",
+  "sha1": "b2e8f2fd7057431820c6fb275fa577207221db58"
+ },
+ "p050": {
+  "name": "오륙도스카이워크",
+  "source": "tour",
+  "file": "오륙도스카이워크.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "오륙도 스카이워크",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/69/3492369_image2_1.jpg",
+  "sha1": "12b889f9346553a8729cbefe5cea65c6324dc206"
+ },
+ "p051": {
+  "name": "송도해상케이블카",
+  "source": "tour",
+  "file": "송도해상케이블카.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산 송도해상케이블카",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/11/3413711_image2_1.jpg",
+  "sha1": "efc3593c2f2c9e1f0b1195eca763c3f753699688"
+ },
+ "p052": {
+  "name": "송도용궁구름다리",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p053": {
+  "name": "바다빛미술관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p054": {
+  "name": "수영만요트경기장",
+  "source": "none",
+  "tried": [
+   "tour"
+  ],
+  "wikiRejected": true
+ },
+ "p055": {
+  "name": "장림포구",
+  "source": "tour",
+  "file": "장림포구.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "장림포구",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/88/3493588_image2_1.jpg",
+  "sha1": "edc87184ec06d79a5f1723eda23e42a4c87e2be9"
+ },
+ "p056": {
+  "name": "롯데월드 어드벤처 부산",
+  "source": "tour",
+  "file": "롯데월드 어드벤처 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "롯데월드 어드벤처 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/21/2815721_image2_1.jpg",
+  "sha1": "d25ddf3abec304da8bbd28fb08ee72768588d2d1"
+ },
+ "p057": {
+  "name": "스카이라인 루지 부산",
+  "source": "tour",
+  "file": "스카이라인 루지 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "스카이라인 루지 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/11/3495811_image2_1.jpg",
+  "sha1": "5eb730b10a31cb8550cc66516df96e852a7f14f6"
+ },
+ "p058": {
+  "name": "해운대 블루라인파크",
+  "source": "tour",
+  "file": "해운대 블루라인파크.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "해운대 블루라인파크",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/99/3546099_image2_1.jpg",
+  "sha1": "5efa2eb45a38c279b22e57899be98346351367f6"
+ },
+ "p059": {
+  "name": "부산어린이대공원",
+  "source": "wiki",
+  "file": "부산어린이대공원.jpg",
+  "credit": "맨발의청춘 / CC BY-SA 2.0 kr (위키미디어 공용)",
+  "match": "어린이대공원 (부산)",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/%EB%B6%80%EC%82%B0_%EC%96%B4%EB%A6%B0%EC%9D%B4%EB%8C%80%EA%B3%B5%EC%9B%90.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:%EB%B6%80%EC%82%B0_%EC%96%B4%EB%A6%B0%EC%9D%B4%EB%8C%80%EA%B3%B5%EC%9B%90.jpg",
+  "sha1": "39bc1728e904e89926c84bf7a242352bbb109bce"
+ },
+ "p060": {
+  "name": "부산아쿠아리움",
+  "source": "tour",
+  "file": "부산아쿠아리움.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "씨라이프부산아쿠아리움",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/94/4120594_image2_1.jpg",
+  "sha1": "2cd90ed48a820439b52a5fb6d7a7fc33427f197a"
+ },
+ "p061": {
+  "name": "부산엑스더스카이",
+  "source": "tour",
+  "file": "부산엑스더스카이.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산엑스더스카이",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/16/3350316_image2_1.jpg",
+  "sha1": "6739bf601e0d1a4a74d9f4353222612072233e41"
+ },
+ "p062": {
+  "name": "태종대 오션플라잉 테마파크",
+  "source": "tour",
+  "file": "태종대 오션플라잉 테마파크.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "태종대 오션플라잉 테마파크",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/42/4017042_image2_1.jpg",
+  "sha1": "326812d39d5d8db0d6f7f1fc18cd68964d22216c"
+ },
+ "p063": {
+  "name": "브릭캠퍼스 부산",
+  "source": "tour",
+  "file": "브릭캠퍼스 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "브릭캠퍼스 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/92/4039592_image2_1.jpg",
+  "sha1": "8f80c7fa4562970f0d87b65a0e884382609c6dd0"
+ },
+ "p064": {
+  "name": "렛츠런파크",
+  "source": "tour",
+  "file": "렛츠런파크.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "렛츠런파크 부산경남",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/39/3350939_image2_1.jpg",
+  "sha1": "f6fe560ae32692aca3519665f4fe02794754ce6c"
+ },
+ "p065": {
+  "name": "삼진어묵체험관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p066": {
+  "name": "스포원파크",
+  "source": "tour",
+  "file": "스포원파크.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "스포원파크",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/25/3409925_image2_1.jpg",
+  "sha1": "6361bbacf9672470b496e3939eb81da4459b8d97"
+ },
+ "p067": {
+  "name": "더베이101",
+  "source": "tour",
+  "file": "더베이101.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "더베이101",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/96/3495896_image2_1.jpg",
+  "sha1": "a34614fb68c1b97368557fbe92b8a5ff42992571"
+ },
+ "p068": {
+  "name": "KT&G 상상마당 부산",
+  "source": "tour",
+  "file": "KT&G 상상마당 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "KT&G 상상마당 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/17/3541017_image2_1.jpg",
+  "sha1": "907dcbb91ee0b116f16d2119bfaf8403452b393e"
+ },
+ "p069": {
+  "name": "밀락더마켓",
+  "source": "tour",
+  "file": "밀락더마켓.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "밀락더마켓",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/36/3495536_image2_1.jpg",
+  "sha1": "1e1dbb2ebcd4abe9c8c865cfa40d56959857f292"
+ },
+ "p070": {
+  "name": "피아크",
+  "source": "tour",
+  "file": "피아크.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "피아크",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/78/4130178_image2_1.jpg",
+  "sha1": "4905565bc93b07cc92664e011a3cf759d34c486e"
+ },
+ "p071": {
+  "name": "삼정타워",
+  "source": "tour",
+  "file": "삼정타워.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "삼정타워",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/31/3014331_image2_1.JPG",
+  "sha1": "2360ba44ee634b165ff2abdf979e0bba98f31634"
+ },
+ "p072": {
+  "name": "F1963",
+  "source": "tour",
+  "file": "F1963.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "F1963",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/61/3350961_image2_1.jpg",
+  "sha1": "29bf79fbefb101a7cf2b60157cba95929d296e97"
+ },
+ "p073": {
+  "name": "미식일상",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p074": {
+  "name": "비콘그라운드",
+  "source": "tour",
+  "file": "비콘그라운드.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "비콘그라운드",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/70/3498770_image2_1.jpg",
+  "sha1": "2c6572eba41b0bb55c8dd075c0bce3ce9d534be8"
+ },
+ "p075": {
+  "name": "사상인디스테이션",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p076": {
+  "name": "동구 문화플랫폼",
+  "source": "tour",
+  "file": "동구 문화플랫폼.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "동구 문화플랫폼",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/96/3016696_image2_1.JPG",
+  "sha1": "b4939f71a67afee58d7fe84186b7acfe17d15662"
+ },
+ "p077": {
+  "name": "해리단길",
+  "source": "tour",
+  "file": "해리단길.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "해리단길",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/37/3492437_image2_1.jpg",
+  "sha1": "5b4f9b140e26067bfbb77d55aabe55cbce19c6f4"
+ },
+ "p078": {
+  "name": "망미단길",
+  "source": "tour",
+  "file": "망미단길.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "망미단길",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/50/3033450_image2_1.JPG",
+  "sha1": "084d34fb5d5946082afdb929af84443442ca7247"
+ },
+ "p079": {
+  "name": "전포공구길",
+  "source": "tour",
+  "file": "전포공구길.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "전포공구길",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/78/2994078_image2_1.JPG",
+  "sha1": "d59bc3b71f829d0755e648ddd966ad6f385a762b"
+ },
+ "p080": {
+  "name": "전포 카페거리",
+  "source": "tour",
+  "file": "전포 카페거리.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "전포카페거리",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/60/3496960_image2_1.jpg",
+  "sha1": "093f97ec83b78f0b66c5196fbc82f0e0769ca54f"
+ },
+ "p081": {
+  "name": "온천천 카페거리",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p082": {
+  "name": "봉산마을 마실길",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p083": {
+  "name": "다대 바다누리길",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p085": {
+  "name": "롯데백화점 센텀시티점",
+  "source": "tour",
+  "file": "롯데백화점 센텀시티점.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "롯데백화점 센텀시티점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/10/4019310_image2_1.jpg",
+  "sha1": "bd29cdbae510e89fb287c8bf19d59459e42b0e58"
+ },
+ "p086": {
+  "name": "롯데백화점 부산본점",
+  "source": "tour",
+  "file": "롯데백화점 부산본점.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "롯데백화점 부산본점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/61/4130061_image2_1.jpg",
+  "sha1": "23894f72a27591f058659e2158069c8c1b86325a"
+ },
+ "p087": {
+  "name": "롯데백화점 동래점",
+  "source": "tour",
+  "file": "롯데백화점 동래점.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "롯데백화점 동래점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/86/4018486_image2_1.jpg",
+  "sha1": "7745f4bb34ce7fdea0bce18316f3e18f48390747"
+ },
+ "p089": {
+  "name": "커넥트현대",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ],
+  "rejected": true,
+  "rejectedMatch": "커넥트현대"
+ },
+ "p090": {
+  "name": "NC백화점 해운대점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p091": {
+  "name": "NC백화점 부산대점",
+  "source": "tour",
+  "file": "NC백화점 부산대점.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "NC백화점 부산대점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/61/4019861_image2_1.jpg",
+  "sha1": "7ca9f847c3c458785f78d4c9b7a36ef3ae8df792"
+ },
+ "p092": {
+  "name": "이케아 동부산점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p093": {
+  "name": "롯데 프리미엄 아울렛",
+  "source": "none",
+  "tried": [
+   "tour"
+  ],
+  "wikiRejected": true
+ },
+ "p094": {
+  "name": "기장시장",
+  "source": "tour",
+  "file": "기장시장.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산 기장시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/17/3492017_image2_1.jpg",
+  "sha1": "c7cdc6fa4e1f7df7e6ceb56b79105652101c5d24"
+ },
+ "p095": {
+  "name": "해운대시장",
+  "source": "tour",
+  "file": "해운대시장.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "해운대시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/43/3479243_image2_1.JPG",
+  "sha1": "b33c832206152f3c8bfb65af34891ed133c702f8"
+ },
+ "p096": {
+  "name": "자갈치시장",
+  "source": "tour",
+  "file": "자갈치시장.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부산 자갈치시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource_photo/05/4108305_image2_1.JPG",
+  "sha1": "d0961a1bbe3ccbd3de7d665861a5c8b9dde0823a"
+ },
+ "p098": {
+  "name": "부전시장",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p099": {
+  "name": "구포시장",
+  "source": "tour",
+  "file": "구포시장.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "구포시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/38/3081238_image2_1.JPG",
+  "sha1": "c1998b2f88ea83146f6dfed686c225a48e4a749b"
+ },
+ "p100": {
+  "name": "부평깡통야시장",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p101": {
+  "name": "동래시장",
+  "source": "tour",
+  "file": "동래시장.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "동래시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/08/3493508_image2_1.jpg",
+  "sha1": "a9b1adc42256b8d44cd20639a565a591b9e5f157"
+ },
+ "p102": {
+  "name": "벡스코",
+  "source": "tour",
+  "file": "벡스코.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "벡스코(BEXCO)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/45/4092545_image2_1.jpg",
+  "sha1": "9edfc0facedda3e6ef05138210f548b4593d88e7"
+ },
+ "p104": {
+  "name": "부산문화회관",
+  "source": "tour",
+  "file": "부산문화회관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산문화회관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/68/3332668_image2_1.jpg",
+  "sha1": "3667cbc48d92408e0d1a57b429bb20ebb2aa3abd"
+ },
+ "p105": {
+  "name": "부산시민회관",
+  "source": "tour",
+  "file": "부산시민회관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산시민회관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/53/3081153_image2_1.JPG",
+  "sha1": "76279323c93caddedca4b0f10d8b98d46ebc45e6"
+ },
+ "p106": {
+  "name": "해운대문화회관",
+  "source": "tour",
+  "file": "해운대문화회관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "해운대문화회관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/27/3026627_image2_1.JPG",
+  "sha1": "3e196acd0b773bccfb902e79d472ffab95995fcc"
+ },
+ "p107": {
+  "name": "금정문화회관",
+  "source": "tour",
+  "file": "금정문화회관.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "금정문화회관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/73/4129973_image2_1.jpg",
+  "sha1": "b1bbcff21f89bc278b50cdbd00508c739a08305f"
+ },
+ "p108": {
+  "name": "드림씨어터",
+  "source": "none",
+  "tried": [
+   "tour"
+  ],
+  "wikiRejected": true
+ },
+ "p109": {
+  "name": "국립부산국악원",
+  "source": "tour",
+  "file": "국립부산국악원.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "국립부산국악원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/91/4007691_image2_1.JPG",
+  "sha1": "b5cbe3eb21aaf190c4e738828dce591b3412cf8e"
+ },
+ "p110": {
+  "name": "CGV DRIVE IN 영도",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p111": {
+  "name": "부산영화촬영스튜디오",
+  "source": "tour",
+  "file": "부산영화촬영스튜디오.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산영화촬영스튜디오",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/73/3337973_image2_1.jpg",
+  "sha1": "87bd50f8da7834b3a7cc3be134194e479a55983e"
+ },
+ "p112": {
+  "name": "수영민속예술관",
+  "source": "tour",
+  "file": "수영민속예술관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "수영민속예술관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/05/3491505_image2_1.jpg",
+  "sha1": "c04f0a54b1475010b7f060350794b6c1496c11ef"
+ },
+ "p113": {
+  "name": "부산콘서트홀",
+  "source": "tour",
+  "file": "부산콘서트홀.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산콘서트홀",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/87/3507887_image2_1.jpg",
+  "sha1": "dde72844f4e7d0167a5006d1bd5e8999048e5ffb"
+ },
+ "p114": {
+  "name": "낙동강문화관",
+  "source": "tour",
+  "file": "낙동강문화관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "낙동강문화관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/22/3337322_image2_1.jpg",
+  "sha1": "8747c39a39e47ee8a75bf4ca53c669fcbbf20c65"
+ },
+ "p115": {
+  "name": "동삼동패총전시관",
+  "source": "tour",
+  "file": "동삼동패총전시관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "동삼동패총전시관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/85/3031985_image2_1.JPG",
+  "sha1": "6a542045d27c6969fe09eadb2846c3524625ea5c"
+ },
+ "p116": {
+  "name": "동아대학교 석당박물관",
+  "source": "tour",
+  "file": "동아대학교 석당박물관.png",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "동아대학교 석당박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/31/4055731_image2_1.png",
+  "sha1": "78476e5658876c2997621247d4217801b76ba743"
+ },
+ "p117": {
+  "name": "백산기념관",
+  "source": "tour",
+  "file": "백산기념관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "백산기념관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/09/4086309_image2_1.JPG",
+  "sha1": "06291054e8ff4e61733436257683778b66fdb9ee"
+ },
+ "p118": {
+  "name": "복천박물관",
+  "source": "tour",
+  "file": "복천박물관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "복천박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/88/3492288_image2_1.jpg",
+  "sha1": "70e2ac2ba5022bc93bc6764a2dd45c1f2a4c030f"
+ },
+ "p119": {
+  "name": "부산시립미술관",
+  "source": "tour",
+  "file": "부산시립미술관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산시립미술관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/62/2712662_image2_1.jpg",
+  "sha1": "a04d644c1de29fde76dd85ddd0761564fded130a"
+ },
+ "p120": {
+  "name": "부산현대미술관",
+  "source": "tour",
+  "file": "부산현대미술관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산현대미술관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/95/3506195_image2_1.jpg",
+  "sha1": "7671e1dc047e17b9d4af4125eeddaa791fbd075c"
+ },
+ "p121": {
+  "name": "뮤지엄원",
+  "source": "tour",
+  "file": "뮤지엄원.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "뮤지엄 원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/01/3493601_image2_1.jpg",
+  "sha1": "533c6e26be1cf203fab35838bdb2d16a030d2989"
+ },
+ "p122": {
+  "name": "부산박물관",
+  "source": "tour",
+  "file": "부산박물관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/54/3492254_image2_1.jpg",
+  "sha1": "d31f9085df6994261675d1a2d42839a890e407dc"
+ },
+ "p123": {
+  "name": "국립부산과학관",
+  "source": "tour",
+  "file": "국립부산과학관.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "국립부산과학관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/97/4039597_image2_1.jpg",
+  "sha1": "8645932ae489f804eaa39be75602cecd5a56548c"
+ },
+ "p124": {
+  "name": "국립해양박물관",
+  "source": "tour",
+  "file": "국립해양박물관.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "국립해양박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/50/4111450_image2_1.jpg",
+  "sha1": "fcd4bf3ee032ccb23c24670421da98c858b9c03f"
+ },
+ "p125": {
+  "name": "임시수도기념관",
+  "source": "tour",
+  "file": "임시수도기념관.png",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "임시수도기념관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/16/4055716_image2_1.png",
+  "sha1": "360e87b4eb6da1c30c72512af710b0f43576ab5f"
+ },
+ "p126": {
+  "name": "부산어촌민속관",
+  "source": "tour",
+  "file": "부산어촌민속관.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부산어촌민속관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/25/3497025_image2_1.jpg",
+  "sha1": "0c2ae44fa232da3780daad101656d2d00d87fa8a"
+ },
+ "p127": {
+  "name": "부산커피박물관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p128": {
+  "name": "부산해양자연사박물관",
+  "source": "tour",
+  "file": "부산해양자연사박물관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산해양자연사박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/17/3492317_image2_1.jpg",
+  "sha1": "5ce1097c8492d0d000e590827a594525871949f2"
+ },
+ "p129": {
+  "name": "사상생활사박물관",
+  "source": "tour",
+  "file": "사상생활사박물관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "사상생활사박물관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/63/3017163_image2_1.JPG",
+  "sha1": "b8e6f7f13d50faaf513c5ddf2d915fd89f4313bc"
+ },
+ "p130": {
+  "name": "UN평화기념관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p132": {
+  "name": "아르떼뮤지엄",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p133": {
+  "name": "수산과학관",
+  "source": "tour",
+  "file": "수산과학관.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "국립수산과학관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/78/3507478_image2_1.jpg",
+  "sha1": "824f3f220e39e3da551b646c83f84be3891f510f"
+ },
+ "p134": {
+  "name": "오륜대한국순교자박물관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p135": {
+  "name": "부산광복기념관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p136": {
+  "name": "민주항쟁기념관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p137": {
+  "name": "국립일제강제동원역사관",
+  "source": "tour",
+  "file": "국립일제강제동원역사관.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "국립일제강제동원역사관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/66/4102066_image2_1.jpg",
+  "sha1": "eeca2b7a017239126246395ff5cfa57bbdbeef96"
+ },
+ "p138": {
+  "name": "범어사",
+  "source": "tour",
+  "file": "범어사.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "범어사(부산)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/92/3561492_image2_1.jpg",
+  "sha1": "cbde0b7d3209de26793472fc7da0cf38874cd28d"
+ },
+ "p139": {
+  "name": "삼광사",
+  "source": "tour",
+  "file": "삼광사.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "삼광사",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/08/3492208_image2_1.jpg",
+  "sha1": "a2441cfcd272857ba2dc3829edb49b8455996a4c"
+ },
+ "p140": {
+  "name": "충렬사",
+  "source": "tour",
+  "file": "충렬사.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "충렬사(부산)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/85/3492185_image2_1.jpg",
+  "sha1": "8be2706638a31861364aa673a79b5d67d3448149"
+ },
+ "p141": {
+  "name": "장안사",
+  "source": "tour",
+  "file": "장안사.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "장안사(부산)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/44/3561144_image2_1.jpg",
+  "sha1": "e0d19c44d33ec5fe2fcd105f4289b7a59bf9a495"
+ },
+ "p142": {
+  "name": "복천사",
+  "source": "tour",
+  "file": "복천사.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "복천사(부산)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/11/4130211_image2_1.jpg",
+  "sha1": "66288eb9eeb46a455cf1f5111f636028a0c855d2"
+ },
+ "p143": {
+  "name": "홍법사",
+  "source": "tour",
+  "file": "홍법사.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "홍법사(부산)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/87/3561487_image2_1.jpg",
+  "sha1": "f9f1da03ec027b3faff3d94d682f67ea71184a45"
+ },
+ "p144": {
+  "name": "해동용궁사",
+  "source": "tour",
+  "file": "해동용궁사.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "해동용궁사",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/35/3499335_image2_1.jpg",
+  "sha1": "bb83b759ceb516c2e79be331039ec8b37cbda32e"
+ },
+ "p145": {
+  "name": "그랜드조선 부산",
+  "source": "tour",
+  "file": "그랜드조선 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "그랜드 조선 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/07/3529807_image2_1.jpg",
+  "sha1": "55dd3f5878c0fd943dd1baa3980e601c090d65e2"
+ },
+ "p146": {
+  "name": "윈덤그랜드부산",
+  "source": "tour",
+  "file": "윈덤그랜드부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "윈덤 그랜드 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/20/3383620_image2_1.jpg",
+  "sha1": "74025139cadd9092a7457e546f0a37103112085d"
+ },
+ "p147": {
+  "name": "아난티 앳 부산 빌라쥬",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p148": {
+  "name": "호텔롯데 시그니엘부산",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p149": {
+  "name": "농심 호텔",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p150": {
+  "name": "파라다이스 호텔 부산",
+  "source": "tour",
+  "file": "파라다이스 호텔 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "파라다이스 호텔 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/55/3510355_image2_1.jpg",
+  "sha1": "2b9f18b35b54c984afd55c535f251829a514d484"
+ },
+ "p151": {
+  "name": "파크 하얏트 부산",
+  "source": "tour",
+  "file": "파크 하얏트 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "파크 하얏트 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/47/4154947_image2_1.jpg",
+  "sha1": "44ab8bd707a2125403fd3a05cd78242d946f01dc"
+ },
+ "p152": {
+  "name": "웨스틴 조선 부산",
+  "source": "tour",
+  "file": "웨스틴 조선 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "웨스틴 조선 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/72/4078572_image2_1.jpg",
+  "sha1": "c86840eeabadb9cf28001b4fe384cda6d484d2c4"
+ },
+ "p153": {
+  "name": "아난티 앳 부산 코브",
+  "source": "tour",
+  "file": "아난티 앳 부산 코브.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "아난티 앳 부산 코브",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/21/3512521_image2_1.jpg",
+  "sha1": "03810db662120daa5a3f7d71d9ffc94e983fc672"
+ },
+ "p154": {
+  "name": "롯데호텔 부산",
+  "source": "tour",
+  "file": "롯데호텔 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "롯데호텔 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/02/3019302_image2_1.jpg",
+  "sha1": "179b61061c068f5ef32dcc4423c4134ecc2b686e"
+ },
+ "p155": {
+  "name": "신라스테이 서부산",
+  "source": "tour",
+  "file": "신라스테이 서부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "신라스테이 서부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/10/2714410_image2_1.jpg",
+  "sha1": "b5c639eab37ea52673e1d234af5a88df37bb2707"
+ },
+ "p156": {
+  "name": "코모도 호텔",
+  "source": "tour",
+  "file": "코모도 호텔.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "코모도 호텔 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/49/2722649_image2_1.JPG",
+  "sha1": "d36c943dd5525a8ab5af7745bd0e8052fbe9f1f3"
+ },
+ "p157": {
+  "name": "레이어스 호텔",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p158": {
+  "name": "아스티호텔 부산",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p159": {
+  "name": "아바니 센트럴 부산",
+  "source": "tour",
+  "file": "아바니 센트럴 부산.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "아바니 센트럴 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/97/3580397_image2_1.jpg",
+  "sha1": "487b36589069101d9e9fdddab408ee4232b97060"
+ },
+ "p160": {
+  "name": "신라스테이 해운대",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p161": {
+  "name": "신세계면세점 부산점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p162": {
+  "name": "롯데면세점 부산점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p163": {
+  "name": "롯데면세점 김해국제공항점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p164": {
+  "name": "부산면세점 용두산점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p165": {
+  "name": "가덕도",
+  "source": "tour",
+  "file": "가덕도.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "가덕도",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/69/3491669_image2_1.jpg",
+  "sha1": "8fb60a6d97a3f86ab3e5f064eb22622c74f99438"
+ },
+ "p019": {
+  "name": "이기대공원",
+  "source": "wiki",
+  "file": "이기대공원.jpg",
+  "credit": "Garam / Attribution (위키미디어 공용)",
+  "match": "이기대 도시자연공원",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Yigidae_park.jpg/1280px-Yigidae_park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Yigidae_park.jpg",
+  "sha1": "8b603a5622618dc2d4fe9e66bbccbf776e2078eb"
+ },
+ "p103": {
+  "name": "영화의전당",
+  "source": "wiki",
+  "file": "영화의전당.jpg",
+  "credit": "Prime number / CC BY 4.0 (위키미디어 공용)",
+  "match": "영화의전당",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Centum_City%2C_Busan%2C_2014-12-28.jpg/1280px-Centum_City%2C_Busan%2C_2014-12-28.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Centum_City,_Busan,_2014-12-28.jpg",
+  "sha1": "10124461922639fb56701b87cfdc96508abad3f5"
+ },
+ "p023": {
+  "name": "동래읍성",
+  "source": "wiki",
+  "file": "동래읍성.jpg",
+  "credit": "문화재청 (공공누리 제1유형) / CC BY-SA 4.0 (위키미디어 공용)",
+  "match": "동래읍성지",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/%EB%8F%99%EB%9E%98%EC%9D%8D%EC%84%B1%EC%A7%80.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:%EB%8F%99%EB%9E%98%EC%9D%8D%EC%84%B1%EC%A7%80.jpg",
+  "sha1": "0569cadead438a351cf1493881bb686bbf086e8b"
+ },
+ "p025": {
+  "name": "감천문화마을",
+  "source": "tour",
+  "file": "감천문화마을.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "부산 감천문화마을",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/91/3365491_image2_1.jpg",
+  "sha1": "f00dc37933aa479885215648e7d5af248136a137"
+ },
+ "p033": {
+  "name": "동래온천",
+  "source": "wiki",
+  "file": "동래온천.jpg",
+  "credit": "Unknown authorUnknown author / Public domain (위키미디어 공용)",
+  "match": "동래온천",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Torai_Onsen_circa_1930.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:Torai_Onsen_circa_1930.JPG",
+  "sha1": "36103b30702d16ef679571506cb09314e36796f4"
+ },
+ "p084": {
+  "name": "신세계백화점 센텀시티점",
+  "source": "tour",
+  "file": "신세계백화점 센텀시티점.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "신세계백화점 센텀시티점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/36/3026436_image2_1.JPG",
+  "sha1": "d9c01c566f431bf8ab109ecc5db6d1dbeb2f3137"
+ },
+ "p088": {
+  "name": "롯데백화점 광복점",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ },
+ "p097": {
+  "name": "국제시장",
+  "source": "wiki",
+  "file": "국제시장.jpg",
+  "credit": "Choi2451 / CC BY-SA 3.0 (위키미디어 공용)",
+  "match": "국제시장",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Kookje_Market.jpg/1280px-Kookje_Market.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Kookje_Market.jpg",
+  "sha1": "b2bd3f45326d42b13a836262d1a55a978a8d1d9c"
+ },
+ "p131": {
+  "name": "부산근현대역사관",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
+ }
+}
