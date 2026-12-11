@@ -14,27 +14,38 @@ type Options = {
 
 const DOUBLE_TAP_MS = 300;
 const DRAG_THRESHOLD_PX = 6;
+/** 화면 밖으로 미리 그려 두는 여백 (화면 너비·높이 대비, 한쪽마다) */
+const OVERSCAN = 0.5;
+/** 움직이는 동안 이만큼 넘게 늘어나면 흐려지므로 중간에 다시 그림 */
+const MAX_STRETCH = 2;
+/** 휠을 멈추고 이만큼 지나면 다시 그림 */
+const WHEEL_SETTLE_MS = 160;
 
 /**
  * 지도 확대/이동 훅
  * - 마우스: 휠 확대/축소(커서 기준), 드래그 이동, 더블클릭 확대
  * - 터치: 한 손가락 이동, 두 손가락 핀치 확대/축소, 두 번 탭 확대
  * - 키보드: 방향키 이동, +/- 확대/축소, 0 전체 보기
+ *
+ * 성능: 움직이는 동안에는 SVG를 다시 그리지 않고, 화면보다 넓게(OVERSCAN) 그려 둔 그림을
+ * CSS transform으로 밀고 늘리기만 함(GPU 합성). 손을 떼거나 여백을 넘으면 그때 한 번 다시 그림.
+ * - cam: 마지막으로 그린 카메라 (React 상태, SVG viewBox·이름표 계산 기준)
+ * - live: 지금 화면에 보이는 카메라 (ref, 매 프레임 바뀜)
  */
 export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCam] = useState<Camera>({ cx: width / 2, cy: height / 2, u: 1 });
   const camRef = useRef(cam);
+  const liveRef = useRef(cam);
   const sizeRef = useRef(size);
   const initialized = useRef(false);
   const anim = useRef<number | null>(null);
-
-  useLayoutEffect(() => {
-    camRef.current = cam;
-    sizeRef.current = size;
-  }, [cam, size]);
+  const frame = useRef<number | null>(null);
+  const commitPending = useRef(false);
+  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /** 지도 전체가 화면에 들어오는 u (가장 축소된 상태) */
   const containU = useCallback(
@@ -55,17 +66,81 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     [containU, minUnitsPerPx, width, height],
   );
 
+  /** 움직이는 동안 장식 애니메이션 멈춤 (globals.css의 [data-moving]) */
+  const setMoving = (on: boolean) => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (on) el.dataset.moving = "";
+    else delete el.dataset.moving;
+  };
+
+  /** 지금 보이는 카메라를 SVG에 반영 (React 렌더 1번) */
+  const commit = useCallback(() => {
+    const l = liveRef.current;
+    const c = camRef.current;
+    if (l.cx === c.cx && l.cy === c.cy && l.u === c.u) return;
+    commitPending.current = true;
+    setCam(l);
+  }, []);
+
+  /** 그려 둔 그림(cam 기준)을 지금 카메라(live)에 맞게 밀고 늘림 */
+  const applyTransform = useCallback(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const c = camRef.current;
+    const l = liveRef.current;
+    const s = c.u / l.u;
+    const tx = (c.cx - l.cx) / l.u;
+    const ty = (c.cy - l.cy) / l.u;
+    el.style.transform = s === 1 && tx === 0 && ty === 0 ? "" : `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+    // 그려 둔 여백을 벗어나 빈 곳이 보이거나 너무 늘어나 흐려지면 중간에 다시 그림
+    const { w, h } = sizeRef.current;
+    const covered = s * (0.5 + OVERSCAN) * w >= 0.5 * w + Math.abs(tx) && s * (0.5 + OVERSCAN) * h >= 0.5 * h + Math.abs(ty);
+    if ((!covered || s > MAX_STRETCH) && !commitPending.current) commit();
+  }, [commit]);
+
+  // 새로 그린 뒤(화면에 나오기 전) transform을 다시 맞춤 → 깜빡임 없음
+  useLayoutEffect(() => {
+    camRef.current = cam;
+    sizeRef.current = size;
+    commitPending.current = false;
+    applyTransform();
+  }, [cam, size, applyTransform]);
+
+  /** 화면에 보이는 카메라만 바꿈 (다시 그리지 않음, 프레임마다 1번 반영) */
+  const setLive = useCallback(
+    (c: Camera) => {
+      liveRef.current = clamp(c);
+      setMoving(true);
+      if (frame.current === null) {
+        frame.current = requestAnimationFrame(() => {
+          frame.current = null;
+          applyTransform();
+        });
+      }
+    },
+    [clamp, applyTransform],
+  );
+
+  /** 움직임이 끝남: 최종 위치로 다시 그림 */
+  const settle = useCallback(() => {
+    setMoving(false);
+    commit();
+  }, [commit]);
+
   const stopAnim = () => {
     if (anim.current !== null) cancelAnimationFrame(anim.current);
     anim.current = null;
   };
 
+  /** 바로 이동해서 다시 그림 (키보드·버튼) */
   const update = useCallback(
     (fn: (c: Camera) => Camera) => {
       stopAnim();
-      setCam((c) => clamp(fn(c)));
+      liveRef.current = clamp(fn(liveRef.current));
+      settle();
     },
-    [clamp],
+    [clamp, settle],
   );
 
   /** 첫 화면: 넓은 화면은 전체 보기, 좁은 세로 화면은 세로 높이에 맞춰 도심 중심 */
@@ -91,55 +166,61 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       setSize(s);
       if (!initialized.current) {
         initialized.current = true;
-        setCam(initialCamera(s));
+        liveRef.current = initialCamera(s);
       } else {
-        setCam((c) => clamp(c, s));
+        liveRef.current = clamp(liveRef.current, s);
       }
+      setCam(liveRef.current);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [clamp, initialCamera]);
 
-  /** 화면 좌표 → 지도 좌표 */
+  /** 화면 좌표 → 지도 좌표 (지금 보이는 카메라 기준) */
   const toMap = useCallback((clientX: number, clientY: number) => {
-    const r = svgRef.current?.getBoundingClientRect();
-    const c = camRef.current;
+    const r = containerRef.current?.getBoundingClientRect();
+    const c = liveRef.current;
     if (!r) return { x: c.cx, y: c.cy };
     return { x: c.cx + (clientX - r.left - r.width / 2) * c.u, y: c.cy + (clientY - r.top - r.height / 2) * c.u };
   }, []);
 
+  const zoomed = (c: Camera, factor: number, x = c.cx, y = c.cy): Camera => {
+    const u = c.u / factor;
+    const k = u / c.u;
+    return { cx: x - (x - c.cx) * k, cy: y - (y - c.cy) * k, u };
+  };
+
   const zoomAt = useCallback(
-    (factor: number, px?: number, py?: number) => {
-      update((c) => {
-        const x = px ?? c.cx;
-        const y = py ?? c.cy;
-        const u = c.u / factor;
-        const k = u / c.u;
-        return { cx: x - (x - c.cx) * k, cy: y - (y - c.cy) * k, u };
-      });
-    },
+    (factor: number, px?: number, py?: number) => update((c) => zoomed(c, factor, px, py)),
     [update],
   );
 
-  /** 부드럽게 이동/확대 */
+  /** 부드럽게 이동/확대 (움직이는 동안은 밀고 늘리기만, 끝나면 다시 그림) */
   const flyTo = useCallback(
     (x: number, y: number, targetU?: number) => {
       stopAnim();
-      const from = camRef.current;
+      const from = liveRef.current;
       const to = clamp({ cx: x, cy: y, u: targetU ?? Math.min(from.u, 0.45) });
       const t0 = performance.now();
       const dur = 450;
+      setMoving(true);
       const step = (now: number) => {
         const t = Math.min(1, (now - t0) / dur);
         const e = 1 - Math.pow(1 - t, 3);
         // 확대 비율은 로그 공간에서 보간해야 자연스러움
         const u = Math.exp(Math.log(from.u) + (Math.log(to.u) - Math.log(from.u)) * e);
-        setCam(clamp({ cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e, u }));
-        anim.current = t < 1 ? requestAnimationFrame(step) : null;
+        liveRef.current = clamp({ cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e, u });
+        applyTransform();
+        if (t < 1) {
+          anim.current = requestAnimationFrame(step);
+        } else {
+          anim.current = null;
+          settle();
+        }
       };
       anim.current = requestAnimationFrame(step);
     },
-    [clamp],
+    [clamp, applyTransform, settle],
   );
 
   const reset = useCallback(() => {
@@ -153,15 +234,29 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     if (!svg) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      stopAnim();
       const p = toMap(e.clientX, e.clientY);
       // 트랙패드 핀치(ctrlKey)는 delta가 작으므로 더 민감하게
       const k = e.ctrlKey ? 0.01 : 0.0018;
       const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      zoomAt(Math.exp(-delta * k), p.x, p.y);
+      setLive(zoomed(liveRef.current, Math.exp(-delta * k), p.x, p.y));
+      if (wheelTimer.current) clearTimeout(wheelTimer.current);
+      wheelTimer.current = setTimeout(settle, WHEEL_SETTLE_MS);
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
-    return () => svg.removeEventListener("wheel", onWheel);
-  }, [toMap, zoomAt]);
+    return () => {
+      svg.removeEventListener("wheel", onWheel);
+      if (wheelTimer.current) clearTimeout(wheelTimer.current);
+    };
+  }, [toMap, setLive, settle]);
+
+  useEffect(
+    () => () => {
+      stopAnim();
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
 
   // ---- 포인터(마우스/터치) 처리
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -194,7 +289,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       if (moved.current > DRAG_THRESHOLD_PX) {
         // 드래그로 판단된 뒤에만 포인터를 잡음 (그래야 마커 클릭이 정상 동작)
         if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
-        update((c) => ({ ...c, cx: c.cx - dx * c.u, cy: c.cy - dy * c.u }));
+        const c = liveRef.current;
+        setLive({ ...c, cx: c.cx - dx * c.u, cy: c.cy - dy * c.u });
       }
     } else if (pointers.current.size === 2 && gesture.current) {
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
@@ -203,14 +299,13 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       const mx = (a.x + b.x) / 2;
       const my = (a.y + b.y) / 2;
       const g = gesture.current;
-      const r = svgRef.current!.getBoundingClientRect();
-      update((c) => {
-        // 두 손가락 중심점이 같은 지도 위치를 유지하도록 이동 + 확대
-        const px = c.cx + (g.mx - r.left - r.width / 2) * c.u;
-        const py = c.cy + (g.my - r.top - r.height / 2) * c.u;
-        const u = (c.u * g.dist) / dist;
-        return { u, cx: px - (mx - r.left - r.width / 2) * u, cy: py - (my - r.top - r.height / 2) * u };
-      });
+      const r = containerRef.current!.getBoundingClientRect();
+      const c = liveRef.current;
+      // 두 손가락 중심점이 같은 지도 위치를 유지하도록 이동 + 확대
+      const px = c.cx + (g.mx - r.left - r.width / 2) * c.u;
+      const py = c.cy + (g.my - r.top - r.height / 2) * c.u;
+      const u = (c.u * g.dist) / dist;
+      setLive({ u, cx: px - (mx - r.left - r.width / 2) * u, cy: py - (my - r.top - r.height / 2) * u });
       gesture.current = { dist, mx, my };
     }
   };
@@ -218,14 +313,17 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   const endPointer = (e: React.PointerEvent<SVGSVGElement>) => {
     const had = pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) gesture.current = null;
-    if (!had || e.type !== "pointerup" || pointers.current.size > 0) return;
+    if (!had || pointers.current.size > 0) return;
+    // 모든 손가락을 뗐으면 최종 위치로 다시 그림
+    if (anim.current === null) settle();
+    if (e.type !== "pointerup") return;
     // 두 번 탭/더블클릭 확대 (마커 위가 아닐 때)
     if (moved.current <= DRAG_THRESHOLD_PX && !(e.target as Element).closest("[data-marker]")) {
       const now = performance.now();
       const lt = lastTap.current;
       if (lt && now - lt.t < DOUBLE_TAP_MS && Math.hypot(lt.x - e.clientX, lt.y - e.clientY) < 30) {
         const p = toMap(e.clientX, e.clientY);
-        const c = camRef.current;
+        const c = liveRef.current;
         flyTo(c.cx + (p.x - c.cx) * 0.5, c.cy + (p.y - c.cy) * 0.5, c.u / 2);
         lastTap.current = null;
       } else {
@@ -256,15 +354,24 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   /** 방금 드래그/핀치를 했는지 (마커 클릭 무시용) */
   const wasDrag = useCallback(() => moved.current > DRAG_THRESHOLD_PX, []);
 
+  /** 실제로 그리는 크기 (화면 + 사방 여백) */
+  const renderSize = { w: size.w * (1 + 2 * OVERSCAN), h: size.h * (1 + 2 * OVERSCAN) };
   const viewBox = size.w
-    ? `${cam.cx - (size.w * cam.u) / 2} ${cam.cy - (size.h * cam.u) / 2} ${size.w * cam.u} ${size.h * cam.u}`
+    ? `${cam.cx - (renderSize.w * cam.u) / 2} ${cam.cy - (renderSize.h * cam.u) / 2} ${renderSize.w * cam.u} ${renderSize.h * cam.u}`
     : `0 0 ${width} ${height}`;
+  /** 그림판(여백 포함) 위치: 가운데가 화면 가운데와 같게 */
+  const stageStyle: React.CSSProperties = size.w
+    ? { left: -size.w * OVERSCAN, top: -size.h * OVERSCAN, width: renderSize.w, height: renderSize.h }
+    : { inset: 0 };
 
   return {
     containerRef,
+    stageRef,
     svgRef,
     cam,
     size,
+    renderSize,
+    stageStyle,
     viewBox,
     ready: size.w > 0,
     /** 전체 보기 대비 확대 배율 */
