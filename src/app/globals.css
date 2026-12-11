@@ -61,6 +61,9 @@ svg text {
 .map-pulse { animation: map-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .map-pop { animation: map-pop 0.22s ease-out; }
 
+/* 지도를 움직이는 동안(useMapViewport가 data-moving을 붙임)에는 장식 애니메이션을 멈춰 그림을 다시 그리지 않게 함 */
+[data-moving] :is(.map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
   .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop { animation: none; }
 }

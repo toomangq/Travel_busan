@@ -20,7 +20,7 @@ const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
 export default function BusanMap() {
-  const { containerRef, svgRef, cam, size, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, wasDrag, handlers } =
+  const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, wasDrag, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
   // 커서를 댄(터치는 탭한) 역 → 역 이름 말풍선
@@ -46,6 +46,8 @@ export default function BusanMap() {
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-[#7cc8ec]">
+      {/* 그림판: 화면보다 넓게 그려 두고, 움직이는 동안에는 이 div만 CSS transform으로 밀고 늘림 (useMapViewport) */}
+      <div ref={stageRef} className="absolute origin-center will-change-transform" style={stageStyle}>
       <svg
         ref={svgRef}
         viewBox={viewBox}
@@ -190,7 +192,7 @@ export default function BusanMap() {
         <AttractionLayer
           attractions={ATTRACTIONS}
           cam={cam}
-          size={size}
+          size={renderSize}
           selectedId={selected?.id ?? null}
           onSelect={select}
           wasDrag={wasDrag}
@@ -200,6 +202,7 @@ export default function BusanMap() {
 
         <Compass x={1500} y={1340} />
       </svg>
+      </div>
 
       {/* 확대/축소 컨트롤 */}
       <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
