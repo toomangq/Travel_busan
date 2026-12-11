@@ -99,7 +99,11 @@ for (let r = 2; r <= ws.rowCount; r++) {
         else {
           const file = v.replace(/^\/?(public\/)?(images\/)?/, "");
           a.image = `/images/${file}`;
-          if (!fs.existsSync(path.join(ROOT, "public/images", file))) warnings.push(`${r}번째 줄 '사진': public/images/${file} 파일이 없습니다.`);
+          // 앱용 주소로 인코딩된 경로(예: %EC%9A%A9...)가 들어올 수 있어 디스크 확인은 원래 글자로 되돌려서 함
+          let onDisk = file;
+          try { onDisk = decodeURIComponent(file); } catch { /* 이름에 % 가 그대로 들어간 파일 */ }
+          const exists = [file, onDisk].some((f) => fs.existsSync(path.join(ROOT, "public/images", f)));
+          if (!exists) warnings.push(`${r}번째 줄 '사진': public/images/${onDisk} 파일이 없습니다.`);
         }
         break;
       case "flag":
