@@ -43,5 +43,9 @@
 - 명소 마커는 육지 위에 있어야 함(다리·케이블카·구름다리·스카이워크·요트경기장 제외). 해안선을 바꾸면 바다 위로 밀린 명소가 없는지 다시 확인하고, 좌표는 엑셀에서 고칠 것. 강변 명소는 가장 가까운 육지가 강 건너편일 수 있으니 방향을 확인
 - 추출 스크립트: `scripts/map-extract/` (pdfjs-dist, @napi-rs/canvas, sharp, potrace 필요 — 프로젝트 의존성 아님)
 
+## 검색
+- 명소 이름 검색은 앱 안 165곳만 대상(카카오 장소 검색 안 씀). 로직은 `src/lib/attractionSearch.ts`(순수 함수: 띄어쓰기·대소문자·기호 무시, 초성 2글자부터, 점수 = 완전 100 > 앞부분 80 > 포함 60 > 주소 30, 최대 8개), 화면은 `src/components/search/AttractionSearch.tsx`(combobox, BusanMap 안 — 데스크톱 오른쪽 위, 모바일 제목 아래). 결과를 고르면 마커 클릭과 같은 `select()`를 부름
+- 검색 로직 확인: `npm run check:search` (`scripts/check-search.mjs`, Node의 TS 실행으로 실제 데이터에 돌림). 지도 휠·드래그 핸들러는 `<svg>`에만 붙어 있어 검색창 위 조작은 지도로 넘어가지 않음
+
 ## 폰트
 - Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴

@@ -10,6 +10,7 @@ import type { SubwayStation } from "@/data/busanSubway";
 import type { Attraction } from "@/types/attraction";
 import AttractionLayer, { MARKER_U } from "./AttractionLayer";
 import AttractionPopup from "./AttractionPopup";
+import AttractionSearch from "../search/AttractionSearch";
 import { Compass, LandDecorations, SeaDecorations, SkyDecorations } from "./MapDecorations";
 import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
 import { useMapViewport } from "./useMapViewport";
@@ -224,6 +225,8 @@ export default function BusanMap() {
         x{zoom.toFixed(1)}
         {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
       </div>
+
+      <AttractionSearch onSelect={select} />
 
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
     </div>

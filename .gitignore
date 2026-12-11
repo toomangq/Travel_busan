@@ -45,3 +45,6 @@ next-env.d.ts
 
 # 엑셀이 열려 있을 때 생기는 잠금 파일
 ~$*.xlsx
+
+# 비밀번호 메모 (절대 커밋하지 않음)
+/MongoDB Password.txt
