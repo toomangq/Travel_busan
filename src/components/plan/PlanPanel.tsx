@@ -83,7 +83,7 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
           <select
             value={settings.originId}
             onChange={(e) => onChange({ ...settings, originId: e.target.value })}
-            className="min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] bg-white px-2 py-1"
+            className={`min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] px-2 py-1 ${settings.originId ? "bg-white" : "bg-[#fde8e8]"}`}
           >
             <option value="">지정 안 함</option>
             {ORIGINS.map((o) => (
