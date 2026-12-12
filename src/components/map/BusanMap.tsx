@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ATTRACTIONS } from "@/data/attractions";
 import { GREEN_PATH, LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from "@/data/busanMapPaths";
 import { RIVER_MOUTHS, RIVERS, riverPath } from "@/data/busanRivers";
@@ -11,6 +11,8 @@ import type { Attraction } from "@/types/attraction";
 import AttractionLayer, { MARKER_U } from "./AttractionLayer";
 import AttractionPopup from "./AttractionPopup";
 import AttractionSearch from "../search/AttractionSearch";
+import BucketPanel from "../bucket/BucketPanel";
+import { useBucket } from "../bucket/BucketContext";
 import { Compass, LandDecorations, SeaDecorations, SkyDecorations } from "./MapDecorations";
 import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
 import { useMapViewport } from "./useMapViewport";
@@ -20,9 +22,22 @@ const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
 export default function BusanMap() {
-  const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, wasDrag, handlers } =
+  const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
+  const { items: bucketItems } = useBucket();
+  /** all: 전체 명소 / bucket: 내가 담은 곳만 */
+  const [viewMode, setViewMode] = useState<"all" | "bucket">("all");
+  const bucketOrder = useMemo(() => new Map(bucketItems.map((b, i) => [b.id, String(i + 1)])), [bucketItems]);
+  // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
+  const bucketBadges = useMemo(
+    () => (viewMode === "bucket" ? bucketOrder : new Map(bucketItems.map((b) => [b.id, "✓"]))),
+    [viewMode, bucketOrder, bucketItems],
+  );
+  const shown = useMemo(
+    () => (viewMode === "bucket" ? ATTRACTIONS.filter((a) => bucketOrder.has(a.id)) : ATTRACTIONS),
+    [viewMode, bucketOrder],
+  );
   // 커서를 댄(터치는 탭한) 역 → 역 이름 말풍선
   const [station, setStation] = useState<{ s: SubwayStation; touch: boolean } | null>(null);
   const hoverStation = useCallback((s: SubwayStation | null, touch = false) => setStation(s ? { s, touch } : null), []);
@@ -38,6 +53,18 @@ export default function BusanMap() {
   const px = (base: number, maxPx: number) => Math.min(base, maxPx * u);
   const dotScale = Math.min(1, u);
   const districtOpacity = Math.min(1, Math.max(0, (u - (MARKER_U - 0.05)) / 0.15));
+
+  const showBucketOnMap = () => {
+    const pts = ATTRACTIONS.filter((a) => bucketOrder.has(a.id));
+    if (!pts.length) return;
+    setSelected(null);
+    setViewMode("bucket");
+    fitTo(pts);
+  };
+  const exitBucketView = () => {
+    setSelected(null);
+    setViewMode("all");
+  };
 
   const select = (a: Attraction) => {
     setSelected(a);
@@ -190,7 +217,9 @@ export default function BusanMap() {
         <SkyDecorations />
 
         <AttractionLayer
-          attractions={ATTRACTIONS}
+          attractions={shown}
+          alwaysShow={viewMode === "bucket"}
+          badges={bucketBadges}
           cam={cam}
           size={renderSize}
           selectedId={selected?.id ?? null}
@@ -206,6 +235,7 @@ export default function BusanMap() {
 
       {/* 확대/축소 컨트롤 */}
       <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
+        <BucketPanel onSelect={select} viewMode={viewMode} onShowOnMap={showBucketOnMap} onExitView={exitBucketView} />
         {[
           { label: "확대", text: "+", onClick: zoomIn },
           { label: "축소", text: "−", onClick: zoomOut },
@@ -229,7 +259,13 @@ export default function BusanMap() {
         {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
       </div>
 
-      <AttractionSearch onSelect={select} />
+      <AttractionSearch
+        onSelect={(a) => {
+          setViewMode("all"); // 검색한 곳은 전체 지도에서 보여줌
+          select(a);
+        }}
+      />
+
 
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
     </div>

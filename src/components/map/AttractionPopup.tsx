@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CATEGORY_BY_ID } from "@/data/categories";
 import type { Attraction } from "@/types/attraction";
+import { useBucket } from "../bucket/BucketContext";
+import { BUCKET_MAX } from "@/lib/bucketStorage";
 import { FEATURED_COLOR } from "./AttractionLayer";
 
 type Props = {
@@ -20,6 +22,22 @@ function kakaoMapUrl(a: Attraction) {
 export default function AttractionPopup({ attraction: a, onClose }: Props) {
   const cat = CATEGORY_BY_ID[a.category];
   const [imageFailed, setImageFailed] = useState(false);
+  const { has, toggle, ready } = useBucket();
+  // 담기·빼기 결과를 버튼 옆에 잠깐 보여줌
+  const [msg, setMsg] = useState<{ key: number; text: string } | null>(null);
+  const msgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flash = (text: string) => {
+    if (msgTimer.current) clearTimeout(msgTimer.current);
+    setMsg({ key: Date.now(), text });
+    msgTimer.current = setTimeout(() => setMsg(null), 2200);
+  };
+  useEffect(
+    () => () => {
+      if (msgTimer.current) clearTimeout(msgTimer.current);
+    },
+    [],
+  );
+  const saved = ready && has(a.id);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -132,6 +150,44 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
         </a>
       )}
       {a.approximate && <p className="mt-2 text-xs opacity-60">※ 지도의 표시 위치는 대략적인 위치입니다.</p>}
+
+      <div className="pointer-events-none sticky -bottom-4 z-10 mt-2 flex items-center justify-end gap-2 max-[480px]:-bottom-3.5">
+        {/* 화면 읽기 프로그램이 읽도록 자리는 항상 둠 */}
+        <div role="status" aria-live="polite" className="min-w-0">
+          {msg && (
+            <span
+              key={msg.key}
+              className="toast-pop block rounded-full border-2 border-[#4a3426] bg-[#fffaf0] px-3 py-1 text-xs font-extrabold whitespace-nowrap text-[#4a3426] shadow-[2px_2px_0_#4a3426]"
+            >
+              {msg.text}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
+          title={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
+          disabled={!ready}
+          onClick={() => {
+            const r = toggle(a.id);
+            flash(
+              r === "added"
+                ? "🧳 버킷리스트에 추가되었습니다"
+                : r === "removed"
+                  ? "버킷리스트에서 뺐어요"
+                  : r === "full"
+                    ? `최대 ${BUCKET_MAX}곳까지 담을 수 있어요`
+                    : "이미 담겨 있어요",
+            );
+          }}
+          className={`pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#4a3426] text-lg leading-none shadow-[2px_2px_0_#4a3426] active:translate-y-px disabled:opacity-50 ${
+            saved ? "bg-[#e85d5d]" : "bg-[#fffaf0] grayscale-[0.6]"
+          }`}
+        >
+          <span aria-hidden="true">🧳</span>
+        </button>
+      </div>
     </div>
   );
 }

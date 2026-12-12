@@ -37,6 +37,10 @@ type Props = {
   selectedId: string | null;
   onSelect: (a: Attraction) => void;
   wasDrag: () => boolean;
+  /** 확대 단계와 상관없이 마커·이름표를 항상 보여줌 (버킷리스트 모아보기) */
+  alwaysShow?: boolean;
+  /** 마커 오른쪽 위에 다는 작은 배지 글자 (id → 글자) */
+  badges?: Map<string, string>;
 };
 
 /** 글자 폭 대략 계산 (한글 1em, 영문·숫자 0.6em) */
@@ -48,10 +52,10 @@ function textWidthPx(s: string, px: number) {
 
 type Placed = { a: Attraction; side: "right" | "left" | null };
 
-function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag }: Props) {
+function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag, alwaysShow, badges }: Props) {
   const u = cam.u;
-  const markerOpacity = Math.min(1, Math.max(0, (MARKER_U - u) / 0.12));
-  const labelOpacity = Math.min(1, Math.max(0, (LABEL_U - u) / 0.12));
+  const markerOpacity = alwaysShow ? 1 : Math.min(1, Math.max(0, (MARKER_U - u) / 0.12));
+  const labelOpacity = alwaysShow ? 1 : Math.min(1, Math.max(0, (LABEL_U - u) / 0.12));
 
   // 화면 안의 마커만 그리고, 이름표는 겹치지 않게 골라서 배치
   const placed = useMemo<Placed[]>(() => {
@@ -157,6 +161,22 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
               >
                 {cat.icon}
               </text>
+            )}
+            {badges?.has(a.id) && (
+              <g pointerEvents="none">
+                <circle cx={a.x + rr * 0.85} cy={a.y - rr * 0.85} r={rr * 0.62} fill="#e85d5d" stroke="#ffffff" strokeWidth={1.5 * u} />
+                <text
+                  x={a.x + rr * 0.85}
+                  y={a.y - rr * 0.85}
+                  dy="0.36em"
+                  textAnchor="middle"
+                  fontSize={rr * 0.8}
+                  fontWeight={800}
+                  fill="#ffffff"
+                >
+                  {badges.get(a.id)}
+                </text>
+              </g>
             )}
             {side && labelOpacity > 0 && (
               <text

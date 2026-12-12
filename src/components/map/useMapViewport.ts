@@ -228,6 +228,24 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     flyTo(width / 2, height / 2, containU(s));
   }, [flyTo, containU, width, height]);
 
+  /** 주어진 지점들이 한 화면에 들어오도록 이동·확대 (1곳이면 그곳으로만 이동) */
+  const fitTo = useCallback(
+    (pts: { x: number; y: number }[]) => {
+      if (!pts.length) return;
+      const s = sizeRef.current;
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+      const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+      const cx = (x0 + x1) / 2;
+      const cy = (y0 + y1) / 2;
+      if (pts.length === 1 || !s.w || !s.h) return flyTo(cx, cy, 0.45);
+      // 화면 가장자리·버튼에 가리지 않도록 여백을 둠
+      flyTo(cx, cy, Math.max(0.3, (x1 - x0) / (s.w * 0.7), (y1 - y0) / (s.h * 0.6)));
+    },
+    [flyTo],
+  );
+
   // 휠: passive가 아니어야 페이지 스크롤/브라우저 확대를 막을 수 있음
   useEffect(() => {
     const svg = svgRef.current;
@@ -380,6 +398,7 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     zoomOut: () => zoomAt(1 / 1.5),
     reset,
     flyTo,
+    fitTo,
     wasDrag,
     handlers: {
       onPointerDown,

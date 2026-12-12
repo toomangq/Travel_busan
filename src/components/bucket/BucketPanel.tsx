@@ -1,0 +1,170 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ATTRACTIONS } from "@/data/attractions";
+import { CATEGORY_BY_ID } from "@/data/categories";
+import { BUCKET_MAX } from "@/lib/bucketStorage";
+import type { Attraction } from "@/types/attraction";
+import { useBucket } from "./BucketContext";
+
+type Props = {
+  /** 항목을 누르면 지도에서 그 명소를 열기 */
+  onSelect: (a: Attraction) => void;
+  viewMode: "all" | "bucket";
+  /** 지도에 담은 곳만 모아서 보기 */
+  onShowOnMap: () => void;
+  /** 전체 지도로 돌아가기 */
+  onExitView: () => void;
+};
+
+const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
+
+/** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
+export default function BucketPanel({ onSelect, viewMode, onShowOnMap, onExitView }: Props) {
+  const { items, ready, remove, clear } = useBucket();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // 최근에 담은 것이 위로. 데이터에서 사라진 id는 건너뜀
+  const list = useMemo(
+    () =>
+      [...items]
+        .sort((x, y) => y.addedAt - x.addedAt)
+        .map((i) => BY_ID.get(i.id))
+        .filter((a): a is Attraction => !!a),
+    [items],
+  );
+
+  const count = ready ? items.length : 0;
+
+  return (
+    <>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`내 버킷리스트 열기, ${count}곳`}
+          title="내 버킷리스트"
+          className={`relative grid h-11 w-11 place-items-center rounded-2xl border-[3px] border-[#4a3426] text-2xl leading-none shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] max-[480px]:h-10 max-[480px]:w-10 max-[480px]:text-xl ${
+            viewMode === "bucket" ? "bg-[#ffd166]" : "bg-[#fffaf0]"
+          }`}
+        >
+          <span aria-hidden="true">🧳</span>
+          <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#fffaf0] bg-[#e85d5d] px-1 text-[11px] leading-none font-extrabold text-white">
+            {count}
+          </span>
+        </button>
+        {viewMode === "bucket" && (
+          <button
+            type="button"
+            onClick={onExitView}
+            className="absolute top-1/2 right-full z-30 mr-2 -translate-y-1/2 rounded-full border-2 border-[#4a3426] bg-[#fffaf0] px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#4a3426] shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+          >
+            ✕ 전체 보기
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={() => setOpen(false)}>
+          <section
+            role="dialog"
+            aria-label="내 버킷리스트"
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[80dvh] w-full flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold">
+                🧳 내 버킷리스트{" "}
+                <span className="text-sm font-semibold opacity-60">
+                  {list.length}/{BUCKET_MAX}
+                </span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="닫기"
+                className="grid h-8 w-8 place-items-center rounded-full text-lg font-bold hover:bg-[#4a3426]/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            {list.length === 0 ? (
+              <p className="mt-6 mb-4 text-center text-sm break-keep opacity-70">
+                아직 담은 곳이 없어요. 지도에서 명소를 눌러 카드의 <b>담기</b> 버튼을 눌러 보세요.
+              </p>
+            ) : (
+              <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
+                {list.map((a) => {
+                  const cat = CATEGORY_BY_ID[a.category];
+                  return (
+                    <li key={a.id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          onSelect(a);
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                      >
+                        {a.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={a.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border-2 border-[#4a3426] object-cover" />
+                        ) : (
+                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl" style={{ backgroundColor: cat.color }} aria-hidden="true">
+                            {cat.icon}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold">{a.name}</span>
+                          <span className="block truncate text-xs opacity-60">{cat.label}</span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => remove(a.id)}
+                        aria-label={`${a.name} 빼기`}
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
+                      >
+                        ✕
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {list.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onShowOnMap();
+                  }}
+                  className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-4 py-2 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+                >
+                  🗺️ 지도에서 모아보기
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.confirm("버킷리스트를 모두 비울까요?") && clear()}
+                  className="mt-3 self-end text-xs underline decoration-dotted underline-offset-2 opacity-60 hover:opacity-100"
+                >
+                  전체 비우기
+                </button>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
