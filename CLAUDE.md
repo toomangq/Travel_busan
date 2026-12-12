@@ -52,6 +52,11 @@
 
 - 지도에 없는 곳: 검색창의 `더 찾아보기` → `src/app/api/places/route.ts`(한국관광공사 TourAPI `searchKeyword2`, 부산만, 키는 `.env.local`의 `TOURAPI_KEY` — 배포 환경에도 필요). 결과는 `PlaceResults.tsx`, 담으면 버킷 항목의 `place`에 저장. 지도에는 `PlaceLayer.tsx`가 📍 핀으로 표시(`src/lib/mapProjection.ts`가 가까운 명소 10곳 기준으로 위도·경도 → 지도 좌표 환산, 대략적인 위치). 카카오 로컬 검색 결과는 약관상 ID·URL만 저장 가능해서 쓰지 않음(카카오맵은 링크로만)
 
+## 일정 만들기
+- 버킷리스트 `일정 만들기` → `src/components/plan/`(패널·지도 동선). 계산은 `src/lib/itinerary.ts`(순수 함수: 가까운 순서 + 2-opt, 날짜 나누기), 데이터 변환은 `src/lib/planData.ts`
+- 이동시간은 직선거리 추정. 카카오 경로 API 값(소요시간·거리·요금)은 저장·AI 전달이 어렵다는 담당자 답변이 있어, `src/app/api/route/route.ts` + `useLiveLegs.ts`가 고른 Day의 구간만 보는 시점에 호출하고 버림(저장·캐시 금지). 대중교통은 검색 시간 × 1.3(대기 포함, 사용자 결정). 배포에는 `KAKAO_REST_API_KEY` 필요
+- 숙소 위치는 구·군 단위. 모르는 사람은 `숙소 이름으로 찾기`(`plan/LodgingSearch.tsx` → `src/app/api/lodging/route.ts`, 카카오 키워드 검색, 부산 rect, 숙박 분류 먼저)로 찾고, 고르면 주소의 구·군만 `originId`로 넘김. 숙소 이름·주소·좌표는 저장하지 않음(사용자 결정)
+
 ## 폰트
 - Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴
 

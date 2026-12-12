@@ -12,6 +12,10 @@ import AttractionLayer, { MARKER_U } from "./AttractionLayer";
 import AttractionPopup from "./AttractionPopup";
 import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
 import PlacePopup from "./PlacePopup";
+import PlanLayer from "../plan/PlanLayer";
+import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
+import { planTrip } from "@/lib/itinerary";
+import { ORIGINS, toStops } from "@/lib/planData";
 import { latLngToMap } from "@/lib/mapProjection";
 import AttractionSearch from "../search/AttractionSearch";
 import BucketPanel from "../bucket/BucketPanel";
@@ -41,6 +45,17 @@ export default function BusanMap() {
     [bucketItems],
   );
   const openPlace = places.find((p) => p.id === placeId) ?? null;
+  // 일정 만들기: 설정이 바뀌거나 담은 곳이 바뀌면 다시 계산
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planDay, setPlanDay] = useState<number | null>(null);
+  const [planSettings, setPlanSettings] = useState<PlanSettings>({ intensity: "normal", mode: "transit", originId: "" });
+  const plan = useMemo(() => {
+    if (!planOpen) return { days: [], skipped: [] };
+    const { stops, skipped } = toStops(bucketItems, planSettings.intensity);
+    const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
+    return { days: planTrip(stops, planSettings.intensity, planSettings.mode, origin), skipped };
+  }, [planOpen, bucketItems, planSettings]);
+  const activeDay = planDay !== null && planDay < plan.days.length ? planDay : null;
   // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
   const bucketBadges = useMemo(
     () => (viewMode === "bucket" ? bucketOrder : new Map(bucketItems.map((b) => [b.id, "✓"]))),
@@ -73,6 +88,21 @@ export default function BusanMap() {
     setPlaceId(null);
     setViewMode("bucket");
     fitTo(pts);
+  };
+  /** 일정 패널이 가리는 영역: 좁은 화면은 아래 62%, 넓은 화면은 왼쪽 384px */
+  const planInset = () => (window.innerWidth < 640 ? { bottom: size.h * 0.62 } : { left: 384 });
+  const openPlan = () => {
+    setSelected(null);
+    setPlaceId(null);
+    setPlanDay(null);
+    setViewMode("bucket");
+    setPlanOpen(true);
+    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places];
+    fitTo(pts, planInset());
+  };
+  const showDay = (d: number | null) => {
+    setPlanDay(d);
+    fitTo((d === null ? plan.days : [plan.days[d]]).flatMap((day) => day.stops), planInset());
   };
   const exitBucketView = () => {
     setSelected(null);
@@ -260,6 +290,8 @@ export default function BusanMap() {
           badges={bucketBadges}
         />
 
+        {planOpen && <PlanLayer days={plan.days} active={activeDay} u={u} />}
+
         {station && u < STATION_LABEL_U && <StationTooltip s={station.s} cam={cam} size={size} />}
 
         <Compass x={1500} y={1340} />
@@ -270,6 +302,7 @@ export default function BusanMap() {
       <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
         <BucketPanel
           onSelect={select}
+          onPlan={openPlan}
           onSelectPlace={(id) => {
             const p = places.find((x) => x.id === id);
             if (p) selectPlace(p);
@@ -307,6 +340,23 @@ export default function BusanMap() {
 
 
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
+      {planOpen && (
+        <PlanPanel
+          settings={planSettings}
+          onChange={(s) => {
+            setPlanSettings(s);
+            setPlanDay(null);
+          }}
+          days={plan.days}
+          skipped={plan.skipped}
+          active={activeDay}
+          onActive={showDay}
+          onClose={() => {
+            setPlanOpen(false);
+            setViewMode("all");
+          }}
+        />
+      )}
       {openPlace && (
         <PlacePopup
           key={openPlace.id}

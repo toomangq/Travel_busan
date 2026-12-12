@@ -55,3 +55,20 @@ export function latLngToMap(lat: number, lng: number): { x: number; y: number } 
 
   return { x: fit("x"), y: fit("y") };
 }
+
+/** 지도 좌표 → 위도·경도 (실제 좌표가 없는 명소용): 지도에서 가까운 명소들의 거리 가중 평균 이동량 */
+export function mapToLatLng(x: number, y: number): { lat: number; lng: number } {
+  const near = ANCHORS.map((a) => ({ a, d: Math.hypot(a.x - x, a.y - y) }))
+    .sort((p, q) => p.d - q.d)
+    .slice(0, 4);
+  let lat = 0;
+  let lng = 0;
+  let total = 0;
+  for (const { a, d } of near) {
+    const w = 1 / (d * d + 25);
+    lat += w * a.lat;
+    lng += w * a.lng;
+    total += w;
+  }
+  return { lat: lat / total, lng: lng / total };
+}

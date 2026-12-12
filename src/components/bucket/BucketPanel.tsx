@@ -12,6 +12,8 @@ type Props = {
   onSelect: (a: Attraction) => void;
   /** 지도에 없는 곳을 누르면 핀 카드 열기 */
   onSelectPlace: (id: string) => void;
+  /** 담은 곳으로 여행 일정 만들기 */
+  onPlan: () => void;
   viewMode: "all" | "bucket";
   /** 지도에 담은 곳만 모아서 보기 */
   onShowOnMap: () => void;
@@ -22,7 +24,7 @@ type Props = {
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
-export default function BucketPanel({ onSelect, onSelectPlace, viewMode, onShowOnMap, onExitView }: Props) {
+export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView }: Props) {
   const { items, ready, remove, clear } = useBucket();
   const [open, setOpen] = useState(false);
 
@@ -182,6 +184,16 @@ export default function BucketPanel({ onSelect, onSelectPlace, viewMode, onShowO
 
             {list.length > 0 && (
               <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onPlan();
+                  }}
+                  className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#e85d5d] px-4 py-2 text-sm font-extrabold text-white shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+                >
+                  🗓️ 일정 만들기
+                </button>
                 <button
                   type="button"
                   onClick={() => {

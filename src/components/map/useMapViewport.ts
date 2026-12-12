@@ -230,7 +230,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
 
   /** 주어진 지점들이 한 화면에 들어오도록 이동·확대 (1곳이면 그곳으로만 이동) */
   const fitTo = useCallback(
-    (pts: { x: number; y: number }[]) => {
+    /** inset: 패널에 가려지는 화면 영역(px). 남은 자리 가운데에 맞춤 */
+    (pts: { x: number; y: number }[], inset: { left?: number; bottom?: number } = {}) => {
       if (!pts.length) return;
       const s = sizeRef.current;
       const xs = pts.map((p) => p.x);
@@ -239,9 +240,11 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
       const cx = (x0 + x1) / 2;
       const cy = (y0 + y1) / 2;
-      if (pts.length === 1 || !s.w || !s.h) return flyTo(cx, cy, 0.45);
+      if (!s.w || !s.h) return flyTo(cx, cy, 0.45);
+      const { left = 0, bottom = 0 } = inset;
       // 화면 가장자리·버튼에 가리지 않도록 여백을 둠
-      flyTo(cx, cy, Math.max(0.3, (x1 - x0) / (s.w * 0.7), (y1 - y0) / (s.h * 0.6)));
+      const u = pts.length === 1 ? 0.45 : Math.max(0.3, (x1 - x0) / ((s.w - left) * 0.7), (y1 - y0) / ((s.h - bottom) * 0.6));
+      flyTo(cx - (left / 2) * u, cy + (bottom / 2) * u, u);
     },
     [flyTo],
   );
