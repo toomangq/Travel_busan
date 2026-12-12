@@ -44,6 +44,7 @@
 - 명소 마커는 육지 위에 있어야 함(다리·케이블카·구름다리·스카이워크·요트경기장 제외). 해안선을 바꾸면 바다 위로 밀린 명소가 없는지 다시 확인하고, 좌표는 엑셀에서 고칠 것. 강변 명소는 가장 가까운 육지가 강 건너편일 수 있으니 방향을 확인
 - 추출 스크립트: `scripts/map-extract/` (pdfjs-dist, @napi-rs/canvas, sharp, potrace 필요 — 프로젝트 의존성 아님)
 - 교통 거점: `src/data/transportHubs.ts`(부산역·부전역 KTX, 김해공항, 부산종합버스터미널 — 카카오 로컬 API 좌표를 같은 곳 도시철도 역 좌표에 맞춰 지도 좌표로 환산) + `TransportHubLayer.tsx`. 카드 없이 지도에만 표시. 확대 x5 미만은 애니메이션 일러스트(KTX·비행기·버스)+이름표, x5 이상은 그림이 사라지고 다른 명소처럼 점+이름표(`HUB_ART_MAX_ZOOM`). 애니메이션은 `globals.css`의 `hub-*`
+- 해안선 수작업 보정: 부산역 동쪽에서 원본 PDF의 "KORAIL 부산역" 글자 때문에 바다가 육지 쪽으로 가늘게 파고든 갈고리 모양이 생겨, `busanMapPaths.ts`의 `LAND_PATH`에서 그 구간(x 703~735, y 1014~1032) 4개 곡선을 직선에 가까운 곡선 하나로 직접 바꿈. `seg.cjs`→`build.cjs`로 해안선을 다시 만들면 이 보정이 사라지니 다시 적용할 것. 같은 이유로 `busanRoads.ts`의 일반 도로도 이 구간(부산역~중앙대로, x 676~737·y 979~1100)을 `roads.mjs` 재생성 결과에 예전 선을 덧붙여 보정함(재생성만 하면 이 구간 도로가 끊김 → 재생성 뒤 예전 선과 비교해 다시 붙일 것)
 
 ## 검색
 - 명소 이름 검색은 앱 안 165곳만 대상(카카오 장소 검색 안 씀). 로직은 `src/lib/attractionSearch.ts`(순수 함수: 띄어쓰기·대소문자·기호 무시, 초성 2글자부터, 점수 = 완전 100 > 앞부분 80 > 포함 60 > 주소 30, 최대 8개), 화면은 `src/components/search/AttractionSearch.tsx`(combobox, BusanMap 안 — 데스크톱 오른쪽 위, 모바일 제목 아래). 결과를 고르면 마커 클릭과 같은 `select()`를 부름
@@ -51,3 +52,11 @@
 
 ## 폰트
 - Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴
+
+## 임시 미리보기 주소 (모바일·외부 확인용)
+사용자가 "임시 주소"를 달라고 하면 **Cloudflare 퀵 터널**로 만든다 (localtunnel은 비밀번호 화면·끊김 문제가 있어 쓰지 않음)
+1. 개발 서버: `npx next dev -p 3100` (3000번은 사용자가 쓰는 서버일 수 있으니 피함. 이미 3100이 떠 있으면 `netstat -ano | grep 3100`으로 확인)
+2. 터널: `"/c/Program Files (x86)/cloudflared/cloudflared.exe" tunnel --url http://localhost:3100` 를 백그라운드로 실행하고 로그에서 `https://*.trycloudflare.com` 주소를 찾아 알려줌 (계정·로그인 불필요, 비밀번호 화면 없음)
+3. `next.config.ts`의 `allowedDevOrigins`에 `*.trycloudflare.com`이 있어야 함 (없으면 개발 서버가 외부 도메인 요청을 막아 지도가 안 뜨고 파란 화면만 나옴)
+4. 알려주기 전에 헤드리스 Edge(`msedge.exe --headless=new --window-size=420,800 --virtual-time-budget=25000 --screenshot=<절대경로>`)로 모바일 크기 캡처를 떠서 지도가 실제로 뜨는지 확인
+5. 주소는 PC가 켜져 있고 터널 프로세스가 살아 있는 동안만 유효, 주소를 아는 누구나 접속 가능하다고 함께 안내. 확인이 끝나면 터널·서버 프로세스를 정리
