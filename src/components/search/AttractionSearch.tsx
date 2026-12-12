@@ -5,7 +5,9 @@ import { ATTRACTIONS } from "@/data/attractions";
 import { CATEGORY_BY_ID } from "@/data/categories";
 import { searchAttractions } from "@/lib/attractionSearch";
 import type { Attraction } from "@/types/attraction";
+import type { Place } from "@/types/place";
 import { FEATURED_COLOR } from "../map/AttractionLayer";
+import PlaceResults from "./PlaceResults";
 
 type Props = {
   onSelect: (a: Attraction) => void;
@@ -16,7 +18,9 @@ function districtOf(address?: string) {
   return address?.match(/\S+[구군](?=\s|$)/)?.[0] ?? null;
 }
 
-/** 명소 이름 검색창 (165곳 안에서 브라우저가 바로 찾음) */
+type Remote = { q: string; places?: Place[]; error?: string };
+
+/** 명소 이름 검색창. 165곳은 브라우저가 바로 찾고, 그 밖의 곳은 버튼을 눌러 TourAPI에서 찾음 */
 export default function AttractionSearch({ onSelect }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -25,7 +29,28 @@ export default function AttractionSearch({ onSelect }: Props) {
   const listId = useId();
 
   const hits = useMemo(() => searchAttractions(query, ATTRACTIONS), [query]);
-  const showList = open && query.trim() !== "";
+  const q = query.trim();
+  const showList = open && q !== "";
+
+  const [remote, setRemote] = useState<Remote | null>(null);
+  const latest = useRef("");
+  const current = remote?.q === q ? remote : null;
+  const loading = current !== null && !current.places && !current.error;
+
+  const searchMore = async () => {
+    if (q.length < 2 || loading) return;
+    latest.current = q;
+    setRemote({ q });
+    let next: Remote;
+    try {
+      const res = await fetch(`/api/places?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      next = res.ok ? { q, places: data.places } : { q, error: data.error };
+    } catch {
+      next = { q, error: "연결에 실패했어요. 다시 시도해 주세요" };
+    }
+    if (latest.current === q) setRemote(next); // 늦게 온 이전 검색 결과는 버림
+  };
 
   const choose = (a: Attraction) => {
     setQuery(a.name);
@@ -47,6 +72,9 @@ export default function AttractionSearch({ onSelect }: Props) {
       if (showList && hit) {
         e.preventDefault();
         choose(hit.attraction);
+      } else if (showList) {
+        e.preventDefault();
+        void searchMore();
       }
     } else if (e.key === "Escape") {
       if (showList) setOpen(false);
@@ -58,7 +86,9 @@ export default function AttractionSearch({ onSelect }: Props) {
   const optionId = (i: number) => `${listId}-opt-${i}`;
 
   return (
-    <div className="absolute inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-30 sm:inset-x-auto sm:right-3 sm:top-[max(0.75rem,env(safe-area-inset-top))] sm:w-80 max-[480px]:inset-x-2 max-[480px]:top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)]">
+    <div
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+      className="absolute inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-30 sm:inset-x-auto sm:right-3 sm:top-[max(0.75rem,env(safe-area-inset-top))] sm:w-80 max-[480px]:inset-x-2 max-[480px]:top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)]">
       <div className="flex items-center gap-2 rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] px-3 shadow-[3px_4px_0_#4a3426]">
         <span aria-hidden="true" className="text-lg text-[#4a3426]/70">
           ⌕
@@ -80,7 +110,6 @@ export default function AttractionSearch({ onSelect }: Props) {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           autoComplete="off"
           enterKeyHint="search"
@@ -104,12 +133,35 @@ export default function AttractionSearch({ onSelect }: Props) {
       </div>
 
       {showList && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label="검색 결과"
+        <div
+          key={q} // 검색어가 바뀌면 목록 스크롤을 맨 위로
+          onMouseDown={(e) => e.preventDefault()} // 누르기 전에 입력창 blur로 목록이 닫히지 않게
           className="mt-2 max-h-[min(22rem,calc(100dvh-12rem))] overflow-y-auto rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] py-1.5 shadow-[3px_4px_0_#4a3426]"
         >
+        {q.length >= 2 && (
+          <div className="mb-1 border-b-2 border-dashed border-[#4a3426]/25 pb-1.5">
+            {current?.places ? (
+              current.places.length > 0 ? (
+                <PlaceResults places={current.places} onSelect={choose} />
+              ) : (
+                <p className="px-3 py-1.5 text-sm text-[#4a3426]/70">더 찾아봐도 ‘{q}’ 결과가 없어요</p>
+              )
+            ) : (
+              <>
+                {current?.error && <p className="px-3 py-1 text-xs text-[#e85d5d]">{current.error}</p>}
+                <button
+                  type="button"
+                  onClick={searchMore}
+                  disabled={loading}
+                  className="block w-full px-3 py-2 text-left text-sm font-extrabold text-[#4a3426] hover:bg-[#ffd166]/45 disabled:opacity-60"
+                >
+                  {loading ? "찾는 중…" : `🔎 ‘${q}’ 더 찾아보기`}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        <ul id={listId} role="listbox" aria-label="검색 결과">
           {hits.length === 0 && (
             <li className="px-3 py-2.5 text-sm text-[#4a3426]/70" role="presentation">
               ‘{query.trim()}’에 맞는 명소가 없어요
@@ -124,7 +176,6 @@ export default function AttractionSearch({ onSelect }: Props) {
                 id={optionId(i)}
                 role="option"
                 aria-selected={i === active}
-                onMouseDown={(e) => e.preventDefault()} // 선택 전에 입력창 blur로 목록이 닫히지 않게
                 onClick={() => choose(a)}
                 onMouseMove={() => setActive(i)}
                 className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 ${i === active ? "bg-[#ffd166]/45" : ""}`}
@@ -162,6 +213,7 @@ export default function AttractionSearch({ onSelect }: Props) {
             );
           })}
         </ul>
+        </div>
       )}
     </div>
   );

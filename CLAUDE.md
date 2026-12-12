@@ -50,6 +50,8 @@
 - 명소 이름 검색은 앱 안 165곳만 대상(카카오 장소 검색 안 씀). 로직은 `src/lib/attractionSearch.ts`(순수 함수: 띄어쓰기·대소문자·기호 무시, 초성 2글자부터, 점수 = 완전 100 > 앞부분 80 > 포함 60 > 주소 30, 최대 8개), 화면은 `src/components/search/AttractionSearch.tsx`(combobox, BusanMap 안 — 데스크톱 오른쪽 위, 모바일 제목 아래). 결과를 고르면 마커 클릭과 같은 `select()`를 부름
 - 검색 로직 확인: `npm run check:search` (`scripts/check-search.mjs`, Node의 TS 실행으로 실제 데이터에 돌림). 지도 휠·드래그 핸들러는 `<svg>`에만 붙어 있어 검색창 위 조작은 지도로 넘어가지 않음
 
+- 지도에 없는 곳: 검색창의 `더 찾아보기` → `src/app/api/places/route.ts`(한국관광공사 TourAPI `searchKeyword2`, 부산만, 키는 `.env.local`의 `TOURAPI_KEY` — 배포 환경에도 필요). 결과는 `PlaceResults.tsx`, 담으면 버킷 항목의 `place`에 저장. 지도에는 `PlaceLayer.tsx`가 📍 핀으로 표시(`src/lib/mapProjection.ts`가 가까운 명소 10곳 기준으로 위도·경도 → 지도 좌표 환산, 대략적인 위치). 카카오 로컬 검색 결과는 약관상 ID·URL만 저장 가능해서 쓰지 않음(카카오맵은 링크로만)
+
 ## 폰트
 - Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴
 

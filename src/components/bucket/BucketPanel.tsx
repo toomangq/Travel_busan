@@ -10,6 +10,8 @@ import { useBucket } from "./BucketContext";
 type Props = {
   /** 항목을 누르면 지도에서 그 명소를 열기 */
   onSelect: (a: Attraction) => void;
+  /** 지도에 없는 곳을 누르면 핀 카드 열기 */
+  onSelectPlace: (id: string) => void;
   viewMode: "all" | "bucket";
   /** 지도에 담은 곳만 모아서 보기 */
   onShowOnMap: () => void;
@@ -20,7 +22,7 @@ type Props = {
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
-export default function BucketPanel({ onSelect, viewMode, onShowOnMap, onExitView }: Props) {
+export default function BucketPanel({ onSelect, onSelectPlace, viewMode, onShowOnMap, onExitView }: Props) {
   const { items, ready, remove, clear } = useBucket();
   const [open, setOpen] = useState(false);
 
@@ -36,8 +38,10 @@ export default function BucketPanel({ onSelect, viewMode, onShowOnMap, onExitVie
     () =>
       [...items]
         .sort((x, y) => y.addedAt - x.addedAt)
-        .map((i) => BY_ID.get(i.id))
-        .filter((a): a is Attraction => !!a),
+        .flatMap((i) => {
+          const a = BY_ID.get(i.id);
+          return a || i.place ? [{ id: i.id, a, place: i.place }] : [];
+        }),
     [items],
   );
 
@@ -102,7 +106,42 @@ export default function BucketPanel({ onSelect, viewMode, onShowOnMap, onExitVie
               </p>
             ) : (
               <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
-                {list.map((a) => {
+                {list.map(({ id, a, place }) => {
+                  if (!a) {
+                    return (
+                      <li key={id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            onSelectPlace(id);
+                          }}
+                          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                        >
+                          {place!.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={place!.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border-2 border-[#4a3426] object-cover" />
+                          ) : (
+                            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#ffd166]/50 text-xl" aria-hidden="true">
+                              📍
+                            </span>
+                          )}
+                          <span className="min-w-0">
+                            <span className="block truncate font-bold">{place!.name}</span>
+                            <span className="block truncate text-xs opacity-60">{place!.type}</span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => remove(id)}
+                          aria-label={`${place!.name} 빼기`}
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
+                        >
+                          ✕
+                        </button>
+                      </li>
+                    );
+                  }
                   const cat = CATEGORY_BY_ID[a.category];
                   return (
                     <li key={a.id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">

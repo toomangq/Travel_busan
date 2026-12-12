@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import { BUCKET_KEY, BUCKET_MAX, loadBucket, saveBucket, type BucketItem } from "@/lib/bucketStorage";
+import type { Place } from "@/types/place";
 
 type AddResult = "added" | "exists" | "full";
 
@@ -11,9 +12,9 @@ type BucketValue = {
   /** localStorage에서 읽기 전에는 false (깜빡임·저장 덮어쓰기 방지) */
   ready: boolean;
   has: (id: string) => boolean;
-  add: (id: string) => AddResult;
+  add: (id: string, place?: Place) => AddResult;
   remove: (id: string) => void;
-  toggle: (id: string) => AddResult | "removed";
+  toggle: (id: string, place?: Place) => AddResult | "removed";
   clear: () => void;
 };
 
@@ -69,10 +70,10 @@ export function BucketProvider({ children }: { children: React.ReactNode }) {
   const ids = useMemo(() => new Set(items.map((i) => i.id)), [items]);
 
   const value = useMemo<BucketValue>(() => {
-    const add = (id: string): AddResult => {
+    const add = (id: string, place?: Place): AddResult => {
       if (ids.has(id)) return "exists";
       if (items.length >= BUCKET_MAX) return "full";
-      commit([...items, { id, addedAt: Date.now() }]);
+      commit([...items, { id, addedAt: Date.now(), place }]);
       return "added";
     };
     const remove = (id: string) => commit(items.filter((i) => i.id !== id));
@@ -83,7 +84,7 @@ export function BucketProvider({ children }: { children: React.ReactNode }) {
       has: (id) => ids.has(id),
       add,
       remove,
-      toggle: (id) => (ids.has(id) ? (remove(id), "removed") : add(id)),
+      toggle: (id, place) => (ids.has(id) ? (remove(id), "removed") : add(id, place)),
       clear: () => commit([]),
     };
   }, [items, ids, ready, commit]);

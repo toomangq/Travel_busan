@@ -1,8 +1,11 @@
+import type { Place } from "@/types/place";
+
 /**
  * 버킷리스트 저장소. 지금은 localStorage, 나중에 로그인을 붙이면
  * 이 파일의 load/save만 서버 API 호출로 바꾸면 화면 코드는 그대로 쓸 수 있다.
  */
-export type BucketItem = { id: string; addedAt: number };
+/** place: 지도에 없는 곳은 검색 결과를 함께 저장 (앱 명소는 id만) */
+export type BucketItem = { id: string; addedAt: number; place?: Place };
 export type BucketData = { v: 1; items: BucketItem[] };
 
 export const BUCKET_KEY = "travel-busan:bucket";
@@ -15,7 +18,12 @@ export function loadBucket(): BucketItem[] {
     if (!raw) return [];
     const data = JSON.parse(raw) as Partial<BucketData>;
     if (data.v !== 1 || !Array.isArray(data.items)) return [];
-    return data.items.filter((i) => typeof i?.id === "string" && typeof i?.addedAt === "number");
+    return data.items.filter(
+      (i) =>
+        typeof i?.id === "string" &&
+        typeof i?.addedAt === "number" &&
+        (i.place === undefined || (typeof i.place?.name === "string" && Number.isFinite(i.place.lat) && Number.isFinite(i.place.lng))),
+    );
   } catch {
     return []; // 저장소가 막혔거나(시크릿 모드 등) 깨진 값
   }

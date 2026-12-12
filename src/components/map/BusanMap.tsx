@@ -10,6 +10,9 @@ import type { SubwayStation } from "@/data/busanSubway";
 import type { Attraction } from "@/types/attraction";
 import AttractionLayer, { MARKER_U } from "./AttractionLayer";
 import AttractionPopup from "./AttractionPopup";
+import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
+import PlacePopup from "./PlacePopup";
+import { latLngToMap } from "@/lib/mapProjection";
 import AttractionSearch from "../search/AttractionSearch";
 import BucketPanel from "../bucket/BucketPanel";
 import { useBucket } from "../bucket/BucketContext";
@@ -26,10 +29,18 @@ export default function BusanMap() {
   const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
-  const { items: bucketItems } = useBucket();
+  const { items: bucketItems, remove } = useBucket();
+  /** 핀을 눌러 연 '지도에 없는 곳' */
+  const [placeId, setPlaceId] = useState<string | null>(null);
   /** all: 전체 명소 / bucket: 내가 담은 곳만 */
   const [viewMode, setViewMode] = useState<"all" | "bucket">("all");
   const bucketOrder = useMemo(() => new Map(bucketItems.map((b, i) => [b.id, String(i + 1)])), [bucketItems]);
+  // 담은 곳 중 지도에 없는 곳은 위도·경도를 그림 지도 좌표로 환산해 핀으로 표시
+  const places = useMemo<PlacedPlace[]>(
+    () => bucketItems.flatMap((b) => (b.place ? [{ ...b.place, ...latLngToMap(b.place.lat, b.place.lng) }] : [])),
+    [bucketItems],
+  );
+  const openPlace = places.find((p) => p.id === placeId) ?? null;
   // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
   const bucketBadges = useMemo(
     () => (viewMode === "bucket" ? bucketOrder : new Map(bucketItems.map((b) => [b.id, "✓"]))),
@@ -56,18 +67,27 @@ export default function BusanMap() {
   const districtOpacity = Math.min(1, Math.max(0, (u - (MARKER_U - 0.05)) / 0.15));
 
   const showBucketOnMap = () => {
-    const pts = ATTRACTIONS.filter((a) => bucketOrder.has(a.id));
+    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places];
     if (!pts.length) return;
     setSelected(null);
+    setPlaceId(null);
     setViewMode("bucket");
     fitTo(pts);
   };
   const exitBucketView = () => {
     setSelected(null);
+    setPlaceId(null);
     setViewMode("all");
   };
 
+  const selectPlace = (p: PlacedPlace) => {
+    setSelected(null);
+    setPlaceId(p.id);
+    flyTo(p.x, p.y, Math.min(u, 0.5));
+  };
+
   const select = (a: Attraction) => {
+    setPlaceId(null);
     setSelected(a);
     flyTo(a.x, a.y, Math.min(u, 0.5));
   };
@@ -230,6 +250,16 @@ export default function BusanMap() {
           wasDrag={wasDrag}
         />
 
+        <PlaceLayer
+          places={places}
+          u={u}
+          selectedId={placeId}
+          onSelect={selectPlace}
+          wasDrag={wasDrag}
+          showLabels={viewMode === "bucket" || u < MARKER_U}
+          badges={bucketBadges}
+        />
+
         {station && u < STATION_LABEL_U && <StationTooltip s={station.s} cam={cam} size={size} />}
 
         <Compass x={1500} y={1340} />
@@ -238,7 +268,13 @@ export default function BusanMap() {
 
       {/* 확대/축소 컨트롤 */}
       <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
-        <BucketPanel onSelect={select} viewMode={viewMode} onShowOnMap={showBucketOnMap} onExitView={exitBucketView} />
+        <BucketPanel
+          onSelect={select}
+          onSelectPlace={(id) => {
+            const p = places.find((x) => x.id === id);
+            if (p) selectPlace(p);
+          }}
+          viewMode={viewMode} onShowOnMap={showBucketOnMap} onExitView={exitBucketView} />
         {[
           { label: "확대", text: "+", onClick: zoomIn },
           { label: "축소", text: "−", onClick: zoomOut },
@@ -271,6 +307,17 @@ export default function BusanMap() {
 
 
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
+      {openPlace && (
+        <PlacePopup
+          key={openPlace.id}
+          place={openPlace}
+          onClose={() => setPlaceId(null)}
+          onRemove={() => {
+            remove(openPlace.id);
+            setPlaceId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
