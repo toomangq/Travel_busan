@@ -14,6 +14,7 @@ import AttractionSearch from "../search/AttractionSearch";
 import BucketPanel from "../bucket/BucketPanel";
 import { useBucket } from "../bucket/BucketContext";
 import { Compass, LandDecorations, SeaDecorations, SkyDecorations } from "./MapDecorations";
+import TransportHubLayer from "./TransportHubLayer";
 import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
 import { useMapViewport } from "./useMapViewport";
 
@@ -213,6 +214,8 @@ export default function BusanMap() {
 
         {/* 역 점·역 번호 (확대했을 때만) */}
         <SubwayStations u={u} onHover={hoverStation} />
+
+        <TransportHubLayer u={u} zoom={zoom} />
 
         <SkyDecorations />
 

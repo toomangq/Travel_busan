@@ -67,8 +67,18 @@ svg text {
 .toast-pop { animation: toast-pop 0.2s ease-out; }
 
 /* 지도를 움직이는 동안(useMapViewport가 data-moving을 붙임)에는 장식 애니메이션을 멈춰 그림을 다시 그리지 않게 함 */
-[data-moving] :is(.map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
+/* 교통 거점 그림(역·공항·터미널) */
+@keyframes hub-train { 0%, 12% { transform: translateX(-44px); } 55%, 100% { transform: translateX(110px); } }
+@keyframes hub-bus { 0% { transform: translateX(-34px); } 50% { transform: translateX(104px); } 50.01% { transform: translateX(104px) scaleX(-1); } 100% { transform: translateX(-34px) scaleX(-1); } }
+@keyframes hub-plane { 0% { transform: translate(-40px, 38px) rotate(-8deg); } 100% { transform: translate(120px, -12px) rotate(-8deg); } }
+@keyframes hub-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.hub-train { animation: hub-train 6s ease-in-out infinite; }
+.hub-bus { animation: hub-bus 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+.hub-plane { animation: hub-plane 5s linear infinite; }
+.hub-blink { animation: hub-blink 1.2s ease-in-out infinite; }
+
+[data-moving] :is(.hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop { animation: none; }
+  .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop { animation: none; }
 }
