@@ -8,7 +8,7 @@ import {
 import type { DayPlan } from "@/lib/itinerary";
 import LodgingSearch from "./LodgingSearch";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, duration, liveLegsOf, PlanNote } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, duration, liveLegsOf, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
 import { useLiveLegs } from "./useLiveLegs";
 
 export type EditorDay = { day: DayPlan; start: Origin | null; end: Origin | null };
@@ -30,6 +30,9 @@ type Props = {
   /** 초기화: 편집 화면에 남은 채 자동으로 만든 일정으로 다시 채움 */
   onReset: () => void;
   onClose: () => void;
+  /** 모바일: 접어서 제목 줄만 남김 (지도를 보려고) */
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 };
 
 const anchorOf: AnchorOf = (id) => ORIGINS.find((o) => o.id === id) ?? null;
@@ -62,7 +65,7 @@ function AnchorRow({ icon, label, value, onPick }: { icon: string; label: string
 }
 
 /** 자세히 편집하기: 밤별 숙소, 방문지 옮기기·빼기·순서, 날 추가·삭제. 바꿀 때마다 저장 (onChange) */
-export default function PlanEditor({ plan, days, unplaced, skipped, stops, active, onActive, onChange, onBack, onReset, onClose }: Props) {
+export default function PlanEditor({ plan, days, unplaced, skipped, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
   const ctx = { stops, anchorOf };
   const n = plan.days.length;
   const day = active === null ? null : days[active];
@@ -79,13 +82,16 @@ export default function PlanEditor({ plan, days, unplaced, skipped, stops, activ
     <section
       role="dialog"
       aria-label="일정 자세히 편집하기"
-      className="absolute inset-x-0 bottom-0 z-40 flex max-h-[62dvh] flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
+      className={sheetClass(collapsed)}
     >
-      <div className="flex items-center justify-between gap-1">
+      <SheetHandle collapsed={collapsed} onToggle={onToggleCollapse} />
+      <div className="flex shrink-0 items-center justify-between gap-1">
         <button type="button" onClick={onBack} aria-label="여행 일정으로 돌아가기" className="shrink-0 rounded-full px-1 text-lg font-extrabold">
           ←
         </button>
-        <h2 className="min-w-0 flex-1 text-base font-extrabold">✏️ 일정 자세히 편집하기</h2>
+        <h2 className="min-w-0 flex-1 text-base font-extrabold max-sm:cursor-pointer" onClick={onToggleCollapse}>
+          ✏️ 일정 자세히 편집하기
+        </h2>
         <button type="button" onClick={onClose} aria-label="일정 닫기" className="grid h-8 w-8 place-items-center rounded-full font-bold">
           ✕
         </button>

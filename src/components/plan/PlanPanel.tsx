@@ -5,7 +5,7 @@ import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, liveLegsOf, PlanNote } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, liveLegsOf, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
 import { useLiveLegs } from "./useLiveLegs";
 
@@ -27,6 +27,9 @@ type Props = {
   onEdit: () => void;
   /** 초기화: 편집한 일정을 지우고 자동으로 짠 일정으로 */
   onReset: () => void;
+  /** 모바일: 접어서 제목 줄만 남김 (지도를 보려고) */
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 };
 
 const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
@@ -35,7 +38,7 @@ const chip = (on: boolean) =>
   `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, active, onActive, onClose, onEdit, onReset }: Props) {
+export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
@@ -47,10 +50,13 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
     <section
       role="dialog"
       aria-label="여행 일정"
-      className="absolute inset-x-0 bottom-0 z-40 flex max-h-[62dvh] flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
+      className={sheetClass(collapsed)}
     >
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-extrabold">🗓️ 여행 일정</h2>
+      <SheetHandle collapsed={collapsed} onToggle={onToggleCollapse} />
+      <div className="flex shrink-0 items-center justify-between">
+        <h2 className="min-w-0 flex-1 text-base font-extrabold max-sm:cursor-pointer" onClick={onToggleCollapse}>
+          🗓️ 여행 일정
+        </h2>
         <button type="button" onClick={onClose} aria-label="일정 닫기" className="grid h-8 w-8 place-items-center rounded-full font-bold">
           ✕
         </button>

@@ -6,7 +6,28 @@ import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
 import { TRANSIT_FACTOR, type LiveLeg } from "./useLiveLegs";
 
-export const duration = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
+/** 일정 패널 바깥 틀: 모바일은 아래에서 올라오는 시트(접으면 제목 줄만 남김), 넓은 화면은 왼쪽 패널 */
+export const sheetClass = (collapsed: boolean) =>
+  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
+    collapsed ? "max-sm:translate-y-[calc(100%-3.625rem-env(safe-area-inset-bottom))]" : ""
+  }`;
+
+/** 모바일 시트 손잡이: 눌러서 접기·펼치기 (지도를 눌러도 같은 동작) */
+export function SheetHandle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={collapsed ? "일정 펼치기" : "일정 접어서 지도 보기"}
+      aria-expanded={!collapsed}
+      className="-mx-3 flex shrink-0 justify-center pt-2 pb-1 sm:hidden"
+    >
+      <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-[#4a3426]/35" />
+    </button>
+  );
+}
+
+export const duration =(m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
 
 export type Named = Point & { name: string };
 

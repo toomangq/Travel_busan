@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ATTRACTIONS } from "@/data/attractions";
 import { GREEN_PATH, LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from "@/data/busanMapPaths";
 import { RIVER_MOUTHS, RIVERS, riverPath } from "@/data/busanRivers";
@@ -56,6 +56,20 @@ export default function BusanMap() {
   /** 자세히 편집하기에서 고친 일정 (일정 만들기를 열 때 불러옴). 있으면 여행 일정 화면도 이 일정을 보여 줌. editing 이면 편집 화면 */
   const [edited, setEdited] = useState<EditedPlan | null>(null);
   const [editing, setEditing] = useState(false);
+  /** 모바일: 일정 시트를 접어 지도를 봄 (지도를 탭하거나 손잡이를 눌러 접기·펼치기) */
+  const [planCollapsed, setPlanCollapsed] = useState(false);
+  const lastMapTap = useRef(0);
+  const togglePlan = () => setPlanCollapsed((c) => !c);
+  /** 접힌 일정 시트(제목 줄) 위로 지도 버튼·배율 표시를 올림 (모바일) */
+  const aboveSheet = planOpen ? "max-sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom))]" : "";
+  /** 일정이 열린 채 지도 빈 곳을 탭하면 시트 접기·펼치기 (모바일만. 드래그·마커·두 번 탭 확대는 제외) */
+  const onMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (!planOpen || window.innerWidth >= 640 || wasDrag() || (e.target as Element).closest("[data-marker]")) return;
+    const now = performance.now();
+    const double = now - lastMapTap.current < 300;
+    lastMapTap.current = now;
+    if (!double) togglePlan();
+  };
   const plan = useMemo((): {
     days: DayPlan[];
     ends: DayEnds[];
@@ -127,14 +141,15 @@ export default function BusanMap() {
     setViewMode("bucket");
     fitTo(pts);
   };
-  /** 일정 패널이 가리는 영역: 좁은 화면은 아래 62%, 넓은 화면은 왼쪽 384px */
-  const planInset = () => (window.innerWidth < 640 ? { bottom: size.h * 0.62 } : { left: 384 });
+  /** 일정 패널이 가리는 영역: 좁은 화면은 접었을 때 남는 제목 줄(시트를 접으면 지도가 맞춰져 있게), 넓은 화면은 왼쪽 384px */
+  const planInset = () => (window.innerWidth < 640 ? { bottom: 72 } : { left: 384 });
   const openPlan = () => {
     setSelected(null);
     setPlaceId(null);
     setPlanDay(null);
     setViewMode("bucket");
     setPlanOpen(true);
+    setPlanCollapsed(false);
     setEdited(loadPlan((id) => ORIGINS.some((o) => o.id === id)));
     setEditing(false);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId);
@@ -185,6 +200,7 @@ export default function BusanMap() {
         aria-label="부산 일러스트 지도. 드래그로 이동, 휠이나 두 손가락으로 확대·축소"
         tabIndex={0}
         {...handlers}
+        onClick={onMapClick}
       >
         <defs>
           {/* 바다 색. 강물도 같은 그라데이션을 써서 강어귀에서 색이 이어지게 지도 좌표 기준으로 둠 (예전 바다 사각형 기준 70%·70%·80%와 같음) */}
@@ -349,7 +365,7 @@ export default function BusanMap() {
       </div>
 
       {/* 확대/축소 컨트롤 */}
-      <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2">
+      <div className={`absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2 ${aboveSheet}`}>
         <BucketPanel
           onSelect={select}
           onPlan={openPlan}
@@ -376,12 +392,13 @@ export default function BusanMap() {
         ))}
       </div>
 
-      <div className="pointer-events-none absolute left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-full border-2 border-[#4a3426] bg-[#fffaf0]/90 px-3 py-1 text-xs font-bold text-[#4a3426] sm:text-sm max-[480px]:left-2">
+      <div className={`pointer-events-none absolute left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-full border-2 border-[#4a3426] bg-[#fffaf0]/90 px-3 py-1 text-xs font-bold text-[#4a3426] sm:text-sm max-[480px]:left-2 ${aboveSheet}`}>
         x{zoom.toFixed(1)}
         {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
       </div>
 
       <AttractionSearch
+        hideOnMobile={planOpen && !planCollapsed}
         onSelect={(a) => {
           setViewMode("all"); // 검색한 곳은 전체 지도에서 보여줌
           select(a);
@@ -409,6 +426,8 @@ export default function BusanMap() {
             updateEdited(cur.startDate ? { ...fresh, startDate: cur.startDate } : fresh);
             showDay(null);
           }}
+          collapsed={planCollapsed}
+          onToggleCollapse={togglePlan}
           onBack={() => {
             setEditing(false);
             showDay(null);
@@ -437,6 +456,8 @@ export default function BusanMap() {
             setViewMode("all");
           }}
           onEdit={startEdit}
+          collapsed={planCollapsed}
+          onToggleCollapse={togglePlan}
           onReset={() => {
             // 고친 일정을 지우고 코드가 짠 자동 일정으로. 설정은 고친 일정의 Style·방법과 가장 많이 묵은 숙소를 이어받음
             // (자동 패널 설정은 저장되지 않아 새로고침 뒤에는 기본값이라, 그대로 두면 엉뚱한 조건으로 다시 짜짐)

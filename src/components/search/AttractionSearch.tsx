@@ -11,6 +11,8 @@ import PlaceResults from "./PlaceResults";
 
 type Props = {
   onSelect: (a: Attraction) => void;
+  /** 모바일에서 숨김 (일정 시트를 펼쳤을 때: 위쪽에 남는 지도 띠를 눌러 시트를 접을 수 있게) */
+  hideOnMobile?: boolean;
 };
 
 /** 주소에서 구·군 이름 ("부산 해운대구 …" → "해운대구") */
@@ -21,7 +23,7 @@ function districtOf(address?: string) {
 type Remote = { q: string; places?: Place[]; error?: string };
 
 /** 명소 이름 검색창. 165곳은 브라우저가 바로 찾고, 그 밖의 곳은 버튼을 눌러 TourAPI에서 찾음 */
-export default function AttractionSearch({ onSelect }: Props) {
+export default function AttractionSearch({ onSelect, hideOnMobile = false }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -88,7 +90,7 @@ export default function AttractionSearch({ onSelect }: Props) {
   return (
     <div
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
-      className="absolute inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-30 sm:inset-x-auto sm:right-3 sm:top-[max(0.75rem,env(safe-area-inset-top))] sm:w-80 max-[480px]:inset-x-2 max-[480px]:top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)]">
+      className={`absolute inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-30 sm:inset-x-auto sm:right-3 sm:top-[max(0.75rem,env(safe-area-inset-top))] sm:w-80 max-[480px]:inset-x-2 max-[480px]:top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)] ${hideOnMobile ? "max-sm:hidden" : ""}`}>
       <div className="flex items-center gap-2 rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] px-3 shadow-[3px_4px_0_#4a3426]">
         <span aria-hidden="true" className="text-lg text-[#4a3426]/70">
           ⌕
