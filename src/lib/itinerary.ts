@@ -1,6 +1,6 @@
 /**
  * 일정 계산 (순수 함수, API 호출 없음): 방문지를 날짜별로 나누고 하루 안 순서를 정한다.
- * 이동시간은 직선거리로 추정한 값이라 계산·저장에 써도 된다 (카카오 경로 값은 저장 불가).
+ * 구간 이동시간은 LegFn 으로 받음: 기본은 직선거리 추정, 화면은 카카오 조회값을 끼워 넣음 (legTimes.ts, 저장 불가).
  * 설계와 측정: .omc/plans/itinerary-optimization.md, 확인: npm run check:itinerary
  */
 export type Intensity = "relaxed" | "normal" | "packed";
@@ -16,7 +16,10 @@ export type Stop = Point & {
   /** 생활권(동네). 같은 날에 묶는 기준 */
   zone?: string;
 };
-export type Leg = { minutes: number; km: number; walk: boolean };
+/** kakao: 분 값이 카카오 조회값 (없으면 직선거리 추정) */
+export type Leg = { minutes: number; km: number; walk: boolean; kakao?: boolean };
+/** 구간 이동시간을 정하는 함수 */
+export type LegFn = (a: Point, b: Point, mode: TravelMode) => Leg;
 export type DayPlan = {
   stops: Stop[];
   /** legs[i]: stops[i] 로 가는 이동 (첫 항목은 출발점이 있을 때만) */
@@ -68,13 +71,13 @@ export function estimateLeg(a: Point, b: Point, mode: TravelMode): Leg {
  * 하루 일정: start(그날 출발 숙소) → stops → end(그날 도착 숙소). 숙소 하나면 start = end.
  * 방문지가 없는 날은 출발·도착 숙소가 다를 때만 그 사이 이동(back)을 넣고, 식사 시간은 0
  */
-export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, meals: number): DayPlan {
+export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, meals: number, leg: LegFn = estimateLeg): DayPlan {
   const legs = stops.map((s, i) => {
     const from = i ? stops[i - 1] : start;
-    return from ? estimateLeg(from, s, mode) : null;
+    return from ? leg(from, s, mode) : null;
   });
   const last = stops.length ? stops[stops.length - 1] : start;
-  const back = end && last && !(stops.length === 0 && last.lat === end.lat && last.lng === end.lng) ? estimateLeg(last, end, mode) : null;
+  const back = end && last && !(stops.length === 0 && last.lat === end.lat && last.lng === end.lng) ? leg(last, end, mode) : null;
   return {
     stops,
     legs,
@@ -87,8 +90,20 @@ export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, e
 
 /**
  * 하루 안 순서: S → … → E (S = E 면 숙소 왕복 고리). 양 끝은 고정. 가까운 곳 잇기 → 2-opt·or-opt(1~3곳 묶음 옮기기, 뒤집어 넣기 포함).
- * 이동 시간은 방향과 관계없어(직선거리) 바뀌는 구간만 계산함
+ * 이동 시간표는 방향과 관계없게 만들어(costTable) 바뀌는 구간만 계산함
  */
+/** 이동 시간표: 두 방향이 같은 값(앞 순번 → 뒤 순번). 숙소 없는 칸(null)은 거리 0 */
+function costTable(pts: (Point | null)[], mode: TravelMode, leg: LegFn) {
+  const c = pts.map(() => new Array<number>(pts.length).fill(0));
+  pts.forEach((a, i) => {
+    for (let j = i + 1; j < pts.length; j++) {
+      const b = pts[j];
+      if (a && b) c[i][j] = c[j][i] = leg(a, b, mode).minutes;
+    }
+  });
+  return c;
+}
+
 function routeIndices(ids: number[], c: number[][], S: number, E: number) {
   const rest = [...ids];
   const p = [S];
@@ -143,11 +158,11 @@ function routeIndices(ids: number[], c: number[][], S: number, E: number) {
  * 날짜 배정은 그대로 두고 하루 순서만 다시 짬: start → … → end, 양 끝 고정 (자세히 편집하기에서 숙소를 바꿀 때).
  * 숙소가 없는 끝은 모든 곳과 거리 0 인 가상 점으로 둬서 그쪽 끝은 자유롭게 정해짐
  */
-export function routeDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null): Stop[] {
+export function routeDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, leg: LegFn = estimateLeg): Stop[] {
   if (stops.length < 2) return stops;
   const sorted = [...stops].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // 넣은 순서와 관계없이 같은 결과
   const pts: (Point | null)[] = [...sorted, start, end];
-  const c = pts.map((a, i) => pts.map((b, j) => (i === j || !a || !b ? 0 : estimateLeg(a, b, mode).minutes)));
+  const c = costTable(pts, mode, leg);
   const n = sorted.length;
   return routeIndices(sorted.map((_, i) => i), c, n, n + 1).order.map((i) => sorted[i]);
 }
@@ -155,12 +170,12 @@ export function routeDay(stops: Stop[], mode: TravelMode, start: Point | null, e
 /* ───────────── 예전 방식 (한 줄로 잇고 순서대로 자르기): 비교 기준·시작안·안전망 ───────────── */
 
 /** 가까운 곳 잇기 → 2-opt 로 꼬인 구간 풀기. 시작점을 바꿔 가며 가장 짧은 순서를 고름 */
-function orderStops(stops: Stop[], mode: TravelMode, origin: Point | null): Stop[] {
+function orderStops(stops: Stop[], mode: TravelMode, origin: Point | null, leg: LegFn): Stop[] {
   if (stops.length < 3 && !origin) return stops;
   const n = stops.length;
   // 이동 시간표 (마지막 줄·칸은 출발점)
   const pts: (Point | null)[] = [...stops, origin];
-  const c = pts.map((a, i) => pts.map((b, j) => (i === j || !a || !b ? 0 : estimateLeg(a, b, mode).minutes)));
+  const c = costTable(pts, mode, leg);
   const O = n;
   const edge = (a: number | undefined, b: number | undefined) => (a === undefined || b === undefined ? 0 : c[a][b]);
   const head = origin ? O : undefined;
@@ -203,16 +218,16 @@ function orderStops(stops: Stop[], mode: TravelMode, origin: Point | null): Stop
 }
 
 /** 예전 방식: 한 줄 경로를 순서대로 잘라 날 수가 가장 적게. 식사 시간은 새 방식과 같이 한도에서 뺌 */
-export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: TravelMode, origin: Point | null): DayPlan[] {
+export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: TravelMode, origin: Point | null, leg: LegFn = estimateLeg): DayPlan[] {
   if (!stops.length) return [];
-  const path = orderStops(stops, mode, origin);
+  const path = orderStops(stops, mode, origin, leg);
   const limit = DAY_LIMIT[intensity];
   const cap = limit.minutes - limit.meals;
   const best: { score: number; from: number }[] = [{ score: 0, from: 0 }];
   for (let end = 1; end <= path.length; end++) {
     best[end] = { score: Infinity, from: end - 1 };
     for (let from = end - 1; from >= 0 && end - from <= limit.maxStops; from--) {
-      const day = buildDay(path.slice(from, end), mode, origin, origin, limit.meals);
+      const day = buildDay(path.slice(from, end), mode, origin, origin, limit.meals, leg);
       const total = day.stayMinutes + day.travelMinutes;
       // 한 곳만으로 하루를 넘는 곳(테마파크 등)은 그날 하나만 배정
       if (total > cap && end - from > 1) continue;
@@ -222,7 +237,7 @@ export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: Travel
     }
   }
   const days: DayPlan[] = [];
-  for (let end = path.length; end > 0; end = best[end].from) days.unshift(buildDay(path.slice(best[end].from, end), mode, origin, origin, limit.meals));
+  for (let end = path.length; end > 0; end = best[end].from) days.unshift(buildDay(path.slice(best[end].from, end), mode, origin, origin, limit.meals, leg));
   return days;
 }
 
@@ -234,10 +249,10 @@ type DayEval = { order: number[]; travel: number; stay: number; legPenalty: numb
  * 여행 일정: 날 수는 예전 방식보다 늘지 않게, 그 안에서 날마다 고르게·동네 적게·이동 짧게.
  * 같은 방문지면 담은 순서와 관계없이 같은 결과 (id 로 정렬, 난수 안 씀).
  */
-export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, origin: Point | null): DayPlan[] {
+export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, origin: Point | null, leg: LegFn = estimateLeg): DayPlan[] {
   if (!input.length) return [];
   const stops = [...input].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const legacy = legacyPlanTrip(stops, intensity, mode, origin);
+  const legacy = legacyPlanTrip(stops, intensity, mode, origin, leg);
   if (stops.length === 1) return legacy;
 
   const limit = DAY_LIMIT[intensity];
@@ -247,7 +262,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
   // 출발점 자리: 숙소, 숙소가 없으면 모든 곳과 거리 0 인 가상 출발점 (한 줄 경로를 고리처럼 다루려고)
   const O = n;
   const pts: (Point | null)[] = [...stops, origin];
-  const cost = pts.map((a, i) => pts.map((b, j) => (i === j || !a || !b ? 0 : estimateLeg(a, b, mode).minutes)));
+  const cost = costTable(pts, mode, leg);
   const zoneOf = (i: number) => stops[i].zone ?? stops[i].id;
 
   const route = (ids: number[]) => routeIndices(ids, cost, O, O);
@@ -417,7 +432,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
     }
     if (best) {
       // 예전 결과도 시작안이라 같은 날 수에서는 예전보다 나빠지지 않음
-      return best.days.map((ids) => buildDay(evalDay(ids).order.map((i) => stops[i]), mode, origin, origin, limit.meals));
+      return best.days.map((ids) => buildDay(evalDay(ids).order.map((i) => stops[i]), mode, origin, origin, limit.meals, leg));
     }
   }
   return legacy;

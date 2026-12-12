@@ -5,9 +5,8 @@ import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, liveLegsOf, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
-import { useLiveLegs } from "./useLiveLegs";
 
 export type PlanSettings = { intensity: Intensity; mode: TravelMode; originId: string };
 
@@ -20,6 +19,8 @@ type Props = {
   /** 자세히 편집하기에서 고친 일정. 있으면 이 일정을 보여 줌 (설정 고르기는 숨김) */
   edited: EditedPlan | null;
   skipped: string[];
+  /** 자동 일정: 카카오 이동시간을 확인해 일정을 짜는 중 (days 는 비어 있음) */
+  loading: boolean;
   active: number | null;
   onActive: (day: number | null) => void;
   onClose: () => void;
@@ -38,14 +39,10 @@ const chip = (on: boolean) =>
   `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
+export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, loading, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
-  // 카카오 조회는 날짜 하나를 골랐을 때만 (쿼터 절약)
-  const day = active === null ? null : days[active];
-  const dayEnds = active === null ? null : ends[active];
-  const live = useLiveLegs(day ? liveLegsOf(day, dayEnds?.start ?? null, dayEnds?.end ?? null) : [], mode);
   return (
     <section
       role="dialog"
@@ -103,7 +100,9 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
         </>
       )}
 
-      {days.length === 0 ? (
+      {loading ? (
+        <p role="status" className="my-6 text-center text-sm font-bold opacity-70">⏳ 카카오에서 이동시간을 확인해 일정을 짜는 중…</p>
+      ) : days.length === 0 ? (
         <div className="my-6 text-center">
           <p className="text-sm opacity-70">일정에 넣을 곳이 없어요. 버킷리스트에 방문할 곳을 담아 주세요.</p>
           {edited && (
@@ -154,7 +153,6 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
                 badge={<DayBadge startDate={edited?.startDate} d={d} start={ends[d]?.start ?? null} end={ends[d]?.end ?? null} />}
                 empty={<li className="my-1 rounded-2xl border-2 border-dashed border-[#4a3426]/30 px-2 py-2 text-xs opacity-70">방문지가 없는 날이에요</li>}
                 active={active === d}
-                live={live}
                 onToggle={() => onActive(active === d ? null : d)}
               />
             ))}

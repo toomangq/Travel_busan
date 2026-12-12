@@ -5,7 +5,7 @@
  * 저장하는 건 방문지 id 와 구·군 id 뿐 (숙소 이름·주소·좌표, 카카오 경로 값은 저장하지 않음).
  * 계획: .omc/plans/itinerary-edit-lodging.md, 확인: npm run check:plan-edit
  */
-import { buildDay, routeDay, type DayPlan, type Intensity, type Point, type Stop, type TravelMode } from "./itinerary.ts";
+import { buildDay, routeDay, type DayPlan, type Intensity, type LegFn, type Point, type Stop, type TravelMode } from "./itinerary.ts";
 
 export type EditedPlan = {
   v: 1;
@@ -62,16 +62,16 @@ export function toEditedDays(plan: EditedPlan, stops: Stop[], anchorOf: AnchorOf
   });
 }
 
-type Ctx = { stops: Stop[]; anchorOf: AnchorOf };
+type Ctx = { stops: Stop[]; anchorOf: AnchorOf; leg?: LegFn };
 
 /** 고른 날들의 순서만 다시 짬 (그날 출발·도착 숙소 기준) */
-function reorder(plan: EditedPlan, dayIdx: Iterable<number>, { stops, anchorOf }: Ctx): EditedPlan {
+function reorder(plan: EditedPlan, dayIdx: Iterable<number>, { stops, anchorOf, leg }: Ctx): EditedPlan {
   const byId = new Map(stops.map((s) => [s.id, s]));
   const days = plan.days.map((d) => [...d]);
   for (const d of new Set(dayIdx)) {
     if (d < 0 || d >= days.length) continue;
     const dayStops = days[d].flatMap((id) => byId.get(id) ?? []);
-    days[d] = routeDay(dayStops, plan.mode, anchorOf(plan.anchors[d]), anchorOf(plan.anchors[d + 1])).map((s) => s.id);
+    days[d] = routeDay(dayStops, plan.mode, anchorOf(plan.anchors[d]), anchorOf(plan.anchors[d + 1]), leg).map((s) => s.id);
   }
   return { ...plan, days };
 }

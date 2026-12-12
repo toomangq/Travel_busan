@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { DAY_LIMIT, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
-import { TRANSIT_FACTOR, type LiveLeg } from "./useLiveLegs";
+import { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR } from "@/lib/legTimes";
 
 /** 일정 패널 바깥 틀: 모바일은 아래에서 올라오는 시트(접으면 제목 줄만 남김), 넓은 화면은 왼쪽 패널 */
 export const sheetClass = (collapsed: boolean) =>
@@ -31,27 +31,13 @@ export const duration =(m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m
 
 export type Named = Point & { name: string };
 
-/** 그날 카카오 실시간 조회 구간: 출발 숙소 → 방문지들 → 도착 숙소 (도보·숙소 없는 구간은 null) */
-export function liveLegsOf(day: DayPlan, start: Named | null, end: Named | null): LiveLeg[] {
-  return [...day.stops, end].map((to, i) => {
-    const from = i ? day.stops[i - 1] : start;
-    const leg = i < day.stops.length ? day.legs[i] : day.back;
-    return from && to && leg && !leg.walk ? { from, to } : null;
-  });
-}
-
-/** live 가 있으면(고른 날) 카카오 값, 없으면 추정 */
-export const travelOf = (day: DayPlan, live?: Record<number, number | null>) =>
-  [...day.legs, day.back].reduce((n, leg, i) => n + (leg ? (live?.[i] ?? leg.minutes) : 0), 0);
-
-/** live: 카카오 조회 시간(분). undefined 면 조회 전·조회 안 함, null 이면 실패 */
-function LegRow({ leg, from, to, mode, live }: { leg: Leg; from: Named; to: Named; mode: TravelMode; live?: number | null }) {
+function LegRow({ leg, from, to, mode }: { leg: Leg; from: Named; to: Named; mode: TravelMode }) {
   const at = (p: Named) => `${encodeURIComponent(p.name.replace(/[,/]/g, " "))},${p.lat},${p.lng}`;
   const by = leg.walk ? "walk" : mode === "car" ? "car" : "traffic";
   return (
     <li className="flex items-center justify-between gap-2 py-1 pl-8 text-xs opacity-70">
       <span>
-        {leg.walk ? "🚶 도보" : mode === "car" ? "🚗 자동차" : "🚌 대중교통"} 약 {duration(live ?? leg.minutes)} ({leg.walk || live == null ? "추정" : "카카오"})
+        {leg.walk ? "🚶 도보" : mode === "car" ? "🚗 자동차" : "🚌 대중교통"} 약 {duration(leg.minutes)} ({leg.kakao ? "카카오" : "추정"})
       </span>
       <a href={`https://map.kakao.com/link/by/${by}/${at(from)}/${at(to)}`} target="_blank" rel="noreferrer" className="shrink-0 underline">
         카카오맵 길찾기 ↗
@@ -68,8 +54,6 @@ type Props = {
   mode: TravelMode;
   intensity: Intensity;
   active: boolean;
-  /** 고른 날만 카카오 조회 값 */
-  live?: Record<number, number | null>;
   onToggle: () => void;
   /** Day 제목 옆 (날짜·숙소 옮기는 날 표시 등) */
   badge?: ReactNode;
@@ -82,8 +66,8 @@ type Props = {
 };
 
 /** Day 하나: 제목(관람·이동·식사) + 숙소 출발 → 방문지 → 숙소 도착 */
-export default function PlanDay({ d, day, start, end, mode, intensity, active, live, onToggle, badge, stopActions, empty, closures }: Props) {
-  const travel = travelOf(day, active ? live : undefined);
+export default function PlanDay({ d, day, start, end, mode, intensity, active, onToggle, badge, stopActions, empty, closures }: Props) {
+  const travel = day.travelMinutes;
   const lastFrom = day.stops.length ? day.stops[day.stops.length - 1] : start;
   return (
     <div className="mt-2">
@@ -118,7 +102,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, l
               : "border-2 border-dashed border-[#e08a2c] bg-[#fff3e2]";
           return (
             <div key={s.id} className="contents">
-              {leg && from && <LegRow leg={leg} from={from} to={s} mode={mode} live={active ? live?.[i] : undefined} />}
+              {leg && from && <LegRow leg={leg} from={from} to={s} mode={mode} />}
               <li className={`flex items-center gap-2 rounded-2xl p-2 ${box}`}>
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ backgroundColor: dayColor(d) }}>
                   {i + 1}
@@ -139,7 +123,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, l
           );
         })}
         {day.stops.length === 0 && empty}
-        {day.back && end && lastFrom && <LegRow leg={day.back} from={lastFrom} to={end} mode={mode} live={active ? live?.[day.stops.length] : undefined} />}
+        {day.back && end && lastFrom && <LegRow leg={day.back} from={lastFrom} to={end} mode={mode} />}
         {end && <li className="py-1 pl-2 text-xs font-bold">🏨 {end.name} 도착</li>}
       </ol>
     </div>
@@ -151,8 +135,8 @@ export function PlanNote({ intensity, lodging }: { intensity: Intensity; lodging
   const meal = intensity === "packed" ? "각 1시간" : intensity === "normal" ? "각 1시간 15분" : "각 1시간 30분";
   return (
     <p className="mt-2 text-[11px] opacity-50">
-      지도에는 날마다 다른 색으로 동선을 그려요. Day 제목을 누르면 그날 동선을 지도에서 크게 보여 주고 카카오 검색 시간을 불러와요 (대중교통은 대기 포함{" "}
-      {TRANSIT_FACTOR}배, 지금 출발 기준). 하루 시간에는 점심·저녁 식사({meal})를 포함했어요. 날짜 나누기는 추정값 기준이고, 휴무일은 시작 날짜를 넣으면 표시하고(정보가 있는 명소만), 운영시간은 아직 반영하지 않았어요.{lodging && " 숙소 왕복은 구·군 중심(구청 근처) 기준이라 대략적인 값이에요."}
+      지도에는 날마다 다른 색으로 동선을 그려요. Day 제목을 누르면 그날 동선을 지도에서 크게 보여 줘요. 이동시간은 카카오 검색 시간이에요 (대중교통은 대기 포함{" "}
+      {TRANSIT_FACTOR}배, 자동차는 {CAR_FACTOR}배, 시작 날짜를 넣었을 때 토·일은 자동차 {CAR_WEEKEND_FACTOR}배. 지금 출발 기준. 도보와 (추정) 표시는 직선거리 어림값). 하루 시간에는 점심·저녁 식사({meal})를 포함했어요. 휴무일은 시작 날짜를 넣으면 표시하고(정보가 있는 명소만), 운영시간은 아직 반영하지 않았어요.{lodging && " 숙소 왕복은 구·군 중심(구청 근처) 기준이라 대략적인 값이에요."}
     </p>
   );
 }

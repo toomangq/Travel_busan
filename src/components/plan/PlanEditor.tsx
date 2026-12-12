@@ -5,11 +5,10 @@ import { ORIGINS, type Origin } from "@/lib/planData";
 import {
   addDay, moveStop, removeDay, removeStop, setAnchor, setStyle, shiftStop, type AnchorOf, type EditedPlan,
 } from "@/lib/planEdit";
-import type { DayPlan } from "@/lib/itinerary";
+import type { DayPlan, LegFn } from "@/lib/itinerary";
 import LodgingSearch from "./LodgingSearch";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, duration, liveLegsOf, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
-import { useLiveLegs } from "./useLiveLegs";
+import PlanDay, { ClosureAlert, DayBadge, duration, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
 
 export type EditorDay = { day: DayPlan; start: Origin | null; end: Origin | null };
 
@@ -20,6 +19,10 @@ type Props = {
   /** 버킷에 담았지만 일정에 없는 곳 */
   unplaced: Stop[];
   skipped: string[];
+  /** 새 구간의 카카오 이동시간을 확인하는 중 */
+  loading: boolean;
+  /** 순서를 다시 짤 때 쓸 구간 이동시간 */
+  leg: LegFn;
   /** 지금 Style 기준 방문지 (순서 다시 짜기용) */
   stops: Stop[];
   active: number | null;
@@ -65,11 +68,9 @@ function AnchorRow({ icon, label, value, onPick }: { icon: string; label: string
 }
 
 /** 자세히 편집하기: 밤별 숙소, 방문지 옮기기·빼기·순서, 날 추가·삭제. 바꿀 때마다 저장 (onChange) */
-export default function PlanEditor({ plan, days, unplaced, skipped, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
-  const ctx = { stops, anchorOf };
+export default function PlanEditor({ plan, days, unplaced, skipped, loading, leg, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
+  const ctx = { stops, anchorOf, leg };
   const n = plan.days.length;
-  const day = active === null ? null : days[active];
-  const live = useLiveLegs(day ? liveLegsOf(day.day, day.start, day.end) : [], plan.mode);
   const totalTravel = days.reduce((s, e) => s + e.day.travelMinutes, 0);
   const closures = planClosures(days.map((e) => e.day), plan.startDate);
 
@@ -111,6 +112,7 @@ export default function PlanEditor({ plan, days, unplaced, skipped, stops, activ
         </button>
       </p>
 
+      {loading && <p role="status" className="mb-1 shrink-0 text-xs font-bold opacity-70">⏳ 카카오에서 이동시간을 확인하는 중…</p>}
       <ClosureAlert closures={closures} onDay={onActive} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -157,7 +159,6 @@ export default function PlanEditor({ plan, days, unplaced, skipped, stops, activ
                 mode={plan.mode}
                 intensity={plan.intensity}
                 active={active === d}
-                live={live}
                 onToggle={() => onActive(active === d ? null : d)}
                 badge={<DayBadge startDate={plan.startDate} d={d} start={e.start} end={e.end} />}
                 closures={closures?.[d]}

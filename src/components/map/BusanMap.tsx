@@ -14,10 +14,12 @@ import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
 import PlacePopup from "./PlacePopup";
 import PlanLayer from "../plan/PlanLayer";
 import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
-import { DAY_LIMIT, buildDay, planTrip, type DayPlan, type Stop } from "@/lib/itinerary";
+import { DAY_LIMIT, buildDay, planTrip, type DayPlan, type LegFn, type Stop, type TravelMode } from "@/lib/itinerary";
 import { fromAuto, loadPlan, savePlan, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
 import PlanEditor from "../plan/PlanEditor";
+import useKakaoTrip from "../plan/useKakaoTrip";
+import { isWeekend } from "@/lib/legTimes";
 import type { DayEnds } from "../plan/PlanLayer";
 import { ORIGINS, toStops } from "@/lib/planData";
 import { latLngToMap } from "@/lib/mapProjection";
@@ -28,6 +30,18 @@ import { Compass, LandDecorations, SeaDecorations, SkyDecorations } from "./MapD
 import TransportHubLayer from "./TransportHubLayer";
 import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
 import { useMapViewport } from "./useMapViewport";
+
+type PlanResult = {
+  days: DayPlan[];
+  ends: DayEnds[];
+  mode: TravelMode;
+  weekend?: boolean[];
+  skipped: string[];
+  stops: Stop[];
+  unplaced: Stop[];
+  edited: EditedPlan | null;
+};
+const NO_PLAN: PlanResult = { days: [], ends: [], mode: "transit", skipped: [], stops: [], unplaced: [], edited: null };
 
 /** 바다 사각형 (지도보다 넉넉히) */
 const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000 };
@@ -70,31 +84,34 @@ export default function BusanMap() {
     lastMapTap.current = now;
     if (!double) togglePlan();
   };
-  const plan = useMemo((): {
-    days: DayPlan[];
-    ends: DayEnds[];
-    skipped: string[];
-    stops: Stop[];
-    unplaced: Stop[];
-    edited: EditedPlan | null;
-  } => {
-    if (!planOpen) return { days: [], ends: [], skipped: [], stops: [], unplaced: [], edited: null };
-    if (edited) {
-      const { stops, skipped } = toStops(bucketItems, edited.intensity);
-      // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
-      const { plan: synced, unplaced } = syncWithBucket(edited, stops);
-      const byId = new Map(stops.map((s) => [s.id, s]));
-      const origin = (id: string) => ORIGINS.find((o) => o.id === id) ?? null;
-      const meals = DAY_LIMIT[synced.intensity].meals;
-      const ends = synced.days.map((_, d) => ({ start: origin(synced.anchors[d]), end: origin(synced.anchors[d + 1]) }));
-      const days = synced.days.map((ids, d) => buildDay(ids.flatMap((id) => byId.get(id) ?? []), synced.mode, ends[d].start, ends[d].end, meals));
-      return { days, ends, skipped, stops, unplaced, edited: synced };
-    }
-    const { stops, skipped } = toStops(bucketItems, planSettings.intensity);
-    const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
-    const days = planTrip(stops, planSettings.intensity, planSettings.mode, origin);
-    return { days, ends: days.map(() => ({ start: origin, end: origin })), skipped, stops, unplaced: [], edited: null };
+  // 구간 시간을 받아 일정을 만드는 함수. 카카오 조회는 useKakaoTrip 이 맡음
+  const computePlan = useMemo(() => {
+    if (!planOpen) return null;
+    return (leg: LegFn, weekendLeg: LegFn): PlanResult => {
+      if (edited) {
+        const { stops, skipped } = toStops(bucketItems, edited.intensity);
+        // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
+        const { plan: synced, unplaced } = syncWithBucket(edited, stops);
+        const byId = new Map(stops.map((s) => [s.id, s]));
+        const origin = (id: string) => ORIGINS.find((o) => o.id === id) ?? null;
+        const meals = DAY_LIMIT[synced.intensity].meals;
+        const ends = synced.days.map((_, d) => ({ start: origin(synced.anchors[d]), end: origin(synced.anchors[d + 1]) }));
+        const weekend = synced.days.map((_, d) => isWeekend(synced.startDate, d));
+        const days = synced.days.map((ids, d) =>
+          buildDay(ids.flatMap((id) => byId.get(id) ?? []), synced.mode, ends[d].start, ends[d].end, meals, weekend[d] ? weekendLeg : leg),
+        );
+        return { days, ends, mode: synced.mode, weekend, skipped, stops, unplaced, edited: synced };
+      }
+      const { stops, skipped } = toStops(bucketItems, planSettings.intensity);
+      const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
+      const days = planTrip(stops, planSettings.intensity, planSettings.mode, origin, leg);
+      return { days, ends: days.map(() => ({ start: origin, end: origin })), mode: planSettings.mode, skipped, stops, unplaced: [], edited: null };
+    };
   }, [planOpen, edited, bucketItems, planSettings]);
+  const { trip, loading, leg } = useKakaoTrip(computePlan);
+  // 자동 일정은 카카오 값으로 다 짠 뒤에 보여 줌. 편집 중에는 화면을 유지하고 새 구간만 나중에 바뀜
+  const planLoading = loading && !edited;
+  const plan = useMemo(() => (!trip ? NO_PLAN : planLoading ? { ...trip, days: [], ends: [] } : trip), [trip, planLoading]);
   const closedIds = useMemo(
     () => new Set((planClosures(plan.days, plan.edited?.startDate) ?? []).flatMap((c) => Object.keys(c.stops))),
     [plan.days, plan.edited?.startDate],
@@ -413,6 +430,8 @@ export default function BusanMap() {
           days={plan.days.map((day, d) => ({ day, ...plan.ends[d] }))}
           unplaced={plan.unplaced}
           skipped={plan.skipped}
+          loading={loading}
+          leg={leg}
           stops={plan.stops}
           active={activeDay}
           onActive={showDay}
@@ -421,7 +440,7 @@ export default function BusanMap() {
             // 편집 화면의 Style·방법, 자동 일정 패널의 숙소로 다시 자동 계산 (시작 날짜는 유지)
             const cur = plan.edited!;
             const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
-            const days = planTrip(toStops(bucketItems, cur.intensity).stops, cur.intensity, cur.mode, origin);
+            const days = planTrip(toStops(bucketItems, cur.intensity).stops, cur.intensity, cur.mode, origin, leg);
             const fresh = fromAuto(days, planSettings.originId, cur.intensity, cur.mode);
             updateEdited(cur.startDate ? { ...fresh, startDate: cur.startDate } : fresh);
             showDay(null);
@@ -449,6 +468,7 @@ export default function BusanMap() {
           ends={plan.ends}
           edited={plan.edited}
           skipped={plan.skipped}
+          loading={planLoading}
           active={activeDay}
           onActive={showDay}
           onClose={() => {
