@@ -64,20 +64,92 @@ export function estimateLeg(a: Point, b: Point, mode: TravelMode): Leg {
   return { km, walk: false, minutes: Math.round(minutes) };
 }
 
-function buildDay(stops: Stop[], mode: TravelMode, origin: Point | null, meals: number): DayPlan {
+/**
+ * 하루 일정: start(그날 출발 숙소) → stops → end(그날 도착 숙소). 숙소 하나면 start = end.
+ * 방문지가 없는 날은 출발·도착 숙소가 다를 때만 그 사이 이동(back)을 넣고, 식사 시간은 0
+ */
+export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, meals: number): DayPlan {
   const legs = stops.map((s, i) => {
-    const from = i ? stops[i - 1] : origin;
+    const from = i ? stops[i - 1] : start;
     return from ? estimateLeg(from, s, mode) : null;
   });
-  const back = origin ? estimateLeg(stops[stops.length - 1], origin, mode) : null;
+  const last = stops.length ? stops[stops.length - 1] : start;
+  const back = end && last && !(stops.length === 0 && last.lat === end.lat && last.lng === end.lng) ? estimateLeg(last, end, mode) : null;
   return {
     stops,
     legs,
     back,
     stayMinutes: stops.reduce((n, s) => n + s.stay, 0),
     travelMinutes: legs.reduce((n, l) => n + (l?.minutes ?? 0), back?.minutes ?? 0),
-    mealMinutes: meals,
+    mealMinutes: stops.length ? meals : 0, // 방문지 없는 날(편집 중 빈 날)은 식사도 안 잡음
   };
+}
+
+/**
+ * 하루 안 순서: S → … → E (S = E 면 숙소 왕복 고리). 양 끝은 고정. 가까운 곳 잇기 → 2-opt·or-opt(1~3곳 묶음 옮기기, 뒤집어 넣기 포함).
+ * 이동 시간은 방향과 관계없어(직선거리) 바뀌는 구간만 계산함
+ */
+function routeIndices(ids: number[], c: number[][], S: number, E: number) {
+  const rest = [...ids];
+  const p = [S];
+  while (rest.length) {
+    const last = p[p.length - 1];
+    let k = 0;
+    for (let i = 1; i < rest.length; i++) if (c[last][rest[i]] < c[last][rest[k]]) k = i;
+    p.push(...rest.splice(k, 1));
+  }
+  p.push(E);
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let i = 1; i < p.length - 2; i++) {
+      for (let j = i + 1; j < p.length - 1; j++) {
+        const d = c[p[i - 1]][p[j]] + c[p[i]][p[j + 1]] - c[p[i - 1]][p[i]] - c[p[j]][p[j + 1]];
+        if (d < -0.01) {
+          for (let x = i, y = j; x < y; x++, y--) [p[x], p[y]] = [p[y], p[x]];
+          changed = true;
+        }
+      }
+    }
+    for (let seg = 1; seg <= 3; seg++) {
+      for (let i = 1; i + seg < p.length; i++) {
+        const first = p[i];
+        const last = p[i + seg - 1];
+        const gain = c[p[i - 1]][first] + c[last][p[i + seg]] - c[p[i - 1]][p[i + seg]];
+        const rest = [...p.slice(0, i), ...p.slice(i + seg)];
+        let best = { d: -0.01, k: -1, rev: false };
+        for (let k = 1; k < rest.length; k++) {
+          if (k === i) continue;
+          const [a, b] = [rest[k - 1], rest[k]];
+          const fwd = c[a][first] + c[last][b] - c[a][b] - gain;
+          const rev = c[a][last] + c[first][b] - c[a][b] - gain;
+          if (fwd < best.d) best = { d: fwd, k, rev: false };
+          if (rev < best.d) best = { d: rev, k, rev: true };
+        }
+        if (best.k >= 0) {
+          const piece = p.slice(i, i + seg);
+          if (best.rev) piece.reverse();
+          p.splice(0, p.length, ...rest.slice(0, best.k), ...piece, ...rest.slice(best.k));
+          changed = true;
+        }
+      }
+    }
+  }
+  let len = 0;
+  for (let k = 1; k < p.length; k++) len += c[p[k - 1]][p[k]];
+  return { order: p.slice(1, -1), travel: len };
+}
+
+/**
+ * 날짜 배정은 그대로 두고 하루 순서만 다시 짬: start → … → end, 양 끝 고정 (자세히 편집하기에서 숙소를 바꿀 때).
+ * 숙소가 없는 끝은 모든 곳과 거리 0 인 가상 점으로 둬서 그쪽 끝은 자유롭게 정해짐
+ */
+export function routeDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null): Stop[] {
+  if (stops.length < 2) return stops;
+  const sorted = [...stops].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // 넣은 순서와 관계없이 같은 결과
+  const pts: (Point | null)[] = [...sorted, start, end];
+  const c = pts.map((a, i) => pts.map((b, j) => (i === j || !a || !b ? 0 : estimateLeg(a, b, mode).minutes)));
+  const n = sorted.length;
+  return routeIndices(sorted.map((_, i) => i), c, n, n + 1).order.map((i) => sorted[i]);
 }
 
 /* ───────────── 예전 방식 (한 줄로 잇고 순서대로 자르기): 비교 기준·시작안·안전망 ───────────── */
@@ -140,7 +212,7 @@ export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: Travel
   for (let end = 1; end <= path.length; end++) {
     best[end] = { score: Infinity, from: end - 1 };
     for (let from = end - 1; from >= 0 && end - from <= limit.maxStops; from--) {
-      const day = buildDay(path.slice(from, end), mode, origin, limit.meals);
+      const day = buildDay(path.slice(from, end), mode, origin, origin, limit.meals);
       const total = day.stayMinutes + day.travelMinutes;
       // 한 곳만으로 하루를 넘는 곳(테마파크 등)은 그날 하나만 배정
       if (total > cap && end - from > 1) continue;
@@ -150,7 +222,7 @@ export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: Travel
     }
   }
   const days: DayPlan[] = [];
-  for (let end = path.length; end > 0; end = best[end].from) days.unshift(buildDay(path.slice(best[end].from, end), mode, origin, limit.meals));
+  for (let end = path.length; end > 0; end = best[end].from) days.unshift(buildDay(path.slice(best[end].from, end), mode, origin, origin, limit.meals));
   return days;
 }
 
@@ -178,60 +250,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
   const cost = pts.map((a, i) => pts.map((b, j) => (i === j || !a || !b ? 0 : estimateLeg(a, b, mode).minutes)));
   const zoneOf = (i: number) => stops[i].zone ?? stops[i].id;
 
-  /**
-   * 하루 안 순서: O → … → O 고리. 가까운 곳 잇기 → 2-opt·or-opt(1~3곳 묶음 옮기기, 뒤집어 넣기 포함).
-   * 이동 시간은 방향과 관계없어(직선거리) 바뀌는 구간만 계산함
-   */
-  function route(ids: number[]) {
-    const rest = [...ids];
-    const p = [O];
-    while (rest.length) {
-      const last = p[p.length - 1];
-      let k = 0;
-      for (let i = 1; i < rest.length; i++) if (cost[last][rest[i]] < cost[last][rest[k]]) k = i;
-      p.push(...rest.splice(k, 1));
-    }
-    p.push(O);
-    const c = cost;
-    for (let changed = true; changed; ) {
-      changed = false;
-      for (let i = 1; i < p.length - 2; i++) {
-        for (let j = i + 1; j < p.length - 1; j++) {
-          const d = c[p[i - 1]][p[j]] + c[p[i]][p[j + 1]] - c[p[i - 1]][p[i]] - c[p[j]][p[j + 1]];
-          if (d < -0.01) {
-            for (let x = i, y = j; x < y; x++, y--) [p[x], p[y]] = [p[y], p[x]];
-            changed = true;
-          }
-        }
-      }
-      for (let seg = 1; seg <= 3; seg++) {
-        for (let i = 1; i + seg < p.length; i++) {
-          const first = p[i];
-          const last = p[i + seg - 1];
-          const gain = c[p[i - 1]][first] + c[last][p[i + seg]] - c[p[i - 1]][p[i + seg]];
-          const rest = [...p.slice(0, i), ...p.slice(i + seg)];
-          let best = { d: -0.01, k: -1, rev: false };
-          for (let k = 1; k < rest.length; k++) {
-            if (k === i) continue;
-            const [a, b] = [rest[k - 1], rest[k]];
-            const fwd = c[a][first] + c[last][b] - c[a][b] - gain;
-            const rev = c[a][last] + c[first][b] - c[a][b] - gain;
-            if (fwd < best.d) best = { d: fwd, k, rev: false };
-            if (rev < best.d) best = { d: rev, k, rev: true };
-          }
-          if (best.k >= 0) {
-            const piece = p.slice(i, i + seg);
-            if (best.rev) piece.reverse();
-            p.splice(0, p.length, ...rest.slice(0, best.k), ...piece, ...rest.slice(best.k));
-            changed = true;
-          }
-        }
-      }
-    }
-    let len = 0;
-    for (let k = 1; k < p.length; k++) len += c[p[k - 1]][p[k]];
-    return { order: p.slice(1, -1), travel: len };
-  }
+  const route = (ids: number[]) => routeIndices(ids, cost, O, O);
   const cache = new Map<number, DayEval>();
   function evalDay(ids: number[]): DayEval {
     let key = 0;
@@ -398,7 +417,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
     }
     if (best) {
       // 예전 결과도 시작안이라 같은 날 수에서는 예전보다 나빠지지 않음
-      return best.days.map((ids) => buildDay(evalDay(ids).order.map((i) => stops[i]), mode, origin, limit.meals));
+      return best.days.map((ids) => buildDay(evalDay(ids).order.map((i) => stops[i]), mode, origin, origin, limit.meals));
     }
   }
   return legacy;

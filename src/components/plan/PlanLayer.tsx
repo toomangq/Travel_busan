@@ -4,61 +4,100 @@ import type { Origin } from "@/lib/planData";
 export const DAY_COLORS = ["#d64545", "#1660d4", "#1f8a4c", "#8a3fc0", "#d97706", "#0e7c86", "#b03a72", "#5a6b1f"];
 export const dayColor = (i: number) => DAY_COLORS[i % DAY_COLORS.length];
 
+/** 그날 출발·도착 숙소 (구·군 중심). 숙소 하나면 날마다 같음 */
+export type DayEnds = { start: Origin | null; end: Origin | null };
+
 type Props = {
   days: DayPlan[];
-  /** 숙소(구·군 중심). 있으면 날마다 여기서 출발해 돌아옴 */
-  origin: Origin | null;
+  /** days 와 같은 길이 */
+  ends: DayEnds[];
   /** 패널에서 고른 날. 나머지 날은 흐리게 */
   active: number | null;
   u: number;
+  /** 시작 날짜 기준 휴무(일 수 있는) 방문지 id → 번호 원에 빨간 고리 */
+  closedIds?: Set<string>;
 };
 
+/** "1~2박, 4박" 처럼 연속한 밤을 묶음 */
+function nightLabel(nights: number[]) {
+  const parts: string[] = [];
+  for (let i = 0; i < nights.length; ) {
+    let j = i;
+    while (j + 1 < nights.length && nights[j + 1] === nights[j] + 1) j++;
+    parts.push(i === j ? `${nights[i]}박` : `${nights[i]}~${nights[j]}박`);
+    i = j + 1;
+  }
+  return parts.join(", ");
+}
+
+/** 지도에 그릴 숙소: 구·군마다 하나, 숙소가 여러 곳이면 이름표에 밤 범위 */
+function lodgings(ends: DayEnds[]) {
+  const map = new Map<string, { o: Origin; nights: number[] }>();
+  const put = (o: Origin | null, night?: number) => {
+    if (!o) return;
+    const e = map.get(o.id) ?? { o, nights: [] };
+    if (night !== undefined) e.nights.push(night);
+    map.set(o.id, e);
+  };
+  ends.forEach((e, d) => {
+    put(e.start);
+    put(e.end, d < ends.length - 1 ? d + 1 : undefined); // Day d 도착 = d+1 박 (마지막 날 도착은 밤 아님)
+  });
+  const list = [...map.values()];
+  return list.map(({ o, nights }) => ({ o, label: list.length > 1 && nights.length ? `${o.name} · ${nightLabel(nights)}` : o.name }));
+}
+
 /** 지도 위 날짜별 동선(직선, 날마다 다른 색)과 방문 순서 번호 */
-export default function PlanLayer({ days, origin, active, u }: Props) {
+export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
   // 고른 날을 맨 위에 그림
   const order = days.map((_, d) => d).sort((a, b) => Number(a === active) - Number(b === active));
   return (
     <g pointerEvents="none" aria-hidden="true">
       {/* 숙소는 동선 아래에 (근처 방문지 번호를 가리지 않게) */}
-      {origin && days.length > 0 && (
-        <g>
-          <circle cx={origin.x} cy={origin.y} r={15 * u} fill="#fffaf0" stroke="#4a3426" strokeWidth={3 * u} />
-          <text x={origin.x} y={origin.y} dy="0.36em" textAnchor="middle" fontSize={16 * u}>
-            🏨
-          </text>
-          <text
-            x={origin.x}
-            y={origin.y - 22 * u}
-            textAnchor="middle"
-            fontSize={12 * u}
-            fontWeight={800}
-            fill="#4a3426"
-            stroke="#fffaf0"
-            strokeWidth={4 * u}
-            paintOrder="stroke"
-          >
-            {origin.name}
-          </text>
-        </g>
-      )}
+      {days.length > 0 &&
+        lodgings(ends).map(({ o, label }) => (
+          <g key={o.id}>
+            <circle cx={o.x} cy={o.y} r={15 * u} fill="#fffaf0" stroke="#4a3426" strokeWidth={3 * u} />
+            <text x={o.x} y={o.y} dy="0.36em" textAnchor="middle" fontSize={16 * u}>
+              🏨
+            </text>
+            <text
+              x={o.x}
+              y={o.y - 22 * u}
+              textAnchor="middle"
+              fontSize={12 * u}
+              fontWeight={800}
+              fill="#4a3426"
+              stroke="#fffaf0"
+              strokeWidth={4 * u}
+              paintOrder="stroke"
+            >
+              {label}
+            </text>
+          </g>
+        ))}
       {order.map((d) => {
         const day = days[d];
         const color = dayColor(d);
-        const path = origin ? [origin, ...day.stops, origin] : day.stops;
+        const { start, end } = ends[d] ?? { start: null, end: null };
+        const path = [...(start ? [start] : []), ...day.stops, ...(end ? [end] : [])];
         return (
           <g key={d} opacity={active === null || active === d ? 1 : 0.3}>
-            <polyline
-              points={path.map((s) => `${s.x},${s.y}`).join(" ")}
-              fill="none"
-              stroke={color}
-              strokeWidth={4 * u}
-              strokeDasharray={`${9 * u} ${6 * u}`}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity={0.85}
-            />
+            {path.length > 1 && (
+              <polyline
+                points={path.map((s) => `${s.x},${s.y}`).join(" ")}
+                fill="none"
+                stroke={color}
+                strokeWidth={4 * u}
+                strokeDasharray={`${9 * u} ${6 * u}`}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={0.85}
+              />
+            )}
             {day.stops.map((s, i) => (
               <g key={s.id}>
+                {closedIds?.has(s.id) && <circle cx={s.x} cy={s.y} r={15 * u} fill="#fff" stroke="#d64545" strokeWidth={3.5 * u} />}
                 <circle cx={s.x} cy={s.y} r={11 * u} fill={color} stroke="#fff" strokeWidth={2 * u} />
                 <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize={12 * u} fontWeight={800} fill="#fff">
                   {i + 1}

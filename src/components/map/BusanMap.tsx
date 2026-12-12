@@ -14,7 +14,11 @@ import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
 import PlacePopup from "./PlacePopup";
 import PlanLayer from "../plan/PlanLayer";
 import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
-import { planTrip } from "@/lib/itinerary";
+import { DAY_LIMIT, buildDay, planTrip, type DayPlan, type Stop } from "@/lib/itinerary";
+import { fromAuto, loadPlan, savePlan, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
+import { planClosures } from "@/lib/planClosures";
+import PlanEditor from "../plan/PlanEditor";
+import type { DayEnds } from "../plan/PlanLayer";
 import { ORIGINS, toStops } from "@/lib/planData";
 import { latLngToMap } from "@/lib/mapProjection";
 import AttractionSearch from "../search/AttractionSearch";
@@ -49,12 +53,46 @@ export default function BusanMap() {
   const [planOpen, setPlanOpen] = useState(false);
   const [planDay, setPlanDay] = useState<number | null>(null);
   const [planSettings, setPlanSettings] = useState<PlanSettings>({ intensity: "normal", mode: "transit", originId: "" });
-  const plan = useMemo(() => {
-    if (!planOpen) return { days: [], skipped: [], origin: null };
+  /** 자세히 편집하기에서 고친 일정 (일정 만들기를 열 때 불러옴). 있으면 여행 일정 화면도 이 일정을 보여 줌. editing 이면 편집 화면 */
+  const [edited, setEdited] = useState<EditedPlan | null>(null);
+  const [editing, setEditing] = useState(false);
+  const plan = useMemo((): {
+    days: DayPlan[];
+    ends: DayEnds[];
+    skipped: string[];
+    stops: Stop[];
+    unplaced: Stop[];
+    edited: EditedPlan | null;
+  } => {
+    if (!planOpen) return { days: [], ends: [], skipped: [], stops: [], unplaced: [], edited: null };
+    if (edited) {
+      const { stops, skipped } = toStops(bucketItems, edited.intensity);
+      // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
+      const { plan: synced, unplaced } = syncWithBucket(edited, stops);
+      const byId = new Map(stops.map((s) => [s.id, s]));
+      const origin = (id: string) => ORIGINS.find((o) => o.id === id) ?? null;
+      const meals = DAY_LIMIT[synced.intensity].meals;
+      const ends = synced.days.map((_, d) => ({ start: origin(synced.anchors[d]), end: origin(synced.anchors[d + 1]) }));
+      const days = synced.days.map((ids, d) => buildDay(ids.flatMap((id) => byId.get(id) ?? []), synced.mode, ends[d].start, ends[d].end, meals));
+      return { days, ends, skipped, stops, unplaced, edited: synced };
+    }
     const { stops, skipped } = toStops(bucketItems, planSettings.intensity);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
-    return { days: planTrip(stops, planSettings.intensity, planSettings.mode, origin), skipped, origin };
-  }, [planOpen, bucketItems, planSettings]);
+    const days = planTrip(stops, planSettings.intensity, planSettings.mode, origin);
+    return { days, ends: days.map(() => ({ start: origin, end: origin })), skipped, stops, unplaced: [], edited: null };
+  }, [planOpen, edited, bucketItems, planSettings]);
+  const closedIds = useMemo(
+    () => new Set((planClosures(plan.days, plan.edited?.startDate) ?? []).flatMap((c) => Object.keys(c.stops))),
+    [plan.days, plan.edited?.startDate],
+  );
+  // 버킷과 맞춘 결과(빠진 곳 제거)를 저장해 둠: 뺐다가 다시 담은 곳은 원래 날이 아니라 "아직 안 넣은 곳"으로
+  useEffect(() => {
+    if (plan.edited && plan.edited !== edited) savePlan(plan.edited);
+  }, [plan.edited, edited]);
+  const updateEdited = (p: EditedPlan | null) => {
+    setEdited(p);
+    savePlan(p);
+  };
   const activeDay = planDay !== null && planDay < plan.days.length ? planDay : null;
   // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
   const bucketBadges = useMemo(
@@ -97,14 +135,24 @@ export default function BusanMap() {
     setPlanDay(null);
     setViewMode("bucket");
     setPlanOpen(true);
+    setEdited(loadPlan((id) => ORIGINS.some((o) => o.id === id)));
+    setEditing(false);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId);
     const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places, ...(origin ? [origin] : [])];
     fitTo(pts, planInset());
   };
+  /** 고른 날(없으면 전체)의 방문지 + 그날 출발·도착 숙소로 지도 맞추기 */
   const showDay = (d: number | null) => {
     setPlanDay(d);
-    const stops = (d === null ? plan.days : [plan.days[d]]).flatMap((day) => day.stops);
-    fitTo(plan.origin ? [...stops, plan.origin] : stops, planInset());
+    const idx = d === null ? plan.days.map((_, i) => i) : [d];
+    const pts = idx.flatMap((i) => [...plan.days[i].stops, ...[plan.ends[i]?.start, plan.ends[i]?.end].filter((o) => o != null)]);
+    if (pts.length) fitTo(pts, planInset());
+  };
+  /** 자세히 편집하기: 고친 일정이 있으면 그대로 이어서, 없으면 자동 일정을 복사해 시작 */
+  const startEdit = () => {
+    if (!edited) updateEdited(fromAuto(plan.days, planSettings.originId, planSettings.intensity, planSettings.mode));
+    setEditing(true);
+    setPlanDay(null);
   };
   const exitBucketView = () => {
     setSelected(null);
@@ -292,7 +340,7 @@ export default function BusanMap() {
           badges={bucketBadges}
         />
 
-        {planOpen && <PlanLayer days={plan.days} origin={plan.origin} active={activeDay} u={u} />}
+        {planOpen && <PlanLayer days={plan.days} ends={plan.ends} active={activeDay} u={u} closedIds={closedIds} />}
 
         {station && u < STATION_LABEL_U && <StationTooltip s={station.s} cam={cam} size={size} />}
 
@@ -342,7 +390,36 @@ export default function BusanMap() {
 
 
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
-      {planOpen && (
+      {planOpen && editing && plan.edited && (
+        <PlanEditor
+          plan={plan.edited}
+          days={plan.days.map((day, d) => ({ day, ...plan.ends[d] }))}
+          unplaced={plan.unplaced}
+          skipped={plan.skipped}
+          stops={plan.stops}
+          active={activeDay}
+          onActive={showDay}
+          onChange={updateEdited}
+          onReset={() => {
+            // 편집 화면의 Style·방법, 자동 일정 패널의 숙소로 다시 자동 계산 (시작 날짜는 유지)
+            const cur = plan.edited!;
+            const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
+            const days = planTrip(toStops(bucketItems, cur.intensity).stops, cur.intensity, cur.mode, origin);
+            const fresh = fromAuto(days, planSettings.originId, cur.intensity, cur.mode);
+            updateEdited(cur.startDate ? { ...fresh, startDate: cur.startDate } : fresh);
+            showDay(null);
+          }}
+          onBack={() => {
+            setEditing(false);
+            showDay(null);
+          }}
+          onClose={() => {
+            setPlanOpen(false);
+            setViewMode("all");
+          }}
+        />
+      )}
+      {planOpen && !editing && (
         <PlanPanel
           settings={planSettings}
           onChange={(s) => {
@@ -350,12 +427,28 @@ export default function BusanMap() {
             setPlanDay(null);
           }}
           days={plan.days}
+          ends={plan.ends}
+          edited={plan.edited}
           skipped={plan.skipped}
           active={activeDay}
           onActive={showDay}
           onClose={() => {
             setPlanOpen(false);
             setViewMode("all");
+          }}
+          onEdit={startEdit}
+          onReset={() => {
+            // 고친 일정을 지우고 코드가 짠 자동 일정으로. 설정은 고친 일정의 Style·방법과 가장 많이 묵은 숙소를 이어받음
+            // (자동 패널 설정은 저장되지 않아 새로고침 뒤에는 기본값이라, 그대로 두면 엉뚱한 조건으로 다시 짜짐)
+            const e = plan.edited;
+            if (e) {
+              const count = new Map<string, number>();
+              e.anchors.forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
+              const originId = [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
+              setPlanSettings({ intensity: e.intensity, mode: e.mode, originId });
+            }
+            updateEdited(null);
+            setPlanDay(null);
           }}
         />
       )}

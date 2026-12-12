@@ -136,16 +136,16 @@ export const VISIT_DURATIONS: Record<string, VisitDuration> = {
   p124: { relaxed: 180, normal: 150, packed: 120, source: "search", note: "검색: 약 2~3시간", hours: "- 평일 09:00~18:00- 주말 09:00~19:00", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴관)" }, // 국립해양박물관
   p125: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "09:00~18:00", closed: "매주 월요일(단, 월요일이 법정공휴일인 경우 다음날 휴관) / 1월 1일" }, // 임시수도기념관
   p126: { relaxed: 70, normal: 50, packed: 40, source: "estimate", hours: "09:00~18:00 (입장 마감 17:00)", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴관) / 1월 1일" }, // 부산어촌민속관
-  p127: { relaxed: 50, normal: 40, packed: 30, source: "estimate" }, // 부산커피박물관
+  p127: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "10:00~19:00", closed: "매주 월요일" }, // 부산커피박물관 (휴무: 웹 검색 ktriptips·동구청 안내, 2026 운영 종료 가능성 보도)
   p128: { relaxed: 90, normal: 75, packed: 60, source: "search", note: "검색: 1시간~1시간 30분", hours: "09:00~18:00 (입장 마감 17:00)", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴관) / 1월 1일" }, // 부산해양자연사박물관
   p129: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "09:00~18:00 (입장 마감 17:30)", closed: "매주 월요일 (단, 월요일이 법정공휴일이면 그 다음 날 휴관) / 1월 1일 / 설·추석 연휴" }, // 사상생활사박물관
   p130: { relaxed: 80, normal: 60, packed: 40, source: "estimate", hours: "10:00~18:00 (입장 마감 17:30)", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 개관 후 다음날 휴관) / 1월 1일 / 설∙추석 전날 및 당일" }, // UN평화기념관
   p131: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "09:00~18:00 (입장 마감 17:00)", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 다음날 화요일 휴관) / 1월 1일" }, // 부산근현대역사관
   p132: { relaxed: 180, normal: 140, packed: 120, source: "search", note: "검색: 약 2~3시간", hours: "10:00~20:00 (입장 마감 19:00)", closed: "연중무휴" }, // 아르떼뮤지엄
   p133: { relaxed: 110, normal: 80, packed: 60, source: "estimate", hours: "09:00~18:00 (입장 마감 17:30)", closed: "매주 월요일(단, 월요일이 공휴일인 경우 정상 개관) / 설·추석 연휴" }, // 수산과학관
-  p134: { relaxed: 80, normal: 60, packed: 40, source: "estimate" }, // 오륜대한국순교자박물관
+  p134: { relaxed: 80, normal: 60, packed: 40, source: "estimate", closed: "매주 월요일 / 1월 1일 / 설·추석 당일" }, // 오륜대한국순교자박물관 (휴무: 웹 검색 yugacrew, 공공데이터 2024 기준)
   p135: { relaxed: 40, normal: 30, packed: 20, source: "estimate" }, // 부산광복기념관
-  p136: { relaxed: 80, normal: 60, packed: 40, source: "estimate" }, // 민주항쟁기념관
+  p136: { relaxed: 80, normal: 60, packed: 40, source: "estimate", hours: "09:00~18:00", closed: "매주 월요일 (단, 공휴일이 월요일인 경우 그 다음 평일 휴관) / 1월 1일 / 설·추석 당일" }, // 민주항쟁기념관 (휴무: 웹 검색 ktriptips 민주공원)
   p137: { relaxed: 140, normal: 100, packed: 70, source: "estimate", hours: "09:30~17:30 (입장 마감 17:00)", closed: "매주 월요일 (단, 월요일이 공휴일인 경우 그 다음 날) / 1월 1일 / 설·추석 당일" }, // 국립일제강제동원역사관
   p138: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "08:00~17:00", closed: "연중무휴" }, // 범어사
   p139: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "상시 개방", closed: "연중무휴" }, // 삼광사

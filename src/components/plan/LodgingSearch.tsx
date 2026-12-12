@@ -8,7 +8,7 @@ type Result = { name: string; address: string; district: string; lodging: boolea
  * 숙소 이름으로 구·군 찾기. 카카오 결과는 이 화면에서만 보여 주고,
  * 고르면 구·군 이름만 넘긴다 (숙소 이름·주소는 저장하지 않음)
  */
-export default function LodgingSearch({ onPick }: { onPick: (district: string) => void }) {
+export default function LodgingSearch({ onPick, compact }: { onPick: (district: string) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Result[] | null>(null);
@@ -43,7 +43,7 @@ export default function LodgingSearch({ onPick }: { onPick: (district: string) =
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-1 self-start text-[11px] font-bold underline opacity-70">
-        숙소가 어느 구인지 모르겠어요 → 숙소 이름으로 찾기
+        {compact ? "🔎 숙소 이름으로 찾기" : "숙소가 어느 구인지 모르겠어요 → 숙소 이름으로 찾기"}
       </button>
     );
 
