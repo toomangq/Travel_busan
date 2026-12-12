@@ -53,7 +53,10 @@
 - 지도에 없는 곳: 검색창의 `더 찾아보기` → `src/app/api/places/route.ts`(한국관광공사 TourAPI `searchKeyword2`, 부산만, 키는 `.env.local`의 `TOURAPI_KEY` — 배포 환경에도 필요). 결과는 `PlaceResults.tsx`, 담으면 버킷 항목의 `place`에 저장. 지도에는 `PlaceLayer.tsx`가 📍 핀으로 표시(`src/lib/mapProjection.ts`가 가까운 명소 10곳 기준으로 위도·경도 → 지도 좌표 환산, 대략적인 위치). 카카오 로컬 검색 결과는 약관상 ID·URL만 저장 가능해서 쓰지 않음(카카오맵은 링크로만)
 
 ## 일정 만들기
-- 버킷리스트 `일정 만들기` → `src/components/plan/`(패널·지도 동선). 계산은 `src/lib/itinerary.ts`(순수 함수: 가까운 순서 + 2-opt, 날짜 나누기), 데이터 변환은 `src/lib/planData.ts`
+- 버킷리스트 `일정 만들기` → `src/components/plan/`(패널·지도 동선). 계산은 `src/lib/itinerary.ts`(순수 함수), 데이터 변환은 `src/lib/planData.ts`, 구·군→생활권 6개는 `src/lib/zones.ts`
+- 여행 Style 하루 기준(`DAY_LIMIT`, 사용자 결정): 여유 9.5h·5곳, 중간 11h·8곳, 빽빽 14h·11곳. 하루 시간에 점심·저녁 식사 포함(합계 여유 3h, 중간 2.5h, 빽빽 2h, 아침 제외) → 관람+이동은 그만큼 뺀 시간 안에서
+- 날짜 나누기(`planTrip`): 예전 방식(`legacyPlanTrip`, 한 줄로 잇고 순서대로 자르기)의 날 수를 넘지 않게, 동네로 묶은 시작안 → 날짜 사이 옮기기·바꾸기로 날마다 고르게·동네 적게·이동 짧게. 날마다 숙소에서 나가 숙소로 돌아오는 고리로 순서를 정함. 점수 가중치는 `WEIGHTS`(이동 몇 분과 같은 무게). 같은 방문지면 담은 순서와 관계없이 같은 결과(id 정렬, 난수 없음). 계획·측정은 `.omc/plans/itinerary-optimization.md`
+- 일정 로직 확인: `npm run check:itinerary` (`scripts/check-itinerary.mjs`, 실제 데이터로 무작위 여행을 예전·새 방식으로 돌려 비교·규칙 확인). 로직을 고치면 꼭 돌릴 것
 - 이동시간은 직선거리 추정. 카카오 경로 API 값(소요시간·거리·요금)은 저장·AI 전달이 어렵다는 담당자 답변이 있어, `src/app/api/route/route.ts` + `useLiveLegs.ts`가 고른 Day의 구간만 보는 시점에 호출하고 버림(저장·캐시 금지). 대중교통은 검색 시간 × 1.3(대기 포함, 사용자 결정). 배포에는 `KAKAO_REST_API_KEY` 필요
 - 숙소 위치는 구·군 단위. 모르는 사람은 `숙소 이름으로 찾기`(`plan/LodgingSearch.tsx` → `src/app/api/lodging/route.ts`, 카카오 키워드 검색, 부산 rect, 숙박 분류 먼저)로 찾고, 고르면 주소의 구·군만 `originId`로 넘김. 숙소 이름·주소·좌표는 저장하지 않음(사용자 결정)
 

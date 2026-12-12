@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-search.mjs"
+    "check:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-search.mjs",
+    "check:itinerary": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-itinerary.mjs"
   },
   "dependencies": {
     "next": "16.5.0",

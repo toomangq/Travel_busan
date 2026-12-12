@@ -50,10 +50,10 @@ export default function BusanMap() {
   const [planDay, setPlanDay] = useState<number | null>(null);
   const [planSettings, setPlanSettings] = useState<PlanSettings>({ intensity: "normal", mode: "transit", originId: "" });
   const plan = useMemo(() => {
-    if (!planOpen) return { days: [], skipped: [] };
+    if (!planOpen) return { days: [], skipped: [], origin: null };
     const { stops, skipped } = toStops(bucketItems, planSettings.intensity);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
-    return { days: planTrip(stops, planSettings.intensity, planSettings.mode, origin), skipped };
+    return { days: planTrip(stops, planSettings.intensity, planSettings.mode, origin), skipped, origin };
   }, [planOpen, bucketItems, planSettings]);
   const activeDay = planDay !== null && planDay < plan.days.length ? planDay : null;
   // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
@@ -97,12 +97,14 @@ export default function BusanMap() {
     setPlanDay(null);
     setViewMode("bucket");
     setPlanOpen(true);
-    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places];
+    const origin = ORIGINS.find((o) => o.id === planSettings.originId);
+    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places, ...(origin ? [origin] : [])];
     fitTo(pts, planInset());
   };
   const showDay = (d: number | null) => {
     setPlanDay(d);
-    fitTo((d === null ? plan.days : [plan.days[d]]).flatMap((day) => day.stops), planInset());
+    const stops = (d === null ? plan.days : [plan.days[d]]).flatMap((day) => day.stops);
+    fitTo(plan.origin ? [...stops, plan.origin] : stops, planInset());
   };
   const exitBucketView = () => {
     setSelected(null);
@@ -290,7 +292,7 @@ export default function BusanMap() {
           badges={bucketBadges}
         />
 
-        {planOpen && <PlanLayer days={plan.days} active={activeDay} u={u} />}
+        {planOpen && <PlanLayer days={plan.days} origin={plan.origin} active={activeDay} u={u} />}
 
         {station && u < STATION_LABEL_U && <StationTooltip s={station.s} cam={cam} size={size} />}
 

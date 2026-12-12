@@ -38,6 +38,8 @@ function LegRow({ leg, from, to, mode, live }: { leg: Leg; from: Named; to: Name
   );
 }
 
+const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
+
 const chip = (on: boolean) =>
   `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 
@@ -63,27 +65,30 @@ export default function PlanPanel({ settings, onChange, days, skipped, active, o
       className="absolute inset-x-0 bottom-0 z-40 flex max-h-[62dvh] flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-extrabold">🗓️ 여행 일정 {days.length > 0 && <span className="text-sm opacity-60">{days.length}일</span>}</h2>
+        <h2 className="text-base font-extrabold">🗓️ 여행 일정</h2>
         <button type="button" onClick={onClose} aria-label="일정 닫기" className="grid h-8 w-8 place-items-center rounded-full font-bold">
           ✕
         </button>
       </div>
 
-      <div className="mt-1 flex flex-wrap gap-1.5">
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        <span className={LABEL}>여행 Style</span>
         {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (
           <button key={k} type="button" aria-pressed={settings.intensity === k} onClick={() => onChange({ ...settings, intensity: k })} className={chip(settings.intensity === k)}>
             {DAY_LIMIT[k].label}
           </button>
         ))}
-        <span className="w-1" />
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span className={LABEL}>여행 방법</span>
         {(["transit", "car"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={settings.mode === k} onClick={() => onChange({ ...settings, mode: k })} className={chip(settings.mode === k)}>
             {k === "car" ? "자동차" : "대중교통"}
           </button>
         ))}
       </div>
-      <label className="mt-2 flex items-center gap-2 text-xs font-bold">
-        숙소 위치
+      <label className="mt-1.5 flex items-center gap-1.5 text-xs font-bold">
+        <span className={LABEL}>숙소 위치</span>
         <select
           value={settings.originId}
           onChange={(e) => onChange({ ...settings, originId: e.target.value })}
@@ -103,27 +108,27 @@ export default function PlanPanel({ settings, onChange, days, skipped, active, o
         <p className="my-6 text-center text-sm opacity-70">일정에 넣을 곳이 없어요. 버킷리스트에 방문할 곳을 담아 주세요.</p>
       ) : (
         <>
-          <div className="mt-2 flex shrink-0 gap-1.5 overflow-x-auto pb-1">
-            <button type="button" onClick={() => onActive(null)} className={`shrink-0 ${chip(active === null)}`}>
-              전체
-            </button>
-            {days.map((_, d) => (
-              <button key={d} type="button" onClick={() => onActive(d)} className={`shrink-0 ${chip(active === d)}`}>
-                Day {d + 1}
-              </button>
-            ))}
-          </div>
+          <p className="mt-2 shrink-0 rounded-2xl bg-[#ffd166]/50 px-3 py-1.5 text-sm font-extrabold">
+            추천 여행 기간: {days.length}일
+            {days.length > 1 && <span className="ml-1 text-xs font-semibold opacity-70">({days.length - 1}박 {days.length}일)</span>}
+          </p>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {days.map((day, d) =>
-              active !== null && active !== d ? null : (
+              (
                 <div key={d} className="mt-2">
-                  <h3 className="text-sm font-extrabold" style={{ color: dayColor(d) }}>
+                  <button
+                    type="button"
+                    aria-pressed={active === d}
+                    onClick={() => onActive(active === d ? null : d)}
+                    className={`block w-full rounded-xl px-1 text-left text-sm font-extrabold ${active === d ? "bg-[#ffd166]/40" : ""}`}
+                    style={{ color: dayColor(d) }}
+                  >
                     Day {d + 1}
                     <span className="ml-2 text-xs font-semibold text-[#3b2a1e]/60">
-                      관람 {duration(day.stayMinutes)} · 이동 {duration(active === d ? liveTravel(day) : day.travelMinutes)}
+                      관람 {duration(day.stayMinutes)} · 이동 {duration(active === d ? liveTravel(day) : day.travelMinutes)} · 식사 {duration(day.mealMinutes)}
                     </span>
-                  </h3>
-                  {day.stayMinutes + (active === d ? liveTravel(day) : day.travelMinutes) > DAY_LIMIT[settings.intensity].minutes && (
+                  </button>
+                  {day.stayMinutes + (active === d ? liveTravel(day) : day.travelMinutes) + day.mealMinutes > DAY_LIMIT[settings.intensity].minutes && (
                     <p className="text-xs text-[#d64545]">하루 기준 시간을 넘는 날이에요</p>
                   )}
                   <ol className="mt-1">
@@ -154,7 +159,7 @@ export default function PlanPanel({ settings, onChange, days, skipped, active, o
               ),
             )}
             {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">숙소·면세점은 일정에서 뺐어요: {skipped.join(", ")}</p>}
-            <p className="mt-2 text-[11px] opacity-50">Day를 고르면 카카오 검색 시간을 보여줘요 (대중교통은 대기 포함 {TRANSIT_FACTOR}배, 지금 출발 기준). 날짜 나누기는 추정값 기준이고, 휴무일·운영시간은 아직 반영하지 않았어요.{origin && " 숙소 왕복은 구·군 중심(구청 근처) 기준이라 대략적인 값이에요."}</p>
+            <p className="mt-2 text-[11px] opacity-50">지도에는 날마다 다른 색으로 동선을 그려요. Day 제목을 누르면 그날 동선을 지도에서 크게 보여 주고 카카오 검색 시간을 불러와요 (대중교통은 대기 포함 {TRANSIT_FACTOR}배, 지금 출발 기준). 하루 시간에는 점심·저녁 식사({settings.intensity === "packed" ? "각 1시간" : settings.intensity === "normal" ? "각 1시간 15분" : "각 1시간 30분"})를 포함했어요. 날짜 나누기는 추정값 기준이고, 휴무일·운영시간은 아직 반영하지 않았어요.{origin && " 숙소 왕복은 구·군 중심(구청 근처) 기준이라 대략적인 값이에요."}</p>
           </div>
         </>
       )}
