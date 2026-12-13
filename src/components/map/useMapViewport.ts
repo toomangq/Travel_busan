@@ -278,6 +278,35 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     };
   }, [toMap, setLive, settle]);
 
+  // 다른 앱·창에 다녀오면 모바일 앱 안 브라우저가 화면을 다시 그리지 않고 비워 두는 경우가 있음
+  // (드래그하면 돌아옴) → 돌아온 순간 지도를 아주 살짝 움직였다 되돌려 다시 그리게 함
+  useEffect(() => {
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const nudge = (on: boolean) => {
+      const box = containerRef.current;
+      const stage = stageRef.current;
+      if (!box || !stage) return;
+      box.style.opacity = on ? "0.99" : "";
+      if (on) stage.style.transform = "translate3d(0, 0.5px, 0)";
+      else applyTransform();
+    };
+    const repaint = () => {
+      if (document.visibilityState !== "visible") return;
+      timers.forEach(clearTimeout);
+      // 돌아온 직후에는 그리기가 무시될 수 있어 조금 뒤에 한 번 더
+      timers = [0, 400].flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
+    };
+    document.addEventListener("visibilitychange", repaint);
+    window.addEventListener("pageshow", repaint);
+    window.addEventListener("focus", repaint);
+    return () => {
+      timers.forEach(clearTimeout);
+      document.removeEventListener("visibilitychange", repaint);
+      window.removeEventListener("pageshow", repaint);
+      window.removeEventListener("focus", repaint);
+    };
+  }, [applyTransform]);
+
   useEffect(
     () => () => {
       stopAnim();
