@@ -207,7 +207,8 @@ export default function BusanMap() {
   return (
     <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} className="relative h-full w-full overflow-hidden bg-[#7cc8ec]">
       {/* 그림판: 화면보다 넓게 그려 두고, 움직이는 동안에는 이 div만 CSS transform으로 밀고 늘림 (useMapViewport) */}
-      <div ref={stageRef} className="absolute origin-center will-change-transform" style={stageStyle}>
+      {/* 모바일에서는 항상 떠 있는 큰 레이어를 만들지 않음: 지도 조각이 일정 시트 위에 덮여 그려지는 문제 */}
+      <div ref={stageRef} className="absolute origin-center sm:will-change-transform" style={stageStyle}>
       <svg
         ref={svgRef}
         viewBox={viewBox}

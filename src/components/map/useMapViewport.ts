@@ -248,9 +248,12 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       const { left = 0, bottom = 0 } = inset;
       // 화면 가장자리·버튼에 가리지 않도록 여백을 둠
       const u = pts.length === 1 ? 0.45 : Math.max(0.3, (x1 - x0) / ((s.w - left) * 0.7), (y1 - y0) / ((s.h - bottom) * 0.6));
-      flyTo(cx - (left / 2) * u, cy + (bottom / 2) * u, u);
+      const to = { cx: cx - (left / 2) * u, cy: cy + (bottom / 2) * u, u };
+      // 모바일은 애니메이션 없이 바로 이동: 일정 시트가 뜨는 동안 큰 지도를 늘리면 화면이 깨짐
+      if (s.w < 640) return update(() => to);
+      flyTo(to.cx, to.cy, to.u);
     },
-    [flyTo],
+    [flyTo, update],
   );
 
   // 휠: passive가 아니어야 페이지 스크롤/브라우저 확대를 막을 수 있음
