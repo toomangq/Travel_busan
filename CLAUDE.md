@@ -55,7 +55,7 @@
 - 지도에 없는 곳: 검색창의 `더 찾아보기` → `src/app/api/places/route.ts`(한국관광공사 TourAPI `searchKeyword2`, 부산만, 키는 `.env.local`의 `TOURAPI_KEY` — 배포 환경에도 필요). 결과는 `PlaceResults.tsx`, 담으면 버킷 항목의 `place`에 저장. 지도에는 `PlaceLayer.tsx`가 📍 핀으로 표시(`src/lib/mapProjection.ts`가 가까운 명소 10곳 기준으로 위도·경도 → 지도 좌표 환산, 대략적인 위치). 카카오 로컬 검색 결과는 약관상 ID·URL만 저장 가능해서 쓰지 않음(카카오맵은 링크로만)
 
 ## 추천 루트
-- 지도 왼쪽 위 `🧭 추천 루트` 버튼(`src/components/routes/RoutePanel.tsx`) → 분류 2개 '놓칠 수 없는 명소 루트'(아직 루트 없음) · '걸어서 부산 여행하기'(체크박스). 데이터는 `src/data/routes.ts`(`ROUTE_GROUPS`, `ROUTES`)
+- 지도 왼쪽 위 `🧭 추천 루트` 버튼(`src/components/routes/RoutePanel.tsx`) → 분류 2개 '놓칠 수 없는 명소 루트'(아직 루트 없음) · '걸어서 부산 여행하기'(체크박스). 분류는 처음에 접혀 있고 제목 줄(아이콘)을 누르면 펼침. 데이터는 `src/data/routes.ts`(`ROUTE_GROUPS`, `ROUTES`)
 - 체크하면 지도에 점선 경로+출발·도착(`RouteLayer.tsx`, 역 점보다 아래·일정 패널이 열리면 숨김)과 루트 카드(`RouteCard.tsx`, 명소 카드 자리: 사진 → 거리(소요 예상 시간) · 시작점 · 종착점 · 난이도 · 설명 · 경유 명소)가 열림. 난이도는 갈맷길 안내도처럼 별 3단계. 경로선을 누르면 카드가 다시 열림. 루트 카드의 ✕(또는 Esc)는 카드만 닫고 추천 루트 목록으로 돌아감(목록 열림 상태는 `BusanMap`의 `routePanelOpen`). 명소 카드·일정 패널과 동시에 열리지 않음
 - 버킷리스트 자동 담기(사용자 결정): 체크하면 경유 명소(`stops`) 중 버킷에 없는 곳만 담고, 체크를 풀면 그때 담긴 곳만 뺌(체크 전부터 직접 담아 둔 곳은 남김). 루트가 담은 곳은 id + 담은 시각(버킷 항목의 `addedAt`)으로 기록해, 버킷에 같은 시각으로 남아 있을 때만 뺌 — 체크한 뒤 사용자가 뺐다가 다시 담았거나 비우고 직접 담은 곳은 사용자 것으로 남김. 아직 체크된 다른 루트도 지나는 곳은 빼지 않고 그 루트로 넘김. 버킷 상한(30)을 넘는 곳은 못 담고 카드에 안내. 체크 상태와 "루트가 담은 곳" 기록은 localStorage `travel-busan:routes`(새로고침해도 유지). 계산은 `src/lib/routeStorage.ts`(순수 함수), 화면 연결은 `routes/useRouteSelection.ts`, 버킷에 여러 곳을 한 번에 넣고 빼는 건 `BucketContext`의 `addMany`·`removeMany`(add를 여러 번 부르면 마지막 것만 저장됨)
 - 버킷리스트 묶음: 루트가 담은 곳(위 기록과 시각이 같은 곳)은 `BucketPanel`에서 루트별 푸른 점선 상자("🔗 함께 움직여요")로 묶어 보여 줌. 상자 안 명소에는 개별 ✕가 없고, 상자의 ✕(루트째 빼기)가 루트 체크를 풀어 함께 뺌. 체크 전부터 직접 담아 둔 곳은 상자 밖 일반 줄. 계산은 `routeOwnedItems`(`routeStorage.ts`)

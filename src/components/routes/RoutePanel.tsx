@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ROUTE_GROUPS, ROUTES } from "@/data/routes";
 
 type Props = {
@@ -17,6 +17,14 @@ type Props = {
 /** 메인 화면 '추천 루트' 버튼 + 분류별 루트 목록 (걷기 루트는 체크박스로 지도에 표시) */
 export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChange: setOpen }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
+  /** 펼친 분류 id (처음에는 모두 접힘. 목록을 닫았다 열어도 유지) */
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set<string>());
+  const toggleGroup = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     if (!open) return;
@@ -62,13 +70,24 @@ export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChan
         >
           {ROUTE_GROUPS.map((g) => {
             const list = ROUTES.filter((r) => r.group === g.id);
+            const isOpen = expanded.has(g.id);
             return (
               <section key={g.id} className="rounded-2xl p-2 [&+&]:mt-1 [&+&]:border-t-2 [&+&]:border-dashed [&+&]:border-[#4a3426]/15">
-                <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
-                  <span aria-hidden="true">{g.icon}</span>
-                  {g.label}
+                <h3 className="text-sm font-extrabold">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleGroup(g.id)}
+                    className="flex w-full cursor-pointer items-center gap-1.5 rounded-xl py-1 text-left"
+                  >
+                    <span aria-hidden="true">{g.icon}</span>
+                    {g.label}
+                    <span aria-hidden="true" className={`ml-auto pl-1 text-[10px] opacity-60 transition-transform ${isOpen ? "rotate-180" : ""}`}>
+                      ▼
+                    </span>
+                  </button>
                 </h3>
-                {list.length === 0 ? (
+                {!isOpen ? null : list.length === 0 ? (
                   <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
                 ) : (
                   <ul className="mt-1.5 space-y-1">
