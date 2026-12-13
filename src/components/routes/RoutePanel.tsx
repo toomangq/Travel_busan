@@ -66,6 +66,7 @@ export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChan
           id="route-panel"
           role="region"
           aria-label="추천 루트"
+          data-scrollbar
           className="map-pop mt-2 max-h-[calc(100dvh-12rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426]"
         >
           {ROUTE_GROUPS.map((g) => {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BucketProvider } from "@/components/bucket/BucketContext";
+import ScrollBars from "@/components/ScrollBars";
 
 export const metadata: Metadata = {
   title: "Travel Busan · 부산 여행 지도",
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body className="flex h-full min-h-full flex-col overflow-hidden"><BucketProvider>{children}</BucketProvider></body>
+      <body className="flex h-full min-h-full flex-col overflow-hidden"><BucketProvider>{children}</BucketProvider><ScrollBars /></body>
     </html>
   );
 }

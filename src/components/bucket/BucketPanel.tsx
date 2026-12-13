@@ -171,7 +171,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                 아직 담은 곳이 없어요. 지도에서 명소를 눌러 카드의 <b>담기</b> 버튼을 눌러 보세요.
               </p>
             ) : (
-              <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
+              <ul data-scrollbar className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
                 {rows.map((row) => {
                   if (row.kind === "route") {
                     const route = ROUTE_BY_ID.get(row.routeId);

@@ -138,6 +138,7 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
         <div
           key={q} // 검색어가 바뀌면 목록 스크롤을 맨 위로
           onMouseDown={(e) => e.preventDefault()} // 누르기 전에 입력창 blur로 목록이 닫히지 않게
+          data-scrollbar
           className="mt-2 max-h-[min(22rem,calc(100dvh-12rem))] overflow-y-auto rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] py-1.5 shadow-[3px_4px_0_#4a3426]"
         >
         {q.length >= 2 && (

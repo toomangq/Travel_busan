@@ -113,7 +113,7 @@ export default function PlanEditor({ plan, days, unplaced, skipped, kakao, leg, 
       </p>
 
       <ClosureAlert closures={closures} onDay={onActive} />
-      <div data-scroll className="min-h-0 flex-1 overflow-y-auto">
+      <div data-scroll data-scrollbar className="min-h-0 flex-1 overflow-y-auto">
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <span className={LABEL}>여행 Style</span>
           {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (

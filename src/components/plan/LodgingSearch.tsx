@@ -68,7 +68,7 @@ export default function LodgingSearch({ onPick, compact }: { onPick: (district: 
       {error && <p className="mt-1 text-[11px] text-[#d64545]">{error}</p>}
       {results && results.length === 0 && <p className="mt-1 text-[11px] opacity-70">부산에서 찾지 못했어요. 이름을 줄이거나 지역명을 붙여 보세요.</p>}
       {results && results.length > 0 && (
-        <ul className="mt-1 max-h-40 overflow-y-auto">
+        <ul data-scrollbar className="mt-1 max-h-40 overflow-y-auto">
           {results.map((r, i) => (
             <li key={i}>
               <button
