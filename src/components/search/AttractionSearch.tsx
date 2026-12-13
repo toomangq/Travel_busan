@@ -90,7 +90,7 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
   return (
     <div
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
-      className={`absolute inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-30 sm:inset-x-auto sm:right-3 sm:top-[max(0.75rem,env(safe-area-inset-top))] sm:w-80 max-[480px]:inset-x-2 max-[480px]:top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)] ${hideOnMobile ? "max-sm:hidden" : ""}`}>
+      className={`absolute inset-x-0 top-0 z-30 ${hideOnMobile ? "max-sm:invisible" : ""}`}>
       <div className="flex items-center gap-2 rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] px-3 shadow-[3px_4px_0_#4a3426]">
         <span aria-hidden="true" className="text-lg text-[#4a3426]/70">
           ⌕

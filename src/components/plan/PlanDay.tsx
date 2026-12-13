@@ -11,7 +11,7 @@ import { dayColor } from "./PlanLayer";
  * 로딩 중에 갑자기 늘어나지 않게 높이를 고정함
  */
 export const sheetClass = (collapsed: boolean) =>
-  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col max-sm:h-[85dvh] max-sm:[transform:translateZ(0)] rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
+  `absolute inset-x-0 bottom-0 z-40 flex max-h-[min(85dvh,100%)] flex-col max-sm:h-[min(85dvh,100%)] max-sm:[transform:translateZ(0)] rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
     collapsed ? "max-sm:translate-y-[calc(100%-3.625rem-env(safe-area-inset-bottom))]" : ""
   }`;
 

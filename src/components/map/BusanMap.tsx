@@ -47,7 +47,7 @@ const NO_PLAN: PlanResult = { days: [], ends: [], mode: "transit", skipped: [], 
 const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000 };
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
-export default function BusanMap() {
+export default function BusanMap({ title }: { title: React.ReactNode }) {
   const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, repaint, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
@@ -208,7 +208,22 @@ export default function BusanMap() {
   };
 
   return (
-    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} className="relative h-full w-full overflow-hidden bg-[#7cc8ec]">
+    <div className="flex h-full w-full flex-col">
+    {/* 제목·검색창: 지도 밖 위쪽 띠 (확대해도 지도 북쪽을 가리지 않게) */}
+    <header className="relative z-30 flex shrink-0 flex-col items-center gap-2 bg-[#fff3d6] px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex-row sm:justify-between max-[480px]:px-2">
+      {title}
+      {/* 검색 결과 목록이 띠를 늘리지 않고 지도 위로 펼쳐지게 자리만 잡아 둠 */}
+      <div className="relative h-[50px] w-full sm:w-80 max-[480px]:h-[46px]">
+        <AttractionSearch
+          hideOnMobile={planOpen && !planCollapsed}
+          onSelect={(a) => {
+            setViewMode("all"); // 검색한 곳은 전체 지도에서 보여줌
+            select(a);
+          }}
+        />
+      </div>
+    </header>
+    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#7cc8ec]">
       {/* 그림판: 화면보다 넓게 그려 두고, 움직이는 동안에는 이 div만 CSS transform으로 밀고 늘림 (useMapViewport) */}
       {/* 모바일에서는 항상 떠 있는 큰 레이어를 만들지 않음: 지도 조각이 일정 시트 위에 덮여 그려지는 문제 */}
       <div ref={stageRef} className="absolute origin-center sm:will-change-transform" style={stageStyle}>
@@ -418,15 +433,6 @@ export default function BusanMap() {
         {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
       </div>
 
-      <AttractionSearch
-        hideOnMobile={planOpen && !planCollapsed}
-        onSelect={(a) => {
-          setViewMode("all"); // 검색한 곳은 전체 지도에서 보여줌
-          select(a);
-        }}
-      />
-
-
       {selected && <AttractionPopup key={selected.id} attraction={selected} onClose={() => setSelected(null)} />}
       {planOpen && editing && plan.edited && (
         <PlanEditor
@@ -508,6 +514,7 @@ export default function BusanMap() {
           }}
         />
       )}
+    </div>
     </div>
   );
 }
