@@ -289,10 +289,10 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         />
       </div>
     </header>
-    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#7cc8ec]">
+    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} data-plan-open={planOpen || undefined} className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#7cc8ec]">
       {/* 그림판: 화면보다 넓게 그려 두고, 움직이는 동안에는 이 div만 CSS transform으로 밀고 늘림 (useMapViewport) */}
       {/* 모바일에서는 항상 떠 있는 큰 레이어를 만들지 않음: 지도 조각이 일정 시트 위에 덮여 그려지는 문제 */}
-      <div ref={stageRef} className="absolute origin-center sm:will-change-transform" style={stageStyle}>
+      <div ref={stageRef} data-stage className="absolute origin-center sm:will-change-transform" style={stageStyle}>
       <svg
         ref={svgRef}
         viewBox={viewBox}

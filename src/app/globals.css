@@ -85,6 +85,8 @@ svg text {
 /* 모바일에서 일정 시트를 펼친 동안에도 멈춤: 지도를 계속 다시 그리면 시트가 덜 그려질 수 있음 */
 @media (max-width: 639px) {
   [data-sheet-up] :is(.hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
+  /* 움직이는 동안에만 그려 둔 그림을 그대로 늘림: 확대할 때 파란 빈칸 방지. 일정 창이 열려 있으면 지도 조각이 시트를 덮을 수 있어 켜지 않음 */
+  [data-moving]:not([data-plan-open]) > [data-stage] { will-change: transform; }
 }
 
 @media (prefers-reduced-motion: reduce) {
