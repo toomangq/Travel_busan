@@ -16,9 +16,9 @@ const DOUBLE_TAP_MS = 300;
 const DRAG_THRESHOLD_PX = 6;
 /**
  * 화면 밖으로 미리 그려 두는 여백 (화면 너비·높이 대비, 한쪽마다).
- * 모바일(폭 640px 미만)은 작게: 0.5 면 화면 넓이의 4배를 그려야 해서 화면이 덜 그려질 수 있음. 0.2 면 약 2배
+ * 모바일(폭 640px 미만)은 작게: 0.5 면 화면 넓이의 4배를 그려야 해서 화면이 덜 그려질 수 있음. 0.35 면 약 2.9배
  */
-const overscanFor = (screenWidth: number) => (screenWidth < 640 ? 0.2 : 0.5);
+const overscanFor = (screenWidth: number) => (screenWidth < 640 ? 0.35 : 0.5);
 /** 움직이는 동안 이만큼 넘게 늘어나면 흐려지므로 중간에 다시 그림 */
 const MAX_STRETCH = 2;
 /** 휠을 멈추고 이만큼 지나면 다시 그림 */
@@ -31,7 +31,8 @@ const WHEEL_SETTLE_MS = 160;
  * - 키보드: 방향키 이동, +/- 확대/축소, 0 전체 보기
  *
  * 성능: 움직이는 동안에는 SVG를 다시 그리지 않고, 화면보다 넓게(OVERSCAN) 그려 둔 그림을
- * CSS transform으로 밀고 늘리기만 함(GPU 합성). 손을 떼거나 여백을 넘으면 그때 한 번 다시 그림.
+ * CSS transform으로 밀고 늘리기만 함(GPU 합성). 손을 떼면 그때 한 번 다시 그림.
+ * 넓은 화면은 여백을 넘으면 중간에도 다시 그림. 모바일은 손가락이 닿아 있는 동안에는 다시 그리지 않음(깜빡임 방지).
  * - cam: 마지막으로 그린 카메라 (React 상태, SVG viewBox·이름표 계산 기준)
  * - live: 지금 화면에 보이는 카메라 (ref, 매 프레임 바뀜)
  */
@@ -48,6 +49,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   const anim = useRef<number | null>(null);
   const frame = useRef<number | null>(null);
   const commitPending = useRef(false);
+  /** 지금 지도에 닿아 있는 손가락·마우스 */
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /** 지도 전체가 화면에 들어오는 u (가장 축소된 상태) */
@@ -98,6 +101,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     el.style.transform = s === 1 && tx === 0 && ty === 0 ? "" : `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
     // 그려 둔 여백을 벗어나 빈 곳이 보이거나 너무 늘어나 흐려지면 중간에 다시 그림
     const { w, h } = sizeRef.current;
+    // 모바일은 손가락을 모두 뗄 때까지 미룸 (도중에 다시 그리면 깜빡임). 빈 가장자리는 바다색으로 보임
+    if (w < 640 && pointers.current.size > 0) return;
     const reach = s * (0.5 + overscanFor(w));
     const covered = reach * w >= 0.5 * w + Math.abs(tx) && reach * h >= 0.5 * h + Math.abs(ty);
     if ((!covered || s > MAX_STRETCH) && !commitPending.current) commit();
@@ -338,7 +343,6 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   );
 
   // ---- 포인터(마우스/터치) 처리
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ dist: number; mx: number; my: number } | null>(null);
   const moved = useRef(0);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
