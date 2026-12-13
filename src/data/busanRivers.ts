@@ -132,3 +132,12 @@ export const RIVER_MOUTHS: { name: string; x: number; y: number; r: number }[] =
   { name: "회동수원지(수영강)", x: 1002.2, y: 451.4, r: 8 },
   { name: "회동수원지(동쪽 물줄기)", x: 1011.7, y: 446, r: 6 },
 ];
+
+/**
+ * 걷기 루트용으로 따로 그리는 보행 다리 (강 중심선에 직각, 양쪽 강변까지)
+ * 수영2호교: 카카오 좌표(35.16144, 129.13158)를 지도 좌표로 환산(≈1044,805)해 수영강 하류 중심선 위 가장 가까운 곳에 둠.
+ * 수영만요트경기장(1069,798) 서쪽, 강어귀 바로 위
+ */
+export const FOOT_BRIDGES: { name: string; from: [number, number]; to: [number, number] }[] = [
+  { name: "수영2호교", from: [1036.3, 804.1], to: [1051.7, 792.9] },
+];

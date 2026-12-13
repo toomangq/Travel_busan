@@ -3,7 +3,7 @@
  * 모든 조합을 조회하면 쿼터가 모자라서, 추정값으로 짠 일정에 실제로 들어간 구간만 조회하고 그 값으로 다시 짠다.
  * 카카오 값은 메모리에만 두고 저장하지 않는다. 확인: npm run check:leg-times
  */
-import { buildDay, CAR_FACTOR, CAR_WEEKEND_FACTOR, estimateLeg, roundUp5, TRANSIT_FACTOR, type DayPlan, type LegFn, type Point, type TravelMode } from "./itinerary.ts";
+import { buildDay, CAR_FACTOR, entryOf, exitOf, CAR_WEEKEND_FACTOR, estimateLeg, roundUp5, TRANSIT_FACTOR, type DayPlan, type LegFn, type Point, type Stop, type TravelMode } from "./itinerary.ts";
 
 export { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR };
 
@@ -56,9 +56,11 @@ export function missingLegs({ days, ends, mode }: Trip, times: LegTimes): string
   days.forEach((day, d) => {
     const path = [ends[d]?.start ?? null, ...day.stops, ends[d]?.end ?? null];
     [...day.legs, day.back].forEach((leg, i) => {
-      // back 은 path 의 마지막 두 점 (방문지가 없는 날은 출발 → 도착)
-      const from = path[i];
-      const to = path[i + 1];
+      // back 은 path 의 마지막 두 점 (방문지가 없는 날은 출발 → 도착). 걷기 루트는 종착점에서 나가고 시작점으로 들어옴
+      const a = path[i];
+      const b = path[i + 1];
+      const from = a && exitOf(a as Stop);
+      const to = b && entryOf(b as Stop);
       if (!leg || leg.walk || !from || !to) return;
       const key = legKey(from, to, mode);
       if (!times.has(key)) out.add(key);

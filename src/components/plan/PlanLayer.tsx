@@ -1,4 +1,4 @@
-import type { DayPlan } from "@/lib/itinerary";
+import type { DayPlan, Stop } from "@/lib/itinerary";
 import type { Origin } from "@/lib/planData";
 
 export const DAY_COLORS = ["#d64545", "#1660d4", "#1f8a4c", "#8a3fc0", "#d97706", "#0e7c86", "#b03a72", "#5a6b1f"];
@@ -80,7 +80,12 @@ export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
         const day = days[d];
         const color = dayColor(d);
         const { start, end } = ends[d] ?? { start: null, end: null };
-        const path = [...(start ? [start] : []), ...day.stops, ...(end ? [end] : [])];
+        // 걷기 루트는 걷는 방향대로 루트 경로를 따라 그림
+        const walkPts = (s: Stop) => {
+          const pts = s.walk!.path.map(([x, y]) => ({ x, y }));
+          return s.walk!.reversed ? pts.reverse() : pts;
+        };
+        const path = [...(start ? [start] : []), ...day.stops.flatMap((s) => (s.walk ? walkPts(s) : [s])), ...(end ? [end] : [])];
         return (
           <g key={d} opacity={active === null || active === d ? 1 : 0.3}>
             {path.length > 1 && (
@@ -95,15 +100,21 @@ export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
                 opacity={0.85}
               />
             )}
-            {day.stops.map((s, i) => (
-              <g key={s.id}>
-                {closedIds?.has(s.id) && <circle cx={s.x} cy={s.y} r={15 * u} fill="#fff" stroke="#d64545" strokeWidth={3.5 * u} />}
-                <circle cx={s.x} cy={s.y} r={11 * u} fill={color} stroke="#fff" strokeWidth={2 * u} />
-                <text x={s.x} y={s.y} dy="0.36em" textAnchor="middle" fontSize={12 * u} fontWeight={800} fill="#fff">
-                  {i + 1}
-                </text>
-              </g>
-            ))}
+            {day.stops.map((s, i) => {
+              // 번호 원은 들어가는 곳(걷기 루트면 걷기 시작하는 곳)에
+              const { x, y } = s.walk ? (s.walk.reversed ? s.walk.end : s.walk.start) : s;
+              const closed = s.walk ? s.walk.members.some((m) => closedIds?.has(m.id)) : closedIds?.has(s.id);
+              return (
+                <g key={s.id}>
+                  {s.walk?.members.map((m) => <circle key={m.id} cx={m.x} cy={m.y} r={4.5 * u} fill="#fff" stroke={color} strokeWidth={2.5 * u} />)}
+                  {closed && <circle cx={x} cy={y} r={15 * u} fill="#fff" stroke="#d64545" strokeWidth={3.5 * u} />}
+                  <circle cx={x} cy={y} r={11 * u} fill={color} stroke="#fff" strokeWidth={2 * u} />
+                  <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={12 * u} fontWeight={800} fill="#fff">
+                    {s.walk ? "🥾" : i + 1}
+                  </text>
+                </g>
+              );
+            })}
           </g>
         );
       })}

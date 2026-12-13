@@ -15,6 +15,10 @@ type BucketValue = {
   add: (id: string, place?: Place) => AddResult;
   remove: (id: string) => void;
   toggle: (id: string, place?: Place) => AddResult | "removed";
+  /** 앱 명소 여러 곳을 한 번에 담기 (상한까지, 이미 있는 곳은 건너뜀). 담은 항목(id·addedAt)을 돌려줌 */
+  addMany: (ids: string[]) => { id: string; addedAt: number }[];
+  /** 여러 곳을 한 번에 빼기 */
+  removeMany: (ids: string[]) => void;
   clear: () => void;
 };
 
@@ -86,6 +90,21 @@ export function BucketProvider({ children }: { children: React.ReactNode }) {
       remove,
       toggle: (id, place) => (ids.has(id) ? (remove(id), "removed") : add(id, place)),
       clear: () => commit([]),
+      // add·remove 를 여러 번 부르면 같은 items 를 기준으로 저장해 마지막 것만 남으므로 한 번에 처리
+      addMany: (list) => {
+        const room = Math.max(0, BUCKET_MAX - items.length);
+        const now = Date.now();
+        const fresh = [...new Set(list)]
+          .filter((id) => !ids.has(id))
+          .slice(0, room)
+          .map((id, i) => ({ id, addedAt: now + i }));
+        if (fresh.length) commit([...items, ...fresh]);
+        return fresh;
+      },
+      removeMany: (list) => {
+        const drop = new Set(list);
+        if (items.some((i) => drop.has(i.id))) commit(items.filter((i) => !drop.has(i.id)));
+      },
     };
   }, [items, ids, ready, commit]);
 

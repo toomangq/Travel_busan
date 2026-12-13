@@ -124,3 +124,93 @@ test("측정: 예전 방식 대비 (무작위 200개 여행 × 숙소 17가지 �
     assert.ok(n.travel <= o.travel * 1.05, `${style}: 이동 시간 ${pct(n.travel / o.travel - 1)}`);
   }
 });
+
+/* ───────────── 걷기 루트 묶음 (.omc/plans/walking-routes-in-itinerary.md) ───────────── */
+import { ROUTES } from "../src/data/routes.ts";
+import { walkStop } from "../src/lib/walkStop.ts";
+import { buildDay, entryOf, estimateLeg, exitOf, orientWalks } from "../src/lib/itinerary.ts";
+
+const WALKS = ROUTES.filter((r) => r.group === "walking");
+/** 무작위 여행 + 걷기 루트 1~3개 (루트가 지나는 명소는 따로 넣지 않음: toStops 와 같은 규칙) */
+function walkTrips(count, seed) {
+  const r = rng(seed);
+  return Array.from({ length: count }, () => {
+    const routes = [...WALKS];
+    const picked = [];
+    const k = 1 + Math.floor(r() * 3);
+    while (picked.length < k) picked.push(...routes.splice(Math.floor(r() * routes.length), 1));
+    const absorbed = new Set(picked.flatMap((x) => x.stops));
+    const pool = POOL.filter((a) => !absorbed.has(a.id));
+    const n = 4 + Math.floor(r() * 12);
+    const out = [];
+    while (out.length < n) out.push(...pool.splice(Math.floor(r() * pool.length), 1));
+    return { routes: picked, pick: out };
+  });
+}
+
+test("걷기 루트: 한 덩어리·하루 루트 수·방문 수(루트=1곳)·하루 시간·이동은 시작/종착점 기준·같은 입력 같은 결과", () => {
+  let reversed = 0, walkDays = 0;
+  for (const [k, { routes, pick }] of walkTrips(60, 11).entries()) {
+    for (const style of STYLES) {
+      const origin = ORIGINS[(k + 1) % ORIGINS.length];
+      const mode = k % 2 ? "car" : "transit";
+      const stops = [...routes.map(walkStop), ...makeStops(pick, style)];
+      const days = planTrip(stops, style, mode, origin);
+      const limit = DAY_LIMIT[style];
+      const seen = days.flatMap((d) => d.stops.map((s) => s.id));
+      assert.equal(new Set(seen).size, stops.length, "모든 방문지가 정확히 한 번");
+      for (const r of routes) assert.equal(seen.filter((id) => id === `route:${r.id}`).length, 1, `${r.id}: 루트는 한 날에 한 번`);
+      for (const d of days) {
+        const w = d.stops.filter((s) => s.walk).length;
+        assert.ok(w <= limit.maxWalks || d.stops.length === 1, `${style}: 하루 루트 ${w}개`);
+        assert.ok(d.stops.length <= limit.maxStops, `${style}: 하루 ${d.stops.length}곳`);
+        if (d.stops.length > 1) assert.ok(d.stayMinutes + d.travelMinutes <= limit.minutes - limit.meals, `${style}: 하루 시간`);
+        // 이동은 앞 방문지의 나가는 곳 → 이 방문지의 들어오는 곳
+        d.stops.forEach((s, i) => {
+          const from = i ? exitOf(d.stops[i - 1]) : origin;
+          assert.deepEqual(d.legs[i], from ? estimateLeg(from, entryOf(s), mode) : null, "구간은 시작·종착점 기준");
+        });
+        if (origin) assert.deepEqual(d.back, estimateLeg(exitOf(d.stops.at(-1)), origin, mode), "숙소로 돌아가는 구간");
+        for (const s of d.stops.filter((x) => x.walk)) {
+          assert.equal(s.stay, Math.round(ROUTES.find((r) => r.id === s.walk.routeId).durationHours * 60), "루트 시간 그대로");
+          if (s.walk.reversed) reversed++;
+        }
+        if (w) {
+          walkDays++;
+          // 방향은 이동이 가장 짧게: 한 루트만 뒤집어 봐도 더 짧아지지 않음
+          for (let i = 0; i < d.stops.length; i++) {
+            if (!d.stops[i].walk) continue;
+            const flipped = d.stops.map((s, j) => (j === i ? { ...s, walk: { ...s.walk, reversed: !s.walk.reversed } } : s));
+            // buildDay 는 방향을 다시 고르므로 뒤집은 순서의 이동 합계를 직접 셈
+            let t = 0;
+            flipped.forEach((s, j) => {
+              const from = j ? exitOf(flipped[j - 1]) : origin;
+              if (from) t += estimateLeg(from, entryOf(s), mode).minutes;
+            });
+            if (origin) t += estimateLeg(exitOf(flipped.at(-1)), origin, mode).minutes;
+            assert.ok(t >= d.travelMinutes, "걷는 방향이 더 짧은 쪽");
+          }
+        }
+      }
+      // 넣은 순서와 관계없이 같은 결과
+      const again = planTrip([...stops].reverse(), style, mode, origin);
+      assert.deepEqual(again.map((d) => d.stops.map((s) => s.id)), days.map((d) => d.stops.map((s) => s.id)));
+    }
+  }
+  console.log(`걷기 루트가 있는 날 ${walkDays}일, 거꾸로 걷기 ${reversed}번`);
+  assert.ok(walkDays > 0);
+});
+
+test("걷기 루트: 방향 고르기(orientWalks)와 하루 계산(buildDay)", () => {
+  const r6 = walkStop(WALKS.find((r) => r.id === "walk-old-downtown"));
+  // 자갈치 쪽 숙소(중구)에서 나가 부산진 쪽(동구) 숙소로 가면 정방향, 반대면 거꾸로
+  const jung = ORIGINS.find((o) => o?.name === "중구");
+  const busanjin = ORIGINS.find((o) => o?.name === "부산진구");
+  assert.equal(orientWalks([r6], "transit", busanjin, jung)[0].walk?.reversed ?? false, false);
+  assert.equal(orientWalks([r6], "transit", jung, busanjin)[0].walk.reversed, true);
+  const day = buildDay([r6], "transit", jung, busanjin, 150);
+  assert.equal(day.stayMinutes, 240);
+  assert.equal(day.stops[0].walk.reversed, true);
+  assert.deepEqual(day.legs[0], estimateLeg(jung, r6.walk.end, "transit"));
+  assert.deepEqual(day.back, estimateLeg(r6.walk.start, busanjin, "transit"));
+});

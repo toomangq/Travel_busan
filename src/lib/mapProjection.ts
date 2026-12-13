@@ -1,4 +1,4 @@
-import { ATTRACTIONS } from "@/data/attractions";
+import { ATTRACTIONS } from "../data/attractions.ts";
 
 /**
  * 위도·경도 → 그림 지도 좌표. 지도가 실제 비율과 달라 하나의 식으로는 안 되므로,

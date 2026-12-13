@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ATTRACTIONS } from "@/data/attractions";
+import { DIFFICULTY_MAX, ROUTE_GROUPS, type Route } from "@/data/routes";
+import type { Attraction } from "@/types/attraction";
+import { useBucket } from "../bucket/BucketContext";
+
+const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
+
+type Props = {
+  route: Route;
+  /** 체크했을 때 버킷리스트에 담은 결과 안내 */
+  notice?: string | null;
+  /** 경유 명소 이름을 누르면 그 명소 카드 열기 */
+  onSelectStop: (a: Attraction) => void;
+  onClose: () => void;
+};
+
+/** 2.5 → "2.5시간", 0.5 → "30분" */
+const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)}분` : `${h}시간`);
+
+/** 추천 루트 카드 (명소 카드와 같은 자리·모양) */
+export default function RouteCard({ route: r, notice, onSelectStop, onClose }: Props) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const { has, ready } = useBucket();
+  const stops = r.stops.flatMap((id) => BY_ID.get(id) ?? []);
+  const group = ROUTE_GROUPS.find((g) => g.id === r.group);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-label={`${r.title} 루트 정보`}
+      className="map-pop absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-3 z-20 max-h-[calc(100%-max(3.25rem,env(safe-area-inset-bottom)+2.5rem)-0.5rem)] w-80 max-w-[calc(100%-5.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-[480px]:left-2 max-[480px]:max-w-[calc(100%-4.25rem)] max-[480px]:p-3.5"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
+          style={{ backgroundColor: r.color }}
+        >
+          <span aria-hidden="true">{group?.icon}</span>
+          {group?.label ?? "추천 루트"}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="닫기"
+          className="-mt-1 -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-lg font-bold hover:bg-[#4a3426]/10"
+        >
+          ✕
+        </button>
+      </div>
+
+      <h2 className="mt-2 text-lg font-extrabold leading-snug break-keep max-[480px]:text-base">{r.title}</h2>
+
+      {r.image && !imageFailed && (
+        <figure className="mx-auto mt-2.5 w-full max-w-[min(100%,40dvh)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={r.image}
+            alt={r.title}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+            className="aspect-square w-full rounded-2xl border-2 border-[#4a3426] bg-[#f3e6cc] object-cover"
+          />
+          {r.imageCredit && (
+            <figcaption className="mt-1 truncate text-right text-[10px] leading-tight opacity-50" title={r.imageCredit}>
+              사진: {r.imageCredit}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      <dl className="mt-2 space-y-1.5 text-sm max-[480px]:text-[13px]">
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">거리</dt>
+          <dd className="font-bold">{r.distanceKm}km</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">소요시간</dt>
+          <dd className="break-keep">
+            <span className="font-bold">{hours(r.durationHours)}</span>
+            {r.durationNote && <span className="opacity-75"> ({r.durationNote})</span>}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">시작점</dt>
+          <dd className="break-keep">
+            {r.start}
+            {r.startNote && <span className="block text-xs opacity-60">🚌 {r.startNote}</span>}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">종착점</dt>
+          <dd className="break-keep">{r.end}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">난이도</dt>
+          <dd aria-label={`난이도 ${DIFFICULTY_MAX}단계 중 ${r.difficulty}단계`}>
+            <span className="text-[#f5a623]">{"★".repeat(r.difficulty)}</span>
+            <span className="text-[#4a3426]/25">{"★".repeat(DIFFICULTY_MAX - r.difficulty)}</span>
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-14 shrink-0 font-semibold opacity-60">설명</dt>
+          <dd className="leading-relaxed break-keep">{r.description}</dd>
+        </div>
+        {stops.length > 0 && (
+          <div className="flex gap-2">
+            <dt className="w-14 shrink-0 font-semibold opacity-60">경유</dt>
+            <dd className="flex flex-wrap items-center gap-1">
+              {stops.map((a, i) => (
+                <span key={a.id} className="inline-flex items-center gap-1">
+                  {i > 0 && <span aria-hidden="true" className="opacity-40">→</span>}
+                  <button
+                    type="button"
+                    onClick={() => onSelectStop(a)}
+                    className="rounded-full border border-[#4a3426]/30 px-2 py-0.5 text-xs font-bold hover:bg-[#4a3426]/5"
+                    title={`${a.name} 카드 보기`}
+                  >
+                    {a.name}
+                    {ready && has(a.id) && (
+                      <span className="ml-0.5" aria-label="버킷리스트에 담김">
+                        🧳
+                      </span>
+                    )}
+                  </button>
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {notice && (
+        <p role="status" className="mt-3 rounded-2xl bg-[#e6f6f3] px-3 py-2 text-xs font-bold leading-snug break-keep text-[#0b6e60]">
+          {notice}
+        </p>
+      )}
+    </div>
+  );
+}

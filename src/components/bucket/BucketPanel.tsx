@@ -6,6 +6,8 @@ import { CATEGORY_BY_ID } from "@/data/categories";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import type { Attraction } from "@/types/attraction";
 import { useBucket } from "./BucketContext";
+import { ROUTE_BY_ID, ROUTE_GROUPS } from "@/data/routes";
+import { useRouteSelection } from "../routes/useRouteSelection";
 
 type Props = {
   /** 항목을 누르면 지도에서 그 명소를 열기 */
@@ -19,13 +21,16 @@ type Props = {
   onShowOnMap: () => void;
   /** 전체 지도로 돌아가기 */
   onExitView: () => void;
+  /** 루트로 묶인 상자의 ✕: 루트 체크를 풀어 루트가 담은 곳을 함께 빼기 */
+  onRemoveRoute: (routeId: string) => void;
 };
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
-export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView }: Props) {
+export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute }: Props) {
   const { items, ready, remove, clear } = useBucket();
+  const { owned } = useRouteSelection();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -47,7 +52,66 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
     [items],
   );
 
+  // 걷기 루트 등으로 함께 담긴 곳은 루트별 상자 하나로 (가장 최근에 담긴 자리에). 나머지는 한 줄씩
+  const rows = useMemo(() => {
+    const routeOf = new Map<string, string>();
+    for (const [routeId, ids] of owned) for (const id of ids) routeOf.set(id, routeId);
+    const done = new Set<string>();
+    type Row = { kind: "item"; item: (typeof list)[number] } | { kind: "route"; routeId: string; stops: Attraction[] };
+    const out: Row[] = [];
+    for (const item of list) {
+      const routeId = routeOf.get(item.id);
+      if (!routeId || !item.a) {
+        out.push({ kind: "item", item });
+      } else if (!done.has(routeId)) {
+        done.add(routeId);
+        out.push({ kind: "route", routeId, stops: (owned.get(routeId) ?? []).flatMap((id) => BY_ID.get(id) ?? []) });
+      }
+    }
+    return out;
+  }, [list, owned]);
+
   const count = ready ? items.length : 0;
+
+  /** 앱 명소 한 줄. removable=false 면 ✕ 없음 (루트 상자 안: 함께 움직임) */
+  const attractionRow = (a: Attraction, removable: boolean) => {
+    const cat = CATEGORY_BY_ID[a.category];
+    return (
+      <li key={a.id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            onSelect(a);
+          }}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        >
+          {a.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={a.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border-2 border-[#4a3426] object-cover" />
+          ) : (
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl" style={{ backgroundColor: cat.color }} aria-hidden="true">
+              {cat.icon}
+            </span>
+          )}
+          <span className="min-w-0">
+            <span className="block truncate font-bold">{a.name}</span>
+            <span className="block truncate text-xs opacity-60">{cat.label}</span>
+          </span>
+        </button>
+        {removable && (
+          <button
+            type="button"
+            onClick={() => remove(a.id)}
+            aria-label={`${a.name} 빼기`}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
+          >
+            ✕
+          </button>
+        )}
+      </li>
+    );
+  };
 
   return (
     <>
@@ -108,7 +172,38 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
               </p>
             ) : (
               <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
-                {list.map(({ id, a, place }) => {
+                {rows.map((row) => {
+                  if (row.kind === "route") {
+                    const route = ROUTE_BY_ID.get(row.routeId);
+                    const group = ROUTE_GROUPS.find((g) => g.id === route?.group);
+                    const title = route?.title ?? "추천 루트";
+                    return (
+                      <li key={`route:${row.routeId}`}>
+                        {/* 루트로 함께 담긴 곳: 푸른 점선 상자로 묶음 (함께 움직임 — 루트 체크를 풀면 같이 빠짐) */}
+                        <section aria-label={`${title}로 함께 담긴 곳`} className="rounded-3xl border-[2.5px] border-dashed border-[#2f8fd8] bg-[#e8f4fd]/70 p-2">
+                          <div className="flex items-start gap-2 px-1 pb-1.5">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-extrabold text-[#1f6fae]">
+                                <span aria-hidden="true">{group?.icon ?? "🧭"}</span> {title}
+                              </p>
+                              <p className="text-[11px] leading-snug text-[#1f6fae]/80">🔗 함께 움직여요 · 루트를 빼면 같이 빠져요</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveRoute(row.routeId)}
+                              aria-label={`${title} 루트째 빼기`}
+                              title="루트째 빼기"
+                              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm text-[#1f6fae] hover:bg-[#2f8fd8]/15"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <ul className="space-y-2">{row.stops.map((a) => attractionRow(a, false))}</ul>
+                        </section>
+                      </li>
+                    );
+                  }
+                  const { id, a, place } = row.item;
                   if (!a) {
                     return (
                       <li key={id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
@@ -144,40 +239,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                       </li>
                     );
                   }
-                  const cat = CATEGORY_BY_ID[a.category];
-                  return (
-                    <li key={a.id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOpen(false);
-                          onSelect(a);
-                        }}
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                      >
-                        {a.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={a.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border-2 border-[#4a3426] object-cover" />
-                        ) : (
-                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl" style={{ backgroundColor: cat.color }} aria-hidden="true">
-                            {cat.icon}
-                          </span>
-                        )}
-                        <span className="min-w-0">
-                          <span className="block truncate font-bold">{a.name}</span>
-                          <span className="block truncate text-xs opacity-60">{cat.label}</span>
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => remove(a.id)}
-                        aria-label={`${a.name} 빼기`}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
-                      >
-                        ✕
-                      </button>
-                    </li>
-                  );
+                  return attractionRow(a, true);
                 })}
               </ul>
             )}

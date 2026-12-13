@@ -1450,5 +1450,32 @@
    "tour",
    "wiki"
   ]
+ },
+ "p166": {
+  "name": "칠암항",
+  "source": "tour",
+  "file": "칠암항.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "칠암항",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/10/3494110_image2_1.jpg",
+  "sha1": "c38d9bca9860375cf2cea98a52a11d8657dce746"
+ },
+ "p167": {
+  "name": "대변항",
+  "source": "wiki",
+  "file": "대변항.jpg",
+  "credit": "cezzie901 / CC BY 2.0 (위키미디어 공용)",
+  "match": "대변항",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Daebyeon_Port_3.jpg/1280px-Daebyeon_Port_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Daebyeon_Port_3.jpg",
+  "sha1": "28941365eec3f179a5b23f68437f762ee8d34f9a"
+ },
+ "p168": {
+  "name": "오랑대",
+  "source": "none",
+  "tried": [
+   "tour",
+   "wiki"
+  ]
  }
 }

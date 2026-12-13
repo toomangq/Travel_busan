@@ -21,9 +21,10 @@ export function planClosures(days: DayPlan[], startDate?: string): DayClosures[]
   return days.map((day, d) => {
     const date = addDays(startDate, d);
     const stops: Record<string, Closure> = {};
-    for (const s of day.stops) {
-      const c = closureOn({ closed: VISIT_DURATIONS[s.id]?.closed, category: CATEGORY.get(s.id) }, date, HOLIDAYS);
-      if (c) stops[s.id] = c;
+    // 걷기 루트는 지나는 명소마다 판단 (키는 그 명소 id)
+    for (const id of day.stops.flatMap((s) => (s.walk ? s.walk.members.map((m) => m.id) : [s.id]))) {
+      const c = closureOn({ closed: VISIT_DURATIONS[id]?.closed, category: CATEGORY.get(id) }, date, HOLIDAYS);
+      if (c) stops[id] = c;
     }
     return { date, holiday: HOLIDAYS[date], stops };
   });

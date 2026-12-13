@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DAY_LIMIT, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
+import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
 
@@ -71,7 +71,7 @@ type Props = {
 /** Day 하나: 제목(관람·이동·식사) + 숙소 출발 → 방문지 → 숙소 도착 */
 export default function PlanDay({ d, day, start, end, mode, intensity, active, onToggle, badge, stopActions, empty, closures }: Props) {
   const travel = day.travelMinutes;
-  const lastFrom = day.stops.length ? day.stops[day.stops.length - 1] : start;
+  const lastFrom = day.stops.length ? exitOf(day.stops[day.stops.length - 1]) : start;
   return (
     <div className="mt-2">
       <button
@@ -96,7 +96,16 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
         {start && <li className="py-1 pl-2 text-xs font-bold">🏨 {start.name} 출발</li>}
         {day.stops.map((s, i) => {
           const leg = day.legs[i];
-          const from = i ? day.stops[i - 1] : start;
+          // 걷기 루트는 종착점에서 나가고 시작점으로 들어옴
+          const from = i ? exitOf(day.stops[i - 1]) : start;
+          if (s.walk) {
+            return (
+              <div key={s.id} className="contents">
+                {leg && from && <LegRow leg={leg} from={from} to={entryOf(s)} mode={mode} />}
+                <WalkBox s={s} n={i + 1} d={d} closures={closures} actions={stopActions?.(s, i)} />
+              </div>
+            );
+          }
           const closed = closures?.stops[s.id];
           const box = !closed
             ? "border-2 border-[#4a3426]/30 bg-white/60"
@@ -130,6 +139,50 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
         {end && <li className="py-1 pl-2 text-xs font-bold">🏨 {end.name} 도착</li>}
       </ol>
     </div>
+  );
+}
+
+/**
+ * 걷기 루트 묶음: 버킷리스트 묶음과 같은 푸른 점선 박스. 소요 시간은 루트 전체로 한 번,
+ * 안에는 걷는 방향대로 시작점 → 지나는 명소 → 종착점 (휴무인 명소는 그 줄에 표시)
+ */
+function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode }) {
+  const w = s.walk!;
+  const members = w.reversed ? [...w.members].reverse() : w.members;
+  const [from, to] = w.reversed ? [w.end, w.start] : [w.start, w.end];
+  return (
+    <li className="rounded-3xl border-[2.5px] border-dashed border-[#2f8fd8] bg-[#e8f4fd]/70 p-2">
+      <div className="flex items-center gap-2">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ backgroundColor: dayColor(d) }}>
+          {n}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold">🥾 {w.title}</span>
+          <span className="block text-[11px] font-bold text-[#1f6fb0]">
+            🔗 함께 움직여요{w.reversed ? " · ↩ 거꾸로 걸어요 (동선이 짧아서)" : ""}
+          </span>
+        </span>
+        <span className="shrink-0 text-right text-xs">
+          <span className="block font-bold">{duration(s.stay)}</span>
+          {w.durationNote && <span className="block text-[10px] opacity-60">{w.durationNote}</span>}
+        </span>
+      </div>
+      {/* 편집 버튼은 제목 줄을 좁히지 않게 아래 줄에 (박스째 옮기기·순서 바꾸기) */}
+      {actions && <div className="mt-1 flex items-center justify-end gap-1">{actions}</div>}
+      <ol className="mt-1.5 space-y-0.5 pl-8 text-xs">
+        <li className="font-bold text-[#1f6fb0]">출발 · {from.name}</li>
+        {members.map((m) => {
+          const closed = closures?.stops[m.id];
+          return (
+            <li key={m.id} className={closed ? (closed.level === "closed" ? "font-bold text-[#d64545]" : "font-bold text-[#b8620a]") : ""}>
+              · {m.name}
+              {closed && ` — ${closed.level === "closed" ? "🔴" : "🟠"} ${closed.reason.replace(/일 수 있음$/, "")}일 수 있어요`}
+            </li>
+          );
+        })}
+        <li className="font-bold text-[#1f6fb0]">도착 · {to.name}</li>
+      </ol>
+    </li>
   );
 }
 

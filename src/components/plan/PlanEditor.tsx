@@ -229,7 +229,7 @@ export default function PlanEditor({ plan, days, unplaced, skipped, kakao, leg, 
             <ul className="mt-1">
               {unplaced.map((s) => (
                 <li key={s.id} className="flex items-center gap-2 py-1 text-sm">
-                  <span className="min-w-0 flex-1 truncate font-bold">{s.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-bold">{s.walk ? "🥾 " : ""}{s.name}</span>
                   <span className="shrink-0 text-xs opacity-60">{duration(s.stay)}</span>
                   <select
                     aria-label={`${s.name} 넣을 날`}

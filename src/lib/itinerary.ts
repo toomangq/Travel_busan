@@ -15,7 +15,33 @@ export type Stop = Point & {
   note?: string;
   /** 생활권(동네). 같은 날에 묶는 기준 */
   zone?: string;
+  /** 걷기 루트 묶음: 시작·종착 동네 둘 다 (zone 대신 셈) */
+  zones?: string[];
+  /** 걷기 루트 묶음이면 루트 정보. lat·lng·x·y 는 시작점, stay 는 루트 전체 소요 시간 */
+  walk?: Walk;
 };
+export type WalkEnd = Point & { name: string; x: number; y: number };
+/**
+ * 걷기 루트 하나를 "입구와 출구가 다른 방문지"로 다룸 (.omc/plans/walking-routes-in-itinerary.md).
+ * reversed: 종착점에서 시작해 거꾸로 걷기 (사용자 결정: 동선이 짧으면 허용). buildDay 가 정함
+ */
+export type Walk = {
+  routeId: string;
+  title: string;
+  durationNote?: string;
+  color: string;
+  start: WalkEnd;
+  end: WalkEnd;
+  /** 경유 명소 (루트 순서) */
+  members: { id: string; name: string; x: number; y: number }[];
+  /** 지도 경로 (시작점 → 종착점) */
+  path: [number, number][];
+  reversed?: boolean;
+};
+/** 이 방문지로 들어오는 곳 (걷기 루트면 걷기 시작하는 곳) */
+export const entryOf = (s: Stop): Point & { name: string } => (s.walk ? (s.walk.reversed ? s.walk.end : s.walk.start) : s);
+/** 이 방문지에서 나가는 곳 (걷기 루트면 걷기가 끝나는 곳) */
+export const exitOf = (s: Stop): Point & { name: string } => (s.walk ? (s.walk.reversed ? s.walk.start : s.walk.end) : s);
 /** kakao: 분 값이 카카오 조회값 (없으면 직선거리 추정) */
 export type Leg = { minutes: number; km: number; walk: boolean; kakao?: boolean };
 /** 구간 이동시간을 정하는 함수 */
@@ -36,10 +62,11 @@ export type DayPlan = {
  * 여행 Style별 하루 기준. minutes 는 식사를 포함한 하루 전체 (사용자 결정 2026-12-12):
  * 점심·저녁 합계 여유 180분, 중간 150분, 빽빽 120분. 관람+이동에 쓸 수 있는 시간 = minutes - meals.
  */
-export const DAY_LIMIT: Record<Intensity, { minutes: number; maxStops: number; meals: number; label: string }> = {
-  relaxed: { minutes: 9.5 * 60, maxStops: 5, meals: 180, label: "여유" },
-  normal: { minutes: 11 * 60, maxStops: 8, meals: 150, label: "중간" },
-  packed: { minutes: 14 * 60, maxStops: 11, meals: 120, label: "빡빡" },
+export const DAY_LIMIT: Record<Intensity, { minutes: number; maxStops: number; maxWalks: number; meals: number; label: string }> = {
+  // maxWalks: 하루 걷기 루트 수 (사용자 결정 2026-12-13). 걷기 루트는 maxStops 에서 1곳으로 셈
+  relaxed: { minutes: 9.5 * 60, maxStops: 5, maxWalks: 1, meals: 180, label: "여유" },
+  normal: { minutes: 11 * 60, maxStops: 8, maxWalks: 2, meals: 150, label: "중간" },
+  packed: { minutes: 14 * 60, maxStops: 11, maxWalks: 2, meals: 120, label: "빡빡" },
 };
 
 /**
@@ -85,12 +112,13 @@ export function estimateLeg(a: Point, b: Point, mode: TravelMode, carFactor = CA
  * 하루 일정: start(그날 출발 숙소) → stops → end(그날 도착 숙소). 숙소 하나면 start = end.
  * 방문지가 없는 날은 출발·도착 숙소가 다를 때만 그 사이 이동(back)을 넣고, 식사 시간은 0
  */
-export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, meals: number, leg: LegFn = estimateLeg): DayPlan {
+export function buildDay(input: Stop[], mode: TravelMode, start: Point | null, end: Point | null, meals: number, leg: LegFn = estimateLeg): DayPlan {
+  const stops = orientWalks(input, mode, start, end, leg);
   const legs = stops.map((s, i) => {
-    const from = i ? stops[i - 1] : start;
-    return from ? leg(from, s, mode) : null;
+    const from = i ? exitOf(stops[i - 1]) : start;
+    return from ? leg(from, entryOf(s), mode) : null;
   });
-  const last = stops.length ? stops[stops.length - 1] : start;
+  const last = stops.length ? exitOf(stops[stops.length - 1]) : start;
   const back = end && last && !(stops.length === 0 && last.lat === end.lat && last.lng === end.lng) ? leg(last, end, mode) : null;
   return {
     stops,
@@ -100,6 +128,53 @@ export function buildDay(stops: Stop[], mode: TravelMode, start: Point | null, e
     travelMinutes: legs.reduce((n, l) => n + (l?.minutes ?? 0), back?.minutes ?? 0),
     mealMinutes: stops.length ? meals : 0, // 방문지 없는 날(편집 중 빈 날)은 식사도 안 잡음
   };
+}
+
+/**
+ * 순서가 정해진 하루에서 걷기 루트마다 걷는 방향(정방향·거꾸로)을 이동이 가장 짧게 고름 (동적 계획, 같으면 정방향).
+ * 걷기 루트가 없으면 그대로 돌려줌
+ */
+export function orientWalks(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, leg: LegFn = estimateLeg): Stop[] {
+  if (!stops.some((s) => s.walk)) return stops;
+  const opts = (s: Stop) => (s.walk ? [false, true] : [false]);
+  const inOf = (s: Stop, r: boolean): Point => (s.walk ? (r ? s.walk.end : s.walk.start) : s);
+  const outOf = (s: Stop, r: boolean): Point => (s.walk ? (r ? s.walk.start : s.walk.end) : s);
+  const m = (a: Point | null, b: Point | null) => {
+    if (!a || !b) return 0;
+    const l = leg(a, b, mode);
+    return l.minutes + l.km * 0.001;
+  };
+  // dp[i][k]: i 번째까지, i 번째를 opts[k] 방향으로 걸었을 때 최소 이동
+  const dp: { cost: number; from: number }[][] = [];
+  stops.forEach((s, i) => {
+    dp[i] = opts(s).map((r) => {
+      if (i === 0) return { cost: m(start, inOf(s, r)), from: -1 };
+      const p = stops[i - 1];
+      let best = { cost: Infinity, from: 0 };
+      opts(p).forEach((pr, k) => {
+        const c = dp[i - 1][k].cost + m(outOf(p, pr), inOf(s, r));
+        if (c < best.cost - 1e-9) best = { cost: c, from: k };
+      });
+      return best;
+    });
+  });
+  const lastI = stops.length - 1;
+  let k = 0;
+  let bestEnd = Infinity;
+  opts(stops[lastI]).forEach((r, j) => {
+    const c = dp[lastI][j].cost + m(outOf(stops[lastI], r), end);
+    if (c < bestEnd - 1e-9) [bestEnd, k] = [c, j];
+  });
+  const out = [...stops];
+  for (let i = lastI; i >= 0; i--) {
+    const s = stops[i];
+    if (s.walk) {
+      const reversed = opts(s)[k];
+      if (!!s.walk.reversed !== reversed) out[i] = { ...s, walk: { ...s.walk, reversed } };
+    }
+    k = dp[i][k].from;
+  }
+  return out;
 }
 
 /**
@@ -172,16 +247,113 @@ function routeIndices(ids: number[], c: number[][], S: number, E: number) {
 }
 
 /**
+ * 걷기 루트가 있는 날: 점 번호 표 c 와 방문지(노드)별 [들어오는 점, 나가는 점] 후보 ports 로 순서를 정함.
+ * 루트는 방향에 따라 들어오고 나가는 점이 달라 "바뀌는 연결 두 개"만 보는 계산이 안 맞으므로, 후보마다 전체 길이를 다시 셈
+ * (하루 11곳 이하라 충분히 빠름). 걷기 루트가 없는 날은 routeIndices 를 그대로 씀 → 예전 결과와 같음
+ */
+type Ports = [number, number][][];
+
+/** seq(양 끝 S·E 포함)를 지날 때 루트 방향을 가장 좋게 골랐을 때의 길이와 구간별 값 */
+function walkPath(seq: number[], c: number[][], ports: Ports) {
+  const dp: { cost: number; from: number; edge: number }[][] = [ports[seq[0]].map(() => ({ cost: 0, from: -1, edge: 0 }))];
+  for (let k = 1; k < seq.length; k++) {
+    dp[k] = ports[seq[k]].map(([inPt]) => {
+      let best = { cost: Infinity, from: 0, edge: 0 };
+      ports[seq[k - 1]].forEach(([, outPt], j) => {
+        const e = c[outPt][inPt];
+        if (dp[k - 1][j].cost + e < best.cost - 1e-9) best = { cost: dp[k - 1][j].cost + e, from: j, edge: e };
+      });
+      return best;
+    });
+  }
+  const last = dp[seq.length - 1];
+  let j = 0;
+  last.forEach((d, i) => {
+    if (d.cost < last[j].cost - 1e-9) j = i;
+  });
+  const cost = last[j].cost;
+  const edges: number[] = [];
+  for (let k = seq.length - 1; k > 0; k--) {
+    edges.unshift(dp[k][j].edge);
+    j = dp[k][j].from;
+  }
+  return { cost, edges };
+}
+
+function routeIndicesWalk(ids: number[], c: number[][], S: number, E: number, ports: Ports) {
+  const near = (a: number, b: number) => Math.min(...ports[a].flatMap(([, o]) => ports[b].map(([i]) => c[o][i])));
+  const rest = [...ids];
+  let p = [S];
+  while (rest.length) {
+    const last = p[p.length - 1];
+    let k = 0;
+    for (let i = 1; i < rest.length; i++) if (near(last, rest[i]) < near(last, rest[k])) k = i;
+    p.push(...rest.splice(k, 1));
+  }
+  p.push(E);
+  const len = (q: number[]) => walkPath(q, c, ports).cost;
+  let cur = len(p);
+  const tryQ = (q: number[]) => {
+    const v = len(q);
+    if (v < cur - 1e-6) {
+      [p, cur] = [q, v];
+      return true;
+    }
+    return false;
+  };
+  for (let pass = 0, changed = true; changed && pass < 50; pass++) {
+    changed = false;
+    for (let i = 1; i < p.length - 2; i++) {
+      for (let j = i + 1; j < p.length - 1; j++) {
+        if (tryQ([...p.slice(0, i), ...p.slice(i, j + 1).reverse(), ...p.slice(j + 1)])) changed = true;
+      }
+    }
+    for (let seg = 1; seg <= 3; seg++) {
+      for (let i = 1; i + seg < p.length; i++) {
+        const piece = p.slice(i, i + seg);
+        const others = [...p.slice(0, i), ...p.slice(i + seg)];
+        for (let k = 1; k < others.length; k++) {
+          if (k === i) continue;
+          for (const pc of [piece, [...piece].reverse()]) {
+            if (tryQ([...others.slice(0, k), ...pc, ...others.slice(k)])) changed = true;
+          }
+          if (changed) break;
+        }
+      }
+    }
+  }
+  return { order: p.slice(1, -1), travel: cur };
+}
+
+/** 점 목록과 ports: 앞 n 개는 방문지(루트는 시작점), 그 뒤 extra(숙소 등), 그 뒤 루트 종착점들 */
+function walkPoints(stops: Stop[], extra: (Point | null)[]) {
+  const pts: (Point | null)[] = [...stops, ...extra];
+  const ports: Ports = pts.map((_, i) => [[i, i]]);
+  stops.forEach((s, i) => {
+    if (!s.walk) return;
+    const e = pts.length;
+    pts.push(s.walk.end);
+    ports[i] = [
+      [i, e],
+      [e, i],
+    ];
+  });
+  return { pts, ports, hasWalk: stops.some((s) => s.walk) };
+}
+
+/**
  * 날짜 배정은 그대로 두고 하루 순서만 다시 짬: start → … → end, 양 끝 고정 (자세히 편집하기에서 숙소를 바꿀 때).
  * 숙소가 없는 끝은 모든 곳과 거리 0 인 가상 점으로 둬서 그쪽 끝은 자유롭게 정해짐
  */
 export function routeDay(stops: Stop[], mode: TravelMode, start: Point | null, end: Point | null, leg: LegFn = estimateLeg): Stop[] {
   if (stops.length < 2) return stops;
   const sorted = [...stops].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // 넣은 순서와 관계없이 같은 결과
-  const pts: (Point | null)[] = [...sorted, start, end];
+  const { pts, ports, hasWalk } = walkPoints(sorted, [start, end]);
   const c = costTable(pts, mode, leg);
   const n = sorted.length;
-  return routeIndices(sorted.map((_, i) => i), c, n, n + 1).order.map((i) => sorted[i]);
+  const ids = sorted.map((_, i) => i);
+  const r = hasWalk ? routeIndicesWalk(ids, c, n, n + 1, ports) : routeIndices(ids, c, n, n + 1);
+  return orientWalks(r.order.map((i) => sorted[i]), mode, start, end, leg);
 }
 
 /* ───────────── 예전 방식 (한 줄로 잇고 순서대로 자르기): 비교 기준·시작안·안전망 ───────────── */
@@ -234,6 +406,8 @@ function orderStops(stops: Stop[], mode: TravelMode, origin: Point | null, leg: 
   return best.map((i) => stops[i]);
 }
 
+const walkCount = (stops: Stop[]) => stops.reduce((n, s) => n + (s.walk ? 1 : 0), 0);
+
 /** 예전 방식: 한 줄 경로를 순서대로 잘라 날 수가 가장 적게. 식사 시간은 새 방식과 같이 한도에서 뺌 */
 export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: TravelMode, origin: Point | null, leg: LegFn = estimateLeg): DayPlan[] {
   if (!stops.length) return [];
@@ -244,6 +418,7 @@ export function legacyPlanTrip(stops: Stop[], intensity: Intensity, mode: Travel
   for (let end = 1; end <= path.length; end++) {
     best[end] = { score: Infinity, from: end - 1 };
     for (let from = end - 1; from >= 0 && end - from <= limit.maxStops; from--) {
+      if (end - from > 1 && walkCount(path.slice(from, end)) > limit.maxWalks) continue;
       const day = buildDay(path.slice(from, end), mode, origin, origin, limit.meals, leg);
       const total = day.stayMinutes + day.travelMinutes;
       // 한 곳만으로 하루를 넘는 곳(테마파크 등)은 그날 하나만 배정
@@ -278,27 +453,40 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
   const n = stops.length;
   // 출발점 자리: 숙소, 숙소가 없으면 모든 곳과 거리 0 인 가상 출발점 (한 줄 경로를 고리처럼 다루려고)
   const O = n;
-  const pts: (Point | null)[] = [...stops, origin];
+  // 걷기 루트는 시작점(방문지 자리)과 종착점(맨 뒤에 덧붙인 점) 두 점을 가짐. 루트가 없으면 예전과 같은 표
+  const { pts, ports } = walkPoints(stops, [origin]);
   const cost = costTable(pts, mode, leg);
-  const zoneOf = (i: number) => stops[i].zone ?? stops[i].id;
+  /** 동네: 걷기 루트는 시작·종착 동네 둘 다 */
+  const zonesOf = (i: number) => stops[i].zones ?? [stops[i].zone ?? stops[i].id];
+  const zoneOf = (i: number) => zonesOf(i)[0];
+  const walks = (ids: number[]) => ids.reduce((k, i) => k + (stops[i].walk ? 1 : 0), 0);
 
-  const route = (ids: number[]) => routeIndices(ids, cost, O, O);
   const cache = new Map<number, DayEval>();
   function evalDay(ids: number[]): DayEval {
     let key = 0;
     for (const i of ids) key += 2 ** i; // 방문지 최대 30곳이라 숫자 하나로 충분
     const hit = cache.get(key);
     if (hit) return hit;
-    const { order, travel } = route(ids);
-    const full = origin ? [O, ...order, O] : order; // 가상 출발점 구간은 이동이 아님
+    let order: number[];
+    let travel: number;
+    let edges: number[];
+    if (walks(ids)) {
+      ({ order, travel } = routeIndicesWalk(ids, cost, O, O, ports));
+      edges = walkPath([O, ...order, O], cost, ports).edges;
+      if (!origin) edges = edges.slice(1, -1); // 가상 출발점 구간은 이동이 아님
+    } else {
+      ({ order, travel } = routeIndices(ids, cost, O, O));
+      const full = origin ? [O, ...order, O] : order;
+      edges = full.slice(1).map((to, k) => cost[full[k]][to]);
+    }
     let legPenalty = 0;
-    for (let k = 1; k < full.length; k++) legPenalty += Math.max(0, cost[full[k - 1]][full[k]] - w.longLegMin) * w.longLeg;
+    for (const e of edges) legPenalty += Math.max(0, e - w.longLegMin) * w.longLeg;
     const ev: DayEval = {
       order,
       travel,
       stay: ids.reduce((s, i) => s + stops[i].stay, 0),
       legPenalty,
-      zones: new Set(ids.map(zoneOf)).size,
+      zones: new Set(ids.flatMap(zonesOf)).size,
     };
     cache.set(key, ev);
     return ev;
@@ -306,6 +494,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
   const feasible = (ids: number[]) => {
     if (!ids.length || ids.length > limit.maxStops) return false;
     if (ids.length === 1) return true;
+    if (walks(ids) > limit.maxWalks) return false;
     const e = evalDay(ids);
     return Math.floor(e.stay + e.travel) <= cap;
   };
@@ -402,8 +591,9 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
   }
 
   // 시작안에 쓸 한 줄 순서들
-  const idx = new Map(stops.map((s, i) => [s, i]));
-  const legacyDays = legacy.map((d) => d.stops.map((s) => idx.get(s)!));
+  // id 로 찾음: buildDay 가 걷기 루트 방향을 정하며 새 객체를 만들 수 있음
+  const idx = new Map(stops.map((s, i) => [s.id, i]));
+  const legacyDays = legacy.map((d) => d.stops.map((s) => idx.get(s.id)!));
   const globalSeq = legacyDays.flat();
   const zoneSeqs = (() => {
     // 동네별로 모으고, 동네 순서는 가까운 동네 잇기. 시작 동네를 몇 가지로 바꿔 봄
@@ -433,6 +623,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
     1,
     Math.ceil(stops.reduce((s, x) => s + x.stay, 0) / cap),
     Math.ceil(n / limit.maxStops),
+    Math.ceil(walks(stops.map((_, i) => i)) / limit.maxWalks),
   );
   for (let D = Math.min(lowerBound, legacy.length); D <= legacy.length; D++) {
     const seeds: number[][][] = [];

@@ -1,0 +1,102 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ROUTE_GROUPS, ROUTES } from "@/data/routes";
+
+type Props = {
+  /** 체크한 루트 id */
+  checked: Set<string>;
+  onToggle: (id: string, on: boolean) => void;
+  /** 일정 시트가 열려 있으면 버튼을 숨김 (모바일에서 겹치지 않게) */
+  hidden?: boolean;
+  /** 목록 열림 (루트 카드의 ✕ 로 목록에 돌아오도록 BusanMap 이 관리) */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/** 메인 화면 '추천 루트' 버튼 + 분류별 루트 목록 (걷기 루트는 체크박스로 지도에 표시) */
+export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChange: setOpen }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // 패널 밖(지도 등)을 누르면 닫음
+    const onDown = (e: PointerEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open, setOpen]);
+
+  if (hidden) return null;
+
+  return (
+    <div ref={boxRef} className="absolute top-3 left-3 z-20 max-[480px]:top-2 max-[480px]:left-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? "route-panel" : undefined}
+        onClick={() => setOpen(!open)}
+        className={`inline-flex h-11 items-center gap-1.5 rounded-2xl border-[3px] border-[#4a3426] px-3.5 text-sm font-extrabold text-[#4a3426] shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] max-[480px]:h-10 max-[480px]:px-3 ${
+          open || checked.size ? "bg-[#ffd166]" : "bg-[#fffaf0]"
+        }`}
+      >
+        <span aria-hidden="true">🧭</span>
+        추천 루트
+        {checked.size > 0 && (
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0f9d8a] px-1 text-[11px] leading-none text-white">{checked.size}</span>
+        )}
+      </button>
+
+      {open && (
+        <div
+          id="route-panel"
+          role="region"
+          aria-label="추천 루트"
+          className="map-pop mt-2 max-h-[calc(100dvh-12rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426]"
+        >
+          {ROUTE_GROUPS.map((g) => {
+            const list = ROUTES.filter((r) => r.group === g.id);
+            return (
+              <section key={g.id} className="rounded-2xl p-2 [&+&]:mt-1 [&+&]:border-t-2 [&+&]:border-dashed [&+&]:border-[#4a3426]/15">
+                <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
+                  <span aria-hidden="true">{g.icon}</span>
+                  {g.label}
+                </h3>
+                {list.length === 0 ? (
+                  <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
+                ) : (
+                  <ul className="mt-1.5 space-y-1">
+                    {list.map((r) => (
+                      <li key={r.id}>
+                        <label className="flex cursor-pointer items-start gap-2 rounded-xl px-1.5 py-1.5 text-sm leading-snug hover:bg-[#4a3426]/5">
+                          <input
+                            type="checkbox"
+                            checked={checked.has(r.id)}
+                            onChange={(e) => {
+                              onToggle(r.id, e.target.checked);
+                              // 모바일: 루트 카드가 목록을 덮으므로 목록은 닫음
+                              if (e.target.checked && window.innerWidth < 640) setOpen(false);
+                            }}
+                            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer"
+                            style={{ accentColor: r.color }}
+                          />
+                          <span className="break-keep">{r.title}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

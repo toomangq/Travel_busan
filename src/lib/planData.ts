@@ -1,4 +1,8 @@
 import { ATTRACTIONS } from "@/data/attractions";
+import type { Route } from "@/data/routes";
+import { walkStop } from "@/lib/walkStop";
+
+export { walkStop, walkStopId } from "@/lib/walkStop";
 import { VISIT_DURATIONS } from "@/data/visitDurations";
 import type { BucketItem } from "@/lib/bucketStorage";
 import type { Intensity, Point, Stop } from "@/lib/itinerary";
@@ -23,11 +27,16 @@ export const ORIGINS: Origin[] = DISTRICT_CENTERS.map(([district, lat, lng]) => 
   ...latLngToMap(lat, lng),
 }));
 
-/** 버킷리스트 → 방문지 목록. 숙소·면세점은 일정에서 빼고 이름을 알려줌 */
-export function toStops(items: BucketItem[], intensity: Intensity) {
-  const stops: Stop[] = [];
+/**
+ * 버킷리스트 → 방문지 목록. 숙소·면세점은 일정에서 빼고 이름을 알려줌.
+ * walks: 체크된 걷기 루트 — 루트마다 묶음 방문지 하나를 넣고, 루트가 지나는 명소는 따로 넣지 않음 (사용자 결정: 루트 박스에 흡수)
+ */
+export function toStops(items: BucketItem[], intensity: Intensity, walks: Route[] = []) {
+  const stops: Stop[] = walks.map(walkStop);
+  const absorbed = new Set(walks.flatMap((r) => r.stops));
   const skipped: string[] = [];
   for (const item of items) {
+    if (!item.place && absorbed.has(item.id)) continue;
     if (item.place) {
       const p = item.place;
       if (p.type === "숙박") skipped.push(p.name);

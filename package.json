@@ -16,7 +16,8 @@
     "check:plan-edit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-plan-edit.mjs",
     "check:leg-times": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-leg-times.mjs",
     "data:holidays": "node scripts/holidays/build-holidays.mjs",
-    "check:closures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-closures.mjs"
+    "check:closures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-closures.mjs",
+    "check:routes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-routes.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
