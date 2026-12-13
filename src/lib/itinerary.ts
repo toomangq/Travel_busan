@@ -312,12 +312,11 @@ function routeIndicesWalk(ids: number[], c: number[][], S: number, E: number, po
       for (let i = 1; i + seg < p.length; i++) {
         const piece = p.slice(i, i + seg);
         const others = [...p.slice(0, i), ...p.slice(i + seg)];
-        for (let k = 1; k < others.length; k++) {
+        for (let k = 1, moved = false; k < others.length && !moved; k++) {
           if (k === i) continue;
           for (const pc of [piece, [...piece].reverse()]) {
-            if (tryQ([...others.slice(0, k), ...pc, ...others.slice(k)])) changed = true;
+            if (!moved && tryQ([...others.slice(0, k), ...pc, ...others.slice(k)])) moved = changed = true;
           }
-          if (changed) break;
         }
       }
     }
