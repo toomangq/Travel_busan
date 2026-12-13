@@ -278,10 +278,10 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     };
   }, [toMap, setLive, settle]);
 
-  // 다른 앱·창에 다녀오면 모바일 앱 안 브라우저가 화면을 다시 그리지 않고 비워 두는 경우가 있음
-  // (드래그하면 돌아옴) → 돌아온 순간 지도를 아주 살짝 움직였다 되돌려 다시 그리게 함
-  useEffect(() => {
-    let timers: ReturnType<typeof setTimeout>[] = [];
+  // 모바일 앱 안 브라우저는 화면이 바뀌거나 다른 앱에 다녀오면 다시 그리지 않고 비워 두는 경우가 있음
+  // (드래그하면 돌아옴) → 지도를 아주 살짝 움직였다 되돌려 다시 그리게 함
+  const repaintTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const repaint = useCallback(() => {
     const nudge = (on: boolean) => {
       const box = containerRef.current;
       const stage = stageRef.current;
@@ -290,22 +290,26 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       if (on) stage.style.transform = "translate3d(0, 0.5px, 0)";
       else applyTransform();
     };
-    const repaint = () => {
-      if (document.visibilityState !== "visible") return;
-      timers.forEach(clearTimeout);
-      // 돌아온 직후에는 그리기가 무시될 수 있어 조금 뒤에 한 번 더
-      timers = [0, 400].flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
-    };
-    document.addEventListener("visibilitychange", repaint);
-    window.addEventListener("pageshow", repaint);
-    window.addEventListener("focus", repaint);
-    return () => {
-      timers.forEach(clearTimeout);
-      document.removeEventListener("visibilitychange", repaint);
-      window.removeEventListener("pageshow", repaint);
-      window.removeEventListener("focus", repaint);
-    };
+    repaintTimers.current.forEach(clearTimeout);
+    // 바뀐 직후에는 그리기가 무시될 수 있어 전환이 끝난 뒤(0.4초) 한 번 더
+    repaintTimers.current = [0, 400].flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
   }, [applyTransform]);
+
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.visibilityState === "visible") repaint();
+    };
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("pageshow", onReturn);
+    window.addEventListener("focus", onReturn);
+    const timers = repaintTimers;
+    return () => {
+      timers.current.forEach(clearTimeout);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("pageshow", onReturn);
+      window.removeEventListener("focus", onReturn);
+    };
+  }, [repaint]);
 
   useEffect(
     () => () => {
@@ -440,6 +444,7 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     flyTo,
     fitTo,
     wasDrag,
+    repaint,
     handlers: {
       onPointerDown,
       onPointerMove,

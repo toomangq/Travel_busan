@@ -48,7 +48,7 @@ const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
 export default function BusanMap() {
-  const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, handlers } =
+  const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, repaint, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
   const { items: bucketItems, remove } = useBucket();
@@ -140,6 +140,11 @@ export default function BusanMap() {
     const t = setTimeout(() => setStation(null), 2500); // 터치로 띄운 말풍선은 잠시 뒤 닫음
     return () => clearTimeout(t);
   }, [station]);
+
+  // 모바일: 화면(일정 창·편집 화면·접기·Day·명소 카드)이 바뀔 때마다 다시 그리게 함
+  useEffect(() => {
+    if (window.innerWidth < 640) repaint();
+  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, kakao.loading]);
 
   const u = cam.u;
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환
