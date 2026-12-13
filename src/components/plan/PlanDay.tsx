@@ -159,7 +159,7 @@ function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">🥾 {w.title}</span>
           <span className="block text-[11px] font-bold text-[#1f6fb0]">
-            🔗 함께 움직여요{w.reversed ? " · ↩ 거꾸로 걸어요 (동선이 짧아서)" : ""}
+            🔗 함께 움직여요
           </span>
         </span>
         <span className="shrink-0 text-right text-xs">
