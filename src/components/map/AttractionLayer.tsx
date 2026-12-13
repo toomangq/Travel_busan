@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
+import { MAP_WIDTH } from "@/data/busanMapPaths";
 import { CATEGORY_BY_ID } from "@/data/categories";
 import type { Attraction } from "@/types/attraction";
 import type { Camera } from "./useMapViewport";
@@ -90,10 +91,12 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
       const w = textWidthPx(a.name, a.featured ? FEATURED_LABEL_PX : LABEL_PX) + 4;
       const right = { x0: sx + rpx + 2, y0: sy - LABEL_H_PX / 2, x1: sx + rpx + 2 + w, y1: sy + LABEL_H_PX / 2 };
       const left = { x0: sx - rpx - 2 - w, y0: right.y0, x1: sx - rpx - 2, y1: right.y1 };
-      if (a.id === selectedId || !hit(right)) {
+      // 지도 오른쪽 끝을 넘는 이름표는 잘리므로 왼쪽에 둠 (임랑해수욕장 등)
+      const clipped = cam.cx + right.x1 * u > MAP_WIDTH;
+      if (!clipped && (a.id === selectedId || !hit(right))) {
         boxes.push(right);
         sides.set(a.id, "right");
-      } else if (!hit(left)) {
+      } else if (clipped ? a.id === selectedId || !hit(left) : !hit(left)) {
         boxes.push(left);
         sides.set(a.id, "left");
       } else sides.set(a.id, null);

@@ -22,6 +22,13 @@ const LABEL_COLORS: Record<SubwayLineId, string> = {
 };
 const TRANSFER_COLOR = "#7a6553";
 
+/**
+ * 원본 관광지도 밖이라 busanSubway.ts(자동 생성)에 없는 역을 손으로 추가. 표시 방식은 다른 역과 같음(점·번호·말풍선).
+ * 월내역은 실제로는 임랑보다 동쪽이라 지도를 벗어나서, 임랑해수욕장 위를 지나는 동해선 위에 둠 (대략 위치)
+ */
+const EXTRA_STATIONS: SubwayStation[] = [{ x: 1566, y: 42, label: "K126", name: "월내", lines: ["donghae"] }];
+const ALL_STATIONS: SubwayStation[] = [...SUBWAY_STATIONS, ...EXTRA_STATIONS];
+
 /** 이 값(화면 1px 당 지도 단위)보다 확대되면 역 점이 나타남 */
 export const STATION_U = 0.85;
 /** 이 값보다 확대되면 역 번호가 나타남 */
@@ -49,7 +56,7 @@ function SubwayStations({ u, onHover }: { u: number; onHover: HoverFn }) {
   const interactive = labelOpacity > 0;
   return (
     <g aria-hidden="true" style={{ opacity: dotOpacity * 0.9 }}>
-      {SUBWAY_STATIONS.map((s) => {
+      {ALL_STATIONS.map((s) => {
         const r = (s.transfer ? 4 : 3) * u;
         const color = s.transfer ? TRANSFER_COLOR : SUBWAY_COLORS[s.lines[0]];
         return (
