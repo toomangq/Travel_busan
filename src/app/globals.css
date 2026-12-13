@@ -79,6 +79,11 @@ svg text {
 
 [data-moving] :is(.hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
 
+/* 모바일에서 일정 시트를 펼친 동안에도 멈춤: 지도를 계속 다시 그리면 시트가 덜 그려질 수 있음 */
+@media (max-width: 639px) {
+  [data-sheet-up] :is(.hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse) { animation-play-state: paused; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop { animation: none; }
 }

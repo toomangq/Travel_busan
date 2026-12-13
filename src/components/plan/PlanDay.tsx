@@ -6,9 +6,13 @@ import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
 import { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR } from "@/lib/legTimes";
 
-/** 일정 패널 바깥 틀: 모바일은 아래에서 올라오는 시트(접으면 제목 줄만 남김), 넓은 화면은 왼쪽 패널 */
+/**
+ * 일정 패널 바깥 틀: 모바일은 아래에서 올라오는 시트(접으면 제목 줄만 남김), 넓은 화면은 왼쪽 패널.
+ * 모바일 앱 안 브라우저에서 시트 배경·제목이 안 그려지던 문제 때문에 별도 레이어(translateZ)로 두고,
+ * 로딩 중에 갑자기 늘어나지 않게 높이를 고정함
+ */
 export const sheetClass = (collapsed: boolean) =>
-  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
+  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col max-sm:h-[85dvh] max-sm:[transform:translateZ(0)]rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
     collapsed ? "max-sm:translate-y-[calc(100%-3.625rem-env(safe-area-inset-bottom))]" : ""
   }`;
 
