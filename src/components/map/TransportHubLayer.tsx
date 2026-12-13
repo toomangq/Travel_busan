@@ -6,7 +6,7 @@ import { HUB_ART_MAX_ZOOM, TRANSPORT_HUBS, type HubKind } from "@/data/transport
 const INK = "#4a3426";
 const HUB_COLOR = "#2f7fd6";
 /** 그림 가로 크기(화면 px) */
-const ART_PX = 64;
+const ART_PX = 44;
 /** 그림은 가로 100 × 세로 70 칸의 로컬 좌표로 그림 */
 const ART_W = 100;
 
@@ -115,8 +115,8 @@ function TransportHubLayer({ u, zoom }: Props) {
                   <Art />
                 </g>
                 <text
-                  x={h.labelSide === "right" ? h.x + 36 * u : h.x}
-                  y={h.labelSide === "right" ? h.y - 12 * u : h.y + 9 * u}
+                  x={h.labelSide === "right" ? h.x + (ART_PX / 2 + 4) * u : h.x}
+                  y={h.labelSide === "right" ? h.y - (ART_PX / 5) * u : h.y + 7 * u}
                   dy={h.labelSide === "right" ? "0.35em" : "0.8em"}
                   textAnchor={h.labelSide === "right" ? "start" : "middle"}
                   fontSize={13 * u}

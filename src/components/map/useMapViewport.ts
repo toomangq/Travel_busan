@@ -14,8 +14,11 @@ type Options = {
 
 const DOUBLE_TAP_MS = 300;
 const DRAG_THRESHOLD_PX = 6;
-/** 화면 밖으로 미리 그려 두는 여백 (화면 너비·높이 대비, 한쪽마다) */
-const OVERSCAN = 0.5;
+/**
+ * 화면 밖으로 미리 그려 두는 여백 (화면 너비·높이 대비, 한쪽마다).
+ * 모바일(폭 640px 미만)은 작게: 0.5 면 화면 넓이의 4배를 그려야 해서 화면이 덜 그려질 수 있음. 0.2 면 약 2배
+ */
+const overscanFor = (screenWidth: number) => (screenWidth < 640 ? 0.2 : 0.5);
 /** 움직이는 동안 이만큼 넘게 늘어나면 흐려지므로 중간에 다시 그림 */
 const MAX_STRETCH = 2;
 /** 휠을 멈추고 이만큼 지나면 다시 그림 */
@@ -95,7 +98,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
     el.style.transform = s === 1 && tx === 0 && ty === 0 ? "" : `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
     // 그려 둔 여백을 벗어나 빈 곳이 보이거나 너무 늘어나 흐려지면 중간에 다시 그림
     const { w, h } = sizeRef.current;
-    const covered = s * (0.5 + OVERSCAN) * w >= 0.5 * w + Math.abs(tx) && s * (0.5 + OVERSCAN) * h >= 0.5 * h + Math.abs(ty);
+    const reach = s * (0.5 + overscanFor(w));
+    const covered = reach * w >= 0.5 * w + Math.abs(tx) && reach * h >= 0.5 * h + Math.abs(ty);
     if ((!covered || s > MAX_STRETCH) && !commitPending.current) commit();
   }, [commit]);
 
@@ -376,13 +380,14 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   const wasDrag = useCallback(() => moved.current > DRAG_THRESHOLD_PX, []);
 
   /** 실제로 그리는 크기 (화면 + 사방 여백) */
-  const renderSize = { w: size.w * (1 + 2 * OVERSCAN), h: size.h * (1 + 2 * OVERSCAN) };
+  const overscan = overscanFor(size.w);
+  const renderSize = { w: size.w * (1 + 2 * overscan), h: size.h * (1 + 2 * overscan) };
   const viewBox = size.w
     ? `${cam.cx - (renderSize.w * cam.u) / 2} ${cam.cy - (renderSize.h * cam.u) / 2} ${renderSize.w * cam.u} ${renderSize.h * cam.u}`
     : `0 0 ${width} ${height}`;
   /** 그림판(여백 포함) 위치: 가운데가 화면 가운데와 같게 */
   const stageStyle: React.CSSProperties = size.w
-    ? { left: -size.w * OVERSCAN, top: -size.h * OVERSCAN, width: renderSize.w, height: renderSize.h }
+    ? { left: -size.w * overscan, top: -size.h * overscan, width: renderSize.w, height: renderSize.h }
     : { inset: 0 };
 
   return {
