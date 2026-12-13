@@ -32,7 +32,7 @@
 - 데이터: `src/data/busanMapPaths.ts`(해안선·녹지), `attractions.ts`(PDF 색인 목록 165곳 + 갈맷길용으로 추가한 칠암항·대변항·오랑대 p166~p168 = 168곳), `districts.ts`(15구 1군), `categories.ts`(색인 분류 13개·색)
 - 명소 데이터의 원본은 엑셀 `data/attractions.xlsx`(시트: 명소·분류·사용법). `src/data/attractions.ts`는 `npm run data:import`(`scripts/excel/import.mjs`)가 만드는 자동 생성 파일이라 직접 고치지 말 것 — 좌표 수정도 엑셀에서. `predev`/`prebuild`에서 자동 실행됨. 엑셀 열 구성은 `scripts/excel/schema.mjs`. 코드로 고친 내용을 엑셀에 되돌릴 때만 `npm run data:export -- --force`
 - 카드(AttractionPopup) 순서: 분류 → 제목 → 정사각형 사진(+사진 출처) → 추천도 → 특징 → 주소·전화 → 카카오맵 링크(위도·경도). 주소·위경도 초기값은 카카오 장소 검색 결과. 원본 지도 격자(구역)는 엑셀에만 두고 카드에는 표시하지 않음
-- 카드 특징(설명): 엑셀 특징 칸. 124곳은 한국관광공사 TourAPI 소개글(`detailCommon2` overview)을 2~3문장(80~120자)으로 줄인 것(2026-12-13, 소개글에 없는 사실은 넣지 않음). 소개글이 없거나 엉뚱한 곳(호텔·면세점·백화점 등 44곳)은 비어 있음 → 카드에 특징 줄이 안 나옴
+- 카드 특징(설명): 엑셀 특징 칸. 125곳은 한국관광공사 TourAPI 소개글(`detailCommon2` overview)을 2~3문장(80~120자)으로 줄인 것(2026-12-13, 소개글에 없는 사실은 넣지 않음). 소개글이 없거나 엉뚱한 곳(호텔·면세점·백화점 등 43곳)은 비어 있음 → 카드에 특징 줄이 안 나옴
 - 명소 사진: `public/images/attractions/<명소 이름>.jpg|jpeg|png|webp`. 엑셀 '사진' 칸이 비어 있으면 `data:import`가 이 파일을 자동으로 찾음(파일 이름 규칙은 `scripts/excel/schema.mjs`의 `photoBase`). 사진만 같은 이름으로 바꿔 넣으면 카드 사진이 바뀜
 - 사진 수집: `scripts/photos/fetch-photos.mjs` — 한국관광공사 TourAPI(`.env.local`의 `TOURAPI_KEY`, 공공누리) 먼저, 없으면 위키미디어 공용(자유 라이선스, 한국어 위키백과 대표 사진). 저작권 때문에 일반 웹 검색 사진은 쓰지 않음. 출처는 엑셀 '사진 출처'에 기록해 카드에 표시. 받은 사진의 해시를 `photo-results.json`에 남겨, 직접 바꿔 넣은 사진은 덮어쓰지 않음. 엉뚱한 사진은 같은 파일에 `rejected: true`(모든 출처) 또는 `wikiRejected: true`로 표시해 다시 받지 않음. TourAPI 검색은 띄어쓰기를 구분하고 "갤럭시 OO백화점"처럼 안쪽 매장이 잡히므로, 이름 앞뒤에 지역명 외의 말이 붙은 결과는 받지 않음(`isSubPlace`)
 - 명소 좌표 출처: PDF 1페이지 이름표 위치 → 없으면 2페이지 확대 지도에서 변환 → 그래도 없으면 주변 지명으로 추정(`approximate: true`, 17곳)
