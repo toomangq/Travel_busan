@@ -282,15 +282,33 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   // (드래그하면 돌아옴) → 지도를 아주 살짝 움직였다 되돌려 다시 그리게 함
   const repaintTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const repaint = useCallback(() => {
+    /** 일정 시트의 스크롤 목록([data-scroll])도 1px 밀었다 되돌림. 값: 원래 위치 */
+    const scrolled = new Map<HTMLElement, number>();
+    const nudgeLists = (on: boolean) => {
+      containerRef.current?.querySelectorAll<HTMLElement>("[data-scroll]").forEach((list) => {
+        list.style.opacity = on ? "0.99" : "";
+        if (on) {
+          const top = list.scrollTop;
+          scrolled.set(list, top);
+          list.scrollTop = top > 0 ? top - 1 : top + 1;
+        } else {
+          const top = scrolled.get(list);
+          if (top !== undefined) list.scrollTop = top;
+          scrolled.delete(list);
+        }
+      });
+    };
     const nudge = (on: boolean) => {
       const box = containerRef.current;
       const stage = stageRef.current;
       if (!box || !stage) return;
       box.style.opacity = on ? "0.99" : "";
+      nudgeLists(on);
       if (on) stage.style.transform = "translate3d(0, 0.5px, 0)";
       else applyTransform();
     };
     repaintTimers.current.forEach(clearTimeout);
+    nudgeLists(false); // 앞선 호출이 되돌리기 전에 끊겼으면 먼저 되돌림
     // 바뀐 직후에는 그리기가 무시될 수 있어 전환이 끝난 뒤(0.4초) 한 번 더
     repaintTimers.current = [0, 400].flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
   }, [applyTransform]);

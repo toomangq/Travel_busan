@@ -144,7 +144,7 @@ export default function BusanMap() {
   // 모바일: 화면(일정 창·편집 화면·접기·Day·명소 카드)이 바뀔 때마다 다시 그리게 함
   useEffect(() => {
     if (window.innerWidth < 640) repaint();
-  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, kakao.loading]);
+  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, kakao.loading, plan.days]);
 
   const u = cam.u;
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환

@@ -137,7 +137,7 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
             )}
           </div>
           <ClosureAlert closures={closures} onDay={onActive} />
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div data-scroll className="min-h-0 flex-1 overflow-y-auto">
             {days.map((day, d) => (
               <PlanDay
                 key={d}
