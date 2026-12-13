@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { DAY_LIMIT, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
-import { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR } from "@/lib/legTimes";
 
 /**
  * 일정 패널 바깥 틀: 모바일은 아래에서 올라오는 시트(접으면 제목 줄만 남김), 넓은 화면은 왼쪽 패널.
@@ -12,7 +11,7 @@ import { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR } from "@/lib/legTimes";
  * 로딩 중에 갑자기 늘어나지 않게 높이를 고정함
  */
 export const sheetClass = (collapsed: boolean) =>
-  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col max-sm:h-[85dvh] max-sm:[transform:translateZ(0)]rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
+  `absolute inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col max-sm:h-[85dvh] max-sm:[transform:translateZ(0)] rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 pt-0 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] transition-transform duration-300 ease-out sm:inset-y-0 sm:right-auto sm:max-h-none sm:w-96 sm:translate-y-0 sm:rounded-none sm:rounded-r-3xl sm:pt-3 sm:transition-none ${
     collapsed ? "max-sm:translate-y-[calc(100%-3.625rem-env(safe-area-inset-bottom))]" : ""
   }`;
 
@@ -131,17 +130,6 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
         {end && <li className="py-1 pl-2 text-xs font-bold">🏨 {end.name} 도착</li>}
       </ol>
     </div>
-  );
-}
-
-/** 일정 패널 아래 안내 (자동 일정·편집 공통) */
-export function PlanNote({ intensity, lodging }: { intensity: Intensity; lodging: boolean }) {
-  const meal = intensity === "packed" ? "각 1시간" : intensity === "normal" ? "각 1시간 15분" : "각 1시간 30분";
-  return (
-    <p className="mt-2 text-[11px] opacity-50">
-      지도에는 날마다 다른 색으로 동선을 그려요. Day 제목을 누르면 그날 동선을 지도에서 크게 보여 줘요. 이동시간은 카카오 검색 시간이에요 (대중교통은 대기 포함{" "}
-      {TRANSIT_FACTOR}배, 자동차는 {CAR_FACTOR}배, 시작 날짜를 넣었을 때 토·일은 자동차 {CAR_WEEKEND_FACTOR}배. 지금 출발 기준. 도보와 (추정) 표시는 직선거리 어림값). 하루 시간에는 점심·저녁 식사({meal})를 포함했어요. 휴무일은 시작 날짜를 넣으면 표시하고(정보가 있는 명소만), 운영시간은 아직 반영하지 않았어요.{lodging && " 숙소 왕복은 구·군 중심(구청 근처) 기준이라 대략적인 값이에요."}
-    </p>
   );
 }
 

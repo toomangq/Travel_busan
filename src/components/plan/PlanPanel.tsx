@@ -5,7 +5,7 @@ import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, SheetHandle, sheetClass } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
 
 export type PlanSettings = { intensity: Intensity; mode: TravelMode; originId: string };
@@ -157,7 +157,6 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
               />
             ))}
             {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">숙소·면세점은 일정에서 뺐어요: {skipped.join(", ")}</p>}
-            <PlanNote intensity={intensity} lodging={ends.some((e) => e.start || e.end)} />
           </div>
         </>
       )}

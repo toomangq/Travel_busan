@@ -8,7 +8,7 @@ import {
 import type { DayPlan, LegFn } from "@/lib/itinerary";
 import LodgingSearch from "./LodgingSearch";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, duration, PlanNote, SheetHandle, sheetClass } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, duration, SheetHandle, sheetClass } from "./PlanDay";
 
 export type EditorDay = { day: DayPlan; start: Origin | null; end: Origin | null };
 
@@ -252,7 +252,6 @@ export default function PlanEditor({ plan, days, unplaced, skipped, loading, leg
         )}
 
         {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">숙소·면세점은 일정에서 뺐어요: {skipped.join(", ")}</p>}
-        <PlanNote intensity={plan.intensity} lodging={plan.anchors.some(Boolean)} />
         <button
           type="button"
           onClick={onBack}
