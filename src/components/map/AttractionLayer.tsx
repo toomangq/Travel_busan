@@ -40,7 +40,7 @@ type Props = {
   wasDrag: () => boolean;
   /** 확대 단계와 상관없이 마커·이름표를 항상 보여줌 (버킷리스트 모아보기) */
   alwaysShow?: boolean;
-  /** 마커 오른쪽 위에 다는 작은 배지 글자 (id → 글자) */
+  /** 마커 오른쪽 위에 다는 작은 배지 글자 (id → 글자). 배지가 있는 곳(버킷리스트에 담은 곳)은 축소해도 마커가 보임 */
   badges?: Map<string, string>;
 };
 
@@ -60,10 +60,12 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
 
   // 화면 안의 마커만 그리고, 이름표는 겹치지 않게 골라서 배치
   const placed = useMemo<Placed[]>(() => {
-    if (markerOpacity <= 0 || !size.w) return [];
+    if (!size.w) return [];
     const hw = (size.w * u) / 2 + 40 * u;
     const hh = (size.h * u) / 2 + 20 * u;
-    const visible = attractions.filter((a) => Math.abs(a.x - cam.cx) < hw && Math.abs(a.y - cam.cy) < hh);
+    const visible = attractions.filter(
+      (a) => (markerOpacity > 0 || badges?.has(a.id)) && Math.abs(a.x - cam.cx) < hw && Math.abs(a.y - cam.cy) < hh,
+    );
     if (labelOpacity <= 0) return visible.map((a) => ({ a, side: null }));
 
     const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
@@ -102,14 +104,20 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
       } else sides.set(a.id, null);
     }
     return visible.map((a) => ({ a, side: sides.get(a.id) ?? null }));
-  }, [attractions, cam.cx, cam.cy, u, size.w, size.h, markerOpacity, labelOpacity, selectedId]);
+  }, [attractions, cam.cx, cam.cy, u, size.w, size.h, markerOpacity, labelOpacity, selectedId, badges]);
 
-  if (markerOpacity <= 0) return null;
+  if (!placed.length) return null;
 
   return (
-    <g style={{ opacity: markerOpacity }}>
+    <g>
       {[...placed]
-        .sort((p, q) => Number(p.a.id === selectedId) - Number(q.a.id === selectedId) || Number(!!p.a.featured) - Number(!!q.a.featured))
+        // 나중에 그릴수록 위: 선택 > 담은 곳 > 주요 명소
+        .sort(
+          (p, q) =>
+            Number(p.a.id === selectedId) - Number(q.a.id === selectedId) ||
+            Number(!!badges?.has(p.a.id)) - Number(!!badges?.has(q.a.id)) ||
+            Number(!!p.a.featured) - Number(!!q.a.featured),
+        )
         .map(({ a, side }) => {
         const cat = CATEGORY_BY_ID[a.category];
         const selected = a.id === selectedId;
@@ -124,6 +132,7 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
             tabIndex={0}
             aria-label={`${a.name} (${cat.label}${a.featured ? ", 주요 명소" : ""})`}
             className="cursor-pointer outline-none"
+            style={{ opacity: badges?.has(a.id) ? 1 : markerOpacity }}
             onClick={() => {
               if (!wasDrag()) onSelect(a);
             }}
