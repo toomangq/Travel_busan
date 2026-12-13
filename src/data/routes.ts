@@ -50,7 +50,7 @@ export type Route = {
 
 export const ROUTE_GROUPS: RouteGroup[] = [
   { id: "must-see", label: "놓칠 수 없는 명소 루트", icon: "⭐" },
-  { id: "walking", label: "걸어서 부산 여행하기", icon: "🥾" },
+  { id: "walking", label: "걸어서 부산 여행 추천 루트", icon: "🥾" },
 ];
 
 export const DIFFICULTY_MAX = 3;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ROUTE_GROUPS, ROUTES } from "@/data/routes";
+import GalmetgilViewer from "@/components/galmetgil/GalmetgilViewer";
 
 type Props = {
   /** 체크한 루트 id */
@@ -18,6 +19,8 @@ type Props = {
 export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChange: setOpen }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   /** 펼친 분류 id (처음에는 모두 접힘. 목록을 닫았다 열어도 유지) */
+  /** 갈맷길 전체 지도(Galmetgil.pdf 1페이지) 창 — 닫으면 루트 목록으로 돌아옴 */
+  const [galmetgil, setGalmetgil] = useState(false);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set<string>());
   const toggleGroup = (id: string) =>
     setExpanded((prev) => {
@@ -41,82 +44,113 @@ export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChan
     };
   }, [open, setOpen]);
 
-  if (hidden) return null;
+  const viewer = galmetgil && (
+    <GalmetgilViewer
+      onClose={() => {
+        setGalmetgil(false);
+        setOpen(true);
+      }}
+    />
+  );
 
+  // 뷰어는 hidden 이 바뀌어도 같은 자리(Fragment 둘째 칸)에 있어야 상태(확대·표식 안내)가 유지됨
   return (
-    <div ref={boxRef} className="absolute top-3 left-3 z-20 max-[480px]:top-2 max-[480px]:left-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? "route-panel" : undefined}
-        onClick={() => setOpen(!open)}
-        className={`inline-flex h-12 items-center gap-1.5 rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] px-4 text-base font-extrabold text-white shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] ${
-          open || checked.size ? "ring-4 ring-[#ffd166]" : "ring-2 ring-[#fffaf0]"
-        }`}
-      >
-        <span aria-hidden="true" className="text-xl leading-none">🧭</span>
-        추천 루트
-        {checked.size > 0 && (
-          <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none text-[#4a3426]">{checked.size}</span>
-        )}
-      </button>
+    <>
+      {hidden ? null : (
+        <div ref={boxRef} className="absolute top-3 left-3 z-20 max-[480px]:top-2 max-[480px]:left-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={open ? "route-panel" : undefined}
+            onClick={() => setOpen(!open)}
+            className={`inline-flex h-12 items-center gap-1.5 rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] px-4 text-base font-extrabold text-white shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] ${
+              open || checked.size ? "ring-4 ring-[#ffd166]" : "ring-2 ring-[#fffaf0]"
+            }`}
+          >
+            <span aria-hidden="true" className="text-xl leading-none">🧭</span>
+            추천 루트
+            {checked.size > 0 && (
+              <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none text-[#4a3426]">{checked.size}</span>
+            )}
+          </button>
 
-      {open && (
-        <div
-          id="route-panel"
-          role="region"
-          aria-label="추천 루트"
-          data-scrollbar
-          className="map-pop mt-2 max-h-[calc(100dvh-12rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426]"
-        >
-          {ROUTE_GROUPS.map((g) => {
-            const list = ROUTES.filter((r) => r.group === g.id);
-            const isOpen = expanded.has(g.id);
-            return (
-              <section key={g.id} className="rounded-2xl p-2 [&+&]:mt-1 [&+&]:border-t-2 [&+&]:border-dashed [&+&]:border-[#4a3426]/15">
-                <h3 className="text-sm font-extrabold">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleGroup(g.id)}
-                    className="flex w-full cursor-pointer items-center gap-1.5 rounded-xl py-1 text-left"
-                  >
-                    <span aria-hidden="true">{g.icon}</span>
-                    {g.label}
-                    <span aria-hidden="true" className={`ml-auto pl-1 text-[10px] opacity-60 transition-transform ${isOpen ? "rotate-180" : ""}`}>
-                      ▼
-                    </span>
-                  </button>
-                </h3>
-                {!isOpen ? null : list.length === 0 ? (
-                  <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
-                ) : (
-                  <ul className="mt-1.5 space-y-1">
-                    {list.map((r) => (
-                      <li key={r.id}>
-                        <label className="flex cursor-pointer items-start gap-2 rounded-xl px-1.5 py-1.5 text-sm leading-snug hover:bg-[#4a3426]/5">
-                          <input
-                            type="checkbox"
-                            checked={checked.has(r.id)}
-                            onChange={(e) => {
-                              onToggle(r.id, e.target.checked);
-                              // 모바일: 루트 카드가 목록을 덮으므로 목록은 닫음
-                              if (e.target.checked && window.innerWidth < 640) setOpen(false);
-                            }}
-                            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer"
-                            style={{ accentColor: r.color }}
-                          />
-                          <span className="break-keep">{r.title}</span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
+          {open && (
+            <div
+              id="route-panel"
+              role="region"
+              aria-label="추천 루트"
+              data-scrollbar
+              className="map-pop mt-2 max-h-[calc(100dvh-12rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426]"
+            >
+              {ROUTE_GROUPS.map((g) => {
+                const list = ROUTES.filter((r) => r.group === g.id);
+                const isOpen = expanded.has(g.id);
+                return (
+                  <section key={g.id} className="rounded-2xl p-2 [&+&]:mt-1 [&+&]:border-t-2 [&+&]:border-dashed [&+&]:border-[#4a3426]/15">
+                    <h3 className="text-sm font-extrabold">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleGroup(g.id)}
+                        className="flex w-full cursor-pointer items-center gap-1.5 rounded-xl py-1 text-left"
+                      >
+                        <span aria-hidden="true">{g.icon}</span>
+                        {g.label}
+                        <span aria-hidden="true" className={`ml-auto pl-1 text-[10px] opacity-60 transition-transform ${isOpen ? "rotate-180" : ""}`}>
+                          ▼
+                        </span>
+                      </button>
+                    </h3>
+                    {!isOpen ? null : list.length === 0 ? (
+                      <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
+                    ) : (
+                      <ul className="mt-1.5 space-y-1">
+                        {list.map((r) => (
+                          <li key={r.id}>
+                            <label className="flex cursor-pointer items-start gap-2 rounded-xl px-1.5 py-1.5 text-sm leading-snug hover:bg-[#4a3426]/5">
+                              <input
+                                type="checkbox"
+                                checked={checked.has(r.id)}
+                                onChange={(e) => {
+                                  onToggle(r.id, e.target.checked);
+                                  // 모바일: 루트 카드가 목록을 덮으므로 목록은 닫음
+                                  if (e.target.checked && window.innerWidth < 640) setOpen(false);
+                                }}
+                                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer"
+                                style={{ accentColor: r.color }}
+                              />
+                              <span className="break-keep">{r.title}</span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {isOpen && g.id === "walking" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          setGalmetgil(true);
+                        }}
+                        className="mt-2 flex w-full cursor-pointer items-center gap-1.5 rounded-xl border border-[#4a3426]/15 bg-[#4a3426]/5 px-2 py-1 text-left text-xs font-semibold text-[#3b2a1e]/70 hover:bg-[#4a3426]/10"
+                      >
+                        <span aria-hidden="true">🗺</span>
+                        <span className="break-keep">
+                          갈맷길 전체 지도 보기 <span className="text-xs font-normal whitespace-nowrap opacity-80">(보기만 지원)</span>
+                        </span>
+                        <span aria-hidden="true" className="ml-auto text-xs opacity-70">
+                          ↗
+                        </span>
+                      </button>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
-    </div>
+      {viewer}
+    </>
   );
 }

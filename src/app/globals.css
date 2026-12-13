@@ -93,7 +93,8 @@ svg text {
 
 /* 휴대폰용 스크롤 위치 막대 (components/ScrollBars.tsx) */
 .scrollbar-layer { pointer-events: none; }
-.scrollbar-track { position: fixed; z-index: 60; width: 5px; border-radius: 3px; background: rgb(74 52 38 / 0.15); }
+/* z-index: 갈맷길 지도 창(z-[60])보다 위 */
+.scrollbar-track { position: fixed; z-index: 70; width: 5px; border-radius: 3px; background: rgb(74 52 38 / 0.15); }
 .scrollbar-track > div { width: 100%; border-radius: 3px; background: rgb(74 52 38 / 0.65); }
 @media (max-width: 639px), (pointer: coarse) {
   [data-scrollbar] { scrollbar-width: none; }
