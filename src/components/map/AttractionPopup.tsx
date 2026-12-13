@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORY_BY_ID } from "@/data/categories";
 import type { Attraction } from "@/types/attraction";
 import { useBucket } from "../bucket/BucketContext";
+import { useRouteSelection } from "@/components/routes/useRouteSelection";
+import { ROUTE_BY_ID } from "@/data/routes";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import { FEATURED_COLOR } from "./AttractionLayer";
 
@@ -23,6 +25,7 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
   const cat = CATEGORY_BY_ID[a.category];
   const [imageFailed, setImageFailed] = useState(false);
   const { has, toggle, ready } = useBucket();
+  const { locking, removeRoutes } = useRouteSelection();
   // 담기·빼기 결과를 버튼 옆에 잠깐 보여줌
   const [msg, setMsg] = useState<{ key: number; text: string } | null>(null);
   const msgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,6 +174,19 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
           title={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
           disabled={!ready}
           onClick={() => {
+            // 걷기 루트로 담은 곳은 하나만 뺄 수 없음: 확인을 받고 루트째 뺌
+            const routeIds = saved ? locking(a.id) : [];
+            if (routeIds.length) {
+              const names = routeIds.map((id) => `「${ROUTE_BY_ID.get(id)?.title}」`).join(", ");
+              const ok = window.confirm(
+                `'${a.name}'은(는) 걷기 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
+              );
+              if (ok) {
+                removeRoutes(routeIds);
+                flash("루트를 전체 삭제했어요");
+              }
+              return;
+            }
             const r = toggle(a.id);
             flash(
               r === "added"

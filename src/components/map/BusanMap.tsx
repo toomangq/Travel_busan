@@ -69,7 +69,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   );
   const openPlace = places.find((p) => p.id === placeId) ?? null;
   /** 추천 루트: 체크한 루트는 지도에 경로선(새로고침해도 유지), routeId 는 카드가 열린 루트 */
-  const { checked: checkedRoutes, toggle: toggleRouteSelection } = useRouteSelection();
+  const { checked: checkedRoutes, toggle: toggleRouteSelection, reset: resetRoutes } = useRouteSelection();
   const [routeId, setRouteId] = useState<string | null>(null);
   /** 추천 루트 목록 열림. 루트 카드의 ✕ 를 누르면 다시 목록으로 */
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
@@ -241,6 +241,13 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       setRouteNotice(null);
       if (routeId === id) setRouteId(null);
     }
+  };
+
+  /** 버킷리스트 전체 비우기: 루트 체크를 모두 풀고 루트 카드도 닫음 */
+  const clearRoutes = () => {
+    resetRoutes();
+    setRouteNotice(null);
+    setRouteId(null);
   };
 
   const selectPlace = (p: PlacedPlace) => {
@@ -496,7 +503,8 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
             if (p) selectPlace(p);
           }}
           viewMode={viewMode} onShowOnMap={showBucketOnMap} onExitView={exitBucketView}
-          onRemoveRoute={(id) => toggleRoute(id, false)} />
+          onRemoveRoute={(id) => toggleRoute(id, false)}
+          onClearRoutes={clearRoutes} />
         {[
           { label: "확대", text: "+", onClick: zoomIn },
           { label: "축소", text: "−", onClick: zoomOut },

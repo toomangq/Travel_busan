@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ATTRACTIONS } from "../src/data/attractions.ts";
 import { DIFFICULTY_MAX, ROUTE_BY_ID, ROUTE_GROUPS, ROUTES } from "../src/data/routes.ts";
-import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute } from "../src/lib/routeStorage.ts";
+import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute, lockingRoutes, uncheckRoutes } from "../src/lib/routeStorage.ts";
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
@@ -114,4 +114,16 @@ test("버킷리스트 묶음: 루트가 담고 아직 같은 시각으로 남은
   assert.deepEqual([...routeOwnedItems(a.next, bucket)], [["A", ["p3"]]]);
   bucket.delete("p3");
   assert.deepEqual([...routeOwnedItems(a.next, bucket)], []); // 묶을 곳이 없으면 상자도 없음
+});
+
+test("루트가 담은 곳은 개별로 못 빼고, 지나는 루트를 모두 해제하면 함께 빠짐", () => {
+  const routes = new Map([["A", { id: "A", stops: ["x", "s"] }], ["B", { id: "B", stops: ["s", "y"] }]]);
+  const sel = { v: 1, checked: ["A", "B"], added: { A: [{ id: "x", at: 1 }, { id: "s", at: 2 }], B: [{ id: "y", at: 3 }] } };
+  const bucket = new Map([["x", 1], ["s", 2], ["y", 3], ["mine", 4]]);
+  assert.deepEqual(lockingRoutes(sel, bucket, "x", routes), ["A"]);
+  assert.deepEqual(lockingRoutes(sel, bucket, "s", routes), ["A", "B"]);
+  assert.deepEqual(lockingRoutes(sel, bucket, "mine", routes), []);
+  const r = uncheckRoutes(sel, ["A", "B"], routes, bucket);
+  assert.deepEqual([...r.remove].sort(), ["s", "x", "y"]);
+  assert.deepEqual(r.next.checked, []);
 });

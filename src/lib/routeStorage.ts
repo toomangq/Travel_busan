@@ -70,6 +70,32 @@ export function uncheckRoute(
 }
 
 /**
+ * 이 명소를 하나만 뺄 수 없게 묶고 있는 루트 id (비어 있으면 자유롭게 뺄 수 있음)
+ * 루트가 담은 곳이면, 그 곳을 지나는 체크된 루트를 모두 돌려줌 (하나만 풀면 다른 루트가 이어받아 남기 때문)
+ */
+export function lockingRoutes(sel: RouteSelection, bucket: ReadonlyMap<string, number>, itemId: string, routes: ReadonlyMap<string, RouteLike>): string[] {
+  if (![...routeOwnedItems(sel, bucket).values()].some((ids) => ids.includes(itemId))) return [];
+  return sel.checked.filter((id) => routes.get(id)?.stops.includes(itemId));
+}
+
+/** 여러 루트를 한 번에 해제 (버킷에서 뺄 곳을 모아서 돌려줌) */
+export function uncheckRoutes(
+  sel: RouteSelection,
+  routeIds: string[],
+  routes: ReadonlyMap<string, RouteLike>,
+  bucket: ReadonlyMap<string, number>,
+): { next: RouteSelection; remove: string[] } {
+  let next = sel;
+  const remove: string[] = [];
+  for (const id of routeIds) {
+    const r = uncheckRoute(next, id, routes, bucket);
+    next = r.next;
+    remove.push(...r.remove);
+  }
+  return { next, remove };
+}
+
+/**
  * 버킷리스트에서 루트별로 묶어 보여 줄 명소: 체크된 루트가 담았고, 버킷에 같은 시각으로 아직 있는 곳 (체크한 순서대로)
  * 루트 id → 명소 id (그 루트의 기록 순서 = 담은 순서)
  */

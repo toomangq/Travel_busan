@@ -8,11 +8,13 @@ import {
   ROUTES_KEY,
   checkRoute,
   loadSelectionRaw,
+  lockingRoutes,
   parseSelection,
   recordAdded,
   routeOwnedItems,
   saveSelection,
   uncheckRoute,
+  uncheckRoutes,
   type RouteSelection,
 } from "@/lib/routeStorage";
 import { useBucket } from "../bucket/BucketContext";
@@ -81,5 +83,24 @@ export function useRouteSelection() {
     [ready, ids, items, addMany, removeMany],
   );
 
-  return { checked, owned, toggle };
+  /** 모든 루트 체크와 "루트가 담은 곳" 기록을 지움 (버킷리스트 전체 비우기와 함께) */
+  const reset = useCallback(() => commit(EMPTY_SELECTION), []);
+
+  /** 이 명소를 개별로 뺄 수 없게 묶고 있는 루트 id */
+  const locking = useCallback(
+    (itemId: string) => lockingRoutes(getSnapshot(), new Map(items.map((i) => [i.id, i.addedAt])), itemId, ROUTE_BY_ID),
+    [items],
+  );
+
+  /** 여러 루트를 한 번에 해제하고 루트가 담은 곳을 함께 빼기 */
+  const removeRoutes = useCallback(
+    (routeIds: string[]) => {
+      const r = uncheckRoutes(getSnapshot(), routeIds, ROUTE_BY_ID, new Map(items.map((i) => [i.id, i.addedAt])));
+      commit(r.next);
+      removeMany(r.remove);
+    },
+    [items, removeMany],
+  );
+
+  return { checked, owned, toggle, reset, locking, removeRoutes };
 }

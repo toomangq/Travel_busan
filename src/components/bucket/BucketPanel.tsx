@@ -23,12 +23,14 @@ type Props = {
   onExitView: () => void;
   /** 루트로 묶인 상자의 ✕: 루트 체크를 풀어 루트가 담은 곳을 함께 빼기 */
   onRemoveRoute: (routeId: string) => void;
+  /** 전체 비우기 때 루트 체크도 모두 풀기 */
+  onClearRoutes: () => void;
 };
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
-export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute }: Props) {
+export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute, onClearRoutes }: Props) {
   const { items, ready, remove, clear } = useBucket();
   const { owned } = useRouteSelection();
   const [open, setOpen] = useState(false);
@@ -268,7 +270,11 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.confirm("버킷리스트를 모두 비울까요?") && clear()}
+                  onClick={() => {
+                    if (!window.confirm("버킷리스트를 모두 비울까요?")) return;
+                    clear();
+                    onClearRoutes();
+                  }}
                   className="mt-3 self-end text-xs underline decoration-dotted underline-offset-2 opacity-60 hover:opacity-100"
                 >
                   전체 비우기
