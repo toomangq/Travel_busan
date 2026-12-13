@@ -59,12 +59,23 @@ export function distanceKm(a: Point, b: Point) {
   return Math.hypot(dx, dy);
 }
 
-export function estimateLeg(a: Point, b: Point, mode: TravelMode): Leg {
+/** 자동차 시간 배수: 평일(날짜 미정 포함) 1.2, 토·일 1.5 (사용자 결정) */
+export const CAR_FACTOR = 1.2;
+export const CAR_WEEKEND_FACTOR = 1.5;
+
+/** 도보가 아닌 이동시간은 5분 단위로 올림 (12분 → 15분). 1e-9: 소수 계산 오차로 10분이 15분이 되지 않게 */
+export const roundUp5 = (minutes: number) => Math.ceil(minutes / 5 - 1e-9) * 5;
+
+/**
+ * 직선거리 추정. 식은 2026-12-13(일) 오전 카카오 표본(대중교통 100·자동차 50구간)에 맞춘 값:
+ * 대중교통 26√km − 8 (대기 1.3배 포함), 자동차는 조회 시간 8.2√km − 1.8 에 배수를 곱함. 평균 오차 20% 안팎
+ */
+export function estimateLeg(a: Point, b: Point, mode: TravelMode, carFactor = CAR_FACTOR): Leg {
   const km = distanceKm(a, b);
   if (km < 0.8) return { km, walk: true, minutes: Math.max(3, Math.round(((km * 1.3) / 4) * 60)) };
-  // 대기·환승(대중교통), 주차(자동차) 시간 + 우회를 감안한 주행
-  const minutes = mode === "car" ? 8 + ((km * 1.35) / 25) * 60 : 12 + ((km * 1.4) / 18) * 60;
-  return { km, walk: false, minutes: Math.round(minutes) };
+  const root = Math.sqrt(km);
+  const minutes = mode === "car" ? (8.2 * root - 1.8) * carFactor : 26 * root - 8;
+  return { km, walk: false, minutes: roundUp5(minutes) };
 }
 
 /**
@@ -98,7 +109,10 @@ function costTable(pts: (Point | null)[], mode: TravelMode, leg: LegFn) {
   pts.forEach((a, i) => {
     for (let j = i + 1; j < pts.length; j++) {
       const b = pts[j];
-      if (a && b) c[i][j] = c[j][i] = leg(a, b, mode).minutes;
+      if (!a || !b) continue;
+      // 5분 단위라 같은 값이 많음 → 아주 작은 거리 값으로 가까운 쪽을 고름 (하루 합쳐도 1분 미만)
+      const { minutes, km } = leg(a, b, mode);
+      c[i][j] = c[j][i] = minutes + km * 0.001;
     }
   });
   return c;
@@ -119,7 +133,7 @@ function routeIndices(ids: number[], c: number[][], S: number, E: number) {
     for (let i = 1; i < p.length - 2; i++) {
       for (let j = i + 1; j < p.length - 1; j++) {
         const d = c[p[i - 1]][p[j]] + c[p[i]][p[j + 1]] - c[p[i - 1]][p[i]] - c[p[j]][p[j + 1]];
-        if (d < -0.01) {
+        if (d < -1e-6) {
           for (let x = i, y = j; x < y; x++, y--) [p[x], p[y]] = [p[y], p[x]];
           changed = true;
         }
@@ -131,7 +145,7 @@ function routeIndices(ids: number[], c: number[][], S: number, E: number) {
         const last = p[i + seg - 1];
         const gain = c[p[i - 1]][first] + c[last][p[i + seg]] - c[p[i - 1]][p[i + seg]];
         const rest = [...p.slice(0, i), ...p.slice(i + seg)];
-        let best = { d: -0.01, k: -1, rev: false };
+        let best = { d: -1e-6, k: -1, rev: false };
         for (let k = 1; k < rest.length; k++) {
           if (k === i) continue;
           const [a, b] = [rest[k - 1], rest[k]];
@@ -290,7 +304,7 @@ export function planTrip(input: Stop[], intensity: Intensity, mode: TravelMode, 
     if (!ids.length || ids.length > limit.maxStops) return false;
     if (ids.length === 1) return true;
     const e = evalDay(ids);
-    return e.stay + e.travel <= cap;
+    return Math.floor(e.stay + e.travel) <= cap;
   };
   function score(evs: DayEval[], days: number) {
     const need = evs.reduce((s, e) => s + e.stay + e.travel, 0);

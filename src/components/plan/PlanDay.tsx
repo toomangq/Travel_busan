@@ -133,6 +133,22 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
   );
 }
 
+/** 일정 패널 맨 아래: 누를 때만 카카오 이동시간을 조회 (쿼터 절약) */
+export type KakaoState = { loading: boolean; pending: boolean; failed: boolean; apply: () => void };
+export function KakaoButton({ loading, pending, failed, apply }: KakaoState) {
+  if (!pending && !loading) return null;
+  return (
+    <button
+      type="button"
+      onClick={apply}
+      disabled={loading}
+      className="mt-2 w-full shrink-0 rounded-2xl border-2 border-[#4a3426] bg-[#ffd166] py-2 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] disabled:opacity-60"
+    >
+      {loading ? "⏳ 카카오에서 확인하는 중…" : failed ? "🔄 일부 구간을 못 불러왔어요 · 다시 시도" : "🔄 카카오 이동시간 반영"}
+    </button>
+  );
+}
+
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 /** "2027-03-01" + d → "3/2(화)" */
 export function dateLabel(start: string | undefined, d: number) {

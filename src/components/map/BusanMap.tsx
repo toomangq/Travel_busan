@@ -108,10 +108,8 @@ export default function BusanMap() {
       return { days, ends: days.map(() => ({ start: origin, end: origin })), mode: planSettings.mode, skipped, stops, unplaced: [], edited: null };
     };
   }, [planOpen, edited, bucketItems, planSettings]);
-  const { trip, loading, leg } = useKakaoTrip(computePlan);
-  // 자동 일정은 카카오 값으로 다 짠 뒤에 보여 줌. 편집 중에는 화면을 유지하고 새 구간만 나중에 바뀜
-  const planLoading = loading && !edited;
-  const plan = useMemo(() => (!trip ? NO_PLAN : planLoading ? { ...trip, days: [], ends: [] } : trip), [trip, planLoading]);
+  const { trip, leg, ...kakao } = useKakaoTrip(computePlan);
+  const plan = trip ?? NO_PLAN;
   const closedIds = useMemo(
     () => new Set((planClosures(plan.days, plan.edited?.startDate) ?? []).flatMap((c) => Object.keys(c.stops))),
     [plan.days, plan.edited?.startDate],
@@ -431,7 +429,7 @@ export default function BusanMap() {
           days={plan.days.map((day, d) => ({ day, ...plan.ends[d] }))}
           unplaced={plan.unplaced}
           skipped={plan.skipped}
-          loading={loading}
+          kakao={kakao}
           leg={leg}
           stops={plan.stops}
           active={activeDay}
@@ -469,7 +467,7 @@ export default function BusanMap() {
           ends={plan.ends}
           edited={plan.edited}
           skipped={plan.skipped}
-          loading={planLoading}
+          kakao={kakao}
           active={activeDay}
           onActive={showDay}
           onClose={() => {

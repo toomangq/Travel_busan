@@ -5,7 +5,7 @@ import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, SheetHandle, sheetClass } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, KakaoButton, SheetHandle, sheetClass, type KakaoState } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
 
 export type PlanSettings = { intensity: Intensity; mode: TravelMode; originId: string };
@@ -19,8 +19,8 @@ type Props = {
   /** 자세히 편집하기에서 고친 일정. 있으면 이 일정을 보여 줌 (설정 고르기는 숨김) */
   edited: EditedPlan | null;
   skipped: string[];
-  /** 자동 일정: 카카오 이동시간을 확인해 일정을 짜는 중 (days 는 비어 있음) */
-  loading: boolean;
+  /** 카카오 이동시간 반영 버튼 */
+  kakao: KakaoState;
   active: number | null;
   onActive: (day: number | null) => void;
   onClose: () => void;
@@ -39,7 +39,7 @@ const chip = (on: boolean) =>
   `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, loading, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
+export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
@@ -100,9 +100,7 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
         </>
       )}
 
-      {loading ? (
-        <p role="status" className="my-6 text-center text-sm font-bold opacity-70">⏳ 카카오에서 이동시간을 확인해 일정을 짜는 중…</p>
-      ) : days.length === 0 ? (
+      {days.length === 0 ? (
         <div className="my-6 text-center">
           <p className="text-sm opacity-70">일정에 넣을 곳이 없어요. 버킷리스트에 방문할 곳을 담아 주세요.</p>
           {edited && (
@@ -158,6 +156,7 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
             ))}
             {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">숙소·면세점은 일정에서 뺐어요: {skipped.join(", ")}</p>}
           </div>
+          <KakaoButton {...kakao} />
         </>
       )}
     </section>

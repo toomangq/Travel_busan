@@ -3,13 +3,11 @@
  * 모든 조합을 조회하면 쿼터가 모자라서, 추정값으로 짠 일정에 실제로 들어간 구간만 조회하고 그 값으로 다시 짠다.
  * 카카오 값은 메모리에만 두고 저장하지 않는다. 확인: npm run check:leg-times
  */
-import { buildDay, estimateLeg, type DayPlan, type LegFn, type Point, type TravelMode } from "./itinerary.ts";
+import { buildDay, CAR_FACTOR, CAR_WEEKEND_FACTOR, estimateLeg, roundUp5, type DayPlan, type LegFn, type Point, type TravelMode } from "./itinerary.ts";
 
 /** 대중교통은 대기 시간까지 감안해 검색 시간의 1.3배 */
 export const TRANSIT_FACTOR = 1.3;
-/** 자동차는 검색 시간의 1.1배, 시작 날짜상 토·일인 날은 1.5배 (사용자 결정) */
-export const CAR_FACTOR = 1.1;
-export const CAR_WEEKEND_FACTOR = 1.5;
+export { CAR_FACTOR, CAR_WEEKEND_FACTOR };
 
 /** 시작 날짜("YYYY-MM-DD")에서 d 일 뒤가 토·일인지. 날짜가 없으면 false */
 export function isWeekend(start: string | undefined, d: number) {
@@ -45,12 +43,12 @@ export const legKey = (a: Point, b: Point, mode: TravelMode) => `mode=${mode}&sy
 /** 조회한 구간은 카카오 값(반대 방향 값도 씀), 도보·조회 안 한 구간은 추정값 */
 export function kakaoLegFn(times: LegTimes, carFactor = CAR_FACTOR): LegFn {
   return (a, b, mode) => {
-    const estimate = estimateLeg(a, b, mode);
+    const estimate = estimateLeg(a, b, mode, carFactor);
     if (estimate.walk) return estimate;
     const seconds = times.get(legKey(a, b, mode)) ?? times.get(legKey(b, a, mode));
     if (seconds == null) return estimate;
     const factor = mode === "car" ? carFactor : TRANSIT_FACTOR;
-    return { ...estimate, minutes: Math.round((seconds * factor) / 60), kakao: true };
+    return { ...estimate, minutes: roundUp5((seconds * factor) / 60), kakao: true };
   };
 }
 
