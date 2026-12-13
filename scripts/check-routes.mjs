@@ -15,7 +15,7 @@ test("루트 데이터: id·분류·별·거리·시간", () => {
     assert.ok(groups.has(r.group), `${r.id}: 없는 분류 ${r.group}`);
     assert.ok(r.difficulty >= 1 && r.difficulty <= DIFFICULTY_MAX, `${r.id}: 난이도`);
     assert.ok(r.distanceKm > 0 && r.durationHours > 0, `${r.id}: 거리·시간`);
-    for (const s of r.sections ?? []) assert.ok(Number.isInteger(s.from) && Number.isInteger(s.to) && 0 <= s.from && s.from < s.to && s.to < r.path.length && s.label && (s.labelAt == null || (s.labelAt >= s.from && s.labelAt <= s.to)), `${r.id}: 구간 ${s.label} 번호`);
+    for (const s of r.sections ?? []) assert.ok(Number.isInteger(s.from) && Number.isInteger(s.to) && 0 <= s.from && s.from < s.to && s.to < r.path.length && typeof s.label === "string" && (s.labelAt == null || (s.labelAt >= s.from && s.labelAt <= s.to)), `${r.id}: 구간 ${s.label} 번호`);
     assert.ok(r.path.length >= 2, `${r.id}: 경로 점이 부족`);
     for (const [x, y] of r.path) assert.ok(x >= 0 && x <= 1600 && y >= 0 && y <= 1446, `${r.id}: 지도 밖 점 ${x},${y}`);
   }

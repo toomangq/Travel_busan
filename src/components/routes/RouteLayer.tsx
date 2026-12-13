@@ -85,7 +85,8 @@ export default function RouteLayer({ routes, u, activeId, onSelect, wasDrag }: P
               </g>
             ))}
             {r.sections?.map((s) => {
-              const [lx, ly] = s.labelAt != null ? r.path[s.labelAt] : sectionMid(r.path, s);
+              if (!s.label) return null; // 이름표 없이 띠만
+              const [lx, ly] = s.labelPos ?? (s.labelAt != null ? r.path[s.labelAt] : sectionMid(r.path, s));
               const w = (s.label.length * 11 + 14) * u;
               const h = 20 * u;
               const x0 = lx + 10 * u;

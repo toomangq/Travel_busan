@@ -134,10 +134,12 @@ type BridgeProps = {
   style: BridgeStyle;
   /** 케이블 색 */
   accent: string;
+  /** 두께 배율(상판·그림자·교각 높이, 기본 1) — 좁은 물길을 건너는 짧은 다리는 줄여서 맞춤 */
+  size?: number;
 };
 
 /** 다리 일러스트: 양 끝점을 받아 그 사이에 다리를 그림 */
-function Bridge({ name, from, to, style, accent }: BridgeProps) {
+function Bridge({ name, from, to, style, accent, size = 1 }: BridgeProps) {
   const [x1, y1] = from;
   const [x2, y2] = to;
   const len = Math.hypot(x2 - x1, y2 - y1);
@@ -149,7 +151,7 @@ function Bridge({ name, from, to, style, accent }: BridgeProps) {
   const deck = `M${-h} 0 L${h} 0`;
   const piers = Math.max(2, Math.round(len / 28));
   return (
-    <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${angle})`} aria-label={name}>
+    <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${angle}) scale(1 ${size})`} aria-label={name}>
       {/* 물에 비친 그림자 */}
       <path d={`M${-h} 5 L${h} 5`} stroke="#2d6f96" strokeWidth="5" strokeLinecap="round" opacity="0.25" />
       {/* 교각 */}
@@ -196,7 +198,8 @@ function Bridge({ name, from, to, style, accent }: BridgeProps) {
 const BRIDGES: BridgeProps[] = [
   { name: "광안대교", from: [1010, 985], to: [1120, 839], style: "suspension", accent: "#f08a5d" },
   { name: "부산항대교", from: [757, 1119], to: [807, 1052], style: "cable", accent: "#5b74d6" },
-  { name: "남항대교", from: [625, 1225], to: [688, 1208], style: "girder", accent: "#ffd166" },
+  // 남항대교: 카카오맵 기준 서쪽 끝 = 윈덤그랜드 북쪽(암남동), 동쪽 끝 = 흰여울문화마을 북쪽(영도 남항동 수변공원)
+  { name: "남항대교", from: [631, 1183], to: [665, 1173], style: "girder", accent: "#ffd166", size: 0.55 },
 ];
 
 export function SeaDecorations() {
