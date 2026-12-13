@@ -67,18 +67,22 @@ test("중단하면 결과를 내지 않음", async () => {
   await assert.rejects(run);
 });
 
-test("배수: 대중교통 1.3, 자동차 1.2, 주말 자동차 1.5, 5분 단위 올림", () => {
+test("배수: 대중교통 1.15, 자동차 1.2, 주말 자동차 1.5, 5분 단위 올림", () => {
   const [a, b] = [{ lat: 35.1, lng: 129.0 }, { lat: 35.2, lng: 129.1 }];
   const times = new Map([[legKey(a, b, "car"), 1000], [legKey(a, b, "transit"), 1000]]);
   assert.equal(kakaoLegFn(times)(a, b, "car").minutes, 20); // 16.7분 × 1.2 = 20
   assert.equal(kakaoLegFn(times, 1.5)(a, b, "car").minutes, 25); // 25분
-  assert.equal(kakaoLegFn(times)(a, b, "transit").minutes, 25); // 21.7분
-  assert.equal(kakaoLegFn(times, 1.5)(a, b, "transit").minutes, 25);
+  assert.equal(kakaoLegFn(times)(a, b, "transit").minutes, 20); // 19.2분
+  assert.equal(kakaoLegFn(times, 1.5)(a, b, "transit").minutes, 20);
   // 조회 전 추정값도 주말에는 자동차만 늘어남
   const none = new Map();
   assert.ok(kakaoLegFn(none, 1.5)(a, b, "car").minutes > kakaoLegFn(none)(a, b, "car").minutes);
   assert.equal(kakaoLegFn(none, 1.5)(a, b, "transit").minutes, kakaoLegFn(none)(a, b, "transit").minutes);
   for (const mode of ["car", "transit"]) assert.equal(estimateLeg(a, b, mode).minutes % 5, 0);
+  // 도보도 5분 단위 올림
+  const near = estimateLeg(a, { lat: a.lat + 0.005, lng: a.lng }, "transit");
+  assert.ok(near.walk);
+  assert.equal(near.minutes, 15); // 10.8분
   // 2026-12-19 는 토요일
   assert.deepEqual([0, 1, 2].map((d) => isWeekend("2026-12-18", d)), [false, true, true]);
   assert.equal(isWeekend(undefined, 0), false);

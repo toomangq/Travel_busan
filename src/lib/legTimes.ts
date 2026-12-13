@@ -3,11 +3,9 @@
  * 모든 조합을 조회하면 쿼터가 모자라서, 추정값으로 짠 일정에 실제로 들어간 구간만 조회하고 그 값으로 다시 짠다.
  * 카카오 값은 메모리에만 두고 저장하지 않는다. 확인: npm run check:leg-times
  */
-import { buildDay, CAR_FACTOR, CAR_WEEKEND_FACTOR, estimateLeg, roundUp5, type DayPlan, type LegFn, type Point, type TravelMode } from "./itinerary.ts";
+import { buildDay, CAR_FACTOR, CAR_WEEKEND_FACTOR, estimateLeg, roundUp5, TRANSIT_FACTOR, type DayPlan, type LegFn, type Point, type TravelMode } from "./itinerary.ts";
 
-/** 대중교통은 대기 시간까지 감안해 검색 시간의 1.3배 */
-export const TRANSIT_FACTOR = 1.3;
-export { CAR_FACTOR, CAR_WEEKEND_FACTOR };
+export { CAR_FACTOR, CAR_WEEKEND_FACTOR, TRANSIT_FACTOR };
 
 /** 시작 날짜("YYYY-MM-DD")에서 d 일 뒤가 토·일인지. 날짜가 없으면 false */
 export function isWeekend(start: string | undefined, d: number) {

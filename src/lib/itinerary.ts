@@ -63,18 +63,21 @@ export function distanceKm(a: Point, b: Point) {
 export const CAR_FACTOR = 1.2;
 export const CAR_WEEKEND_FACTOR = 1.5;
 
-/** 도보가 아닌 이동시간은 5분 단위로 올림 (12분 → 15분). 1e-9: 소수 계산 오차로 10분이 15분이 되지 않게 */
+/** 대중교통은 대기 시간까지 감안해 1.15배 (사용자 결정) */
+export const TRANSIT_FACTOR = 1.15;
+
+/** 모든 이동시간(도보 포함)은 5분 단위로 올림 (12분 → 15분). 1e-9: 소수 계산 오차로 10분이 15분이 되지 않게 */
 export const roundUp5 = (minutes: number) => Math.ceil(minutes / 5 - 1e-9) * 5;
 
 /**
  * 직선거리 추정. 식은 2026-12-13(일) 오전 카카오 표본(대중교통 100·자동차 50구간)에 맞춘 값:
- * 대중교통 26√km − 8 (대기 1.3배 포함), 자동차는 조회 시간 8.2√km − 1.8 에 배수를 곱함. 평균 오차 20% 안팎
+ * 조회 시간은 대중교통 20√km − 6.2, 자동차 8.2√km − 1.8 로 보고 교통수단별 배수를 곱함. 평균 오차 20% 안팎
  */
 export function estimateLeg(a: Point, b: Point, mode: TravelMode, carFactor = CAR_FACTOR): Leg {
   const km = distanceKm(a, b);
-  if (km < 0.8) return { km, walk: true, minutes: Math.max(3, Math.round(((km * 1.3) / 4) * 60)) };
+  if (km < 0.8) return { km, walk: true, minutes: roundUp5(Math.max(3, ((km * 1.3) / 4) * 60)) };
   const root = Math.sqrt(km);
-  const minutes = mode === "car" ? (8.2 * root - 1.8) * carFactor : 26 * root - 8;
+  const minutes = mode === "car" ? (8.2 * root - 1.8) * carFactor : (20 * root - 6.2) * TRANSIT_FACTOR;
   return { km, walk: false, minutes: roundUp5(minutes) };
 }
 
