@@ -65,6 +65,9 @@ svg text {
   to { opacity: 1; transform: none; }
 }
 .toast-pop { animation: toast-pop 0.2s ease-out; }
+/* 버킷리스트에 담은 수가 바뀔 때 한 번 튐 */
+@keyframes badge-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.badge-bump { animation: badge-bump 0.4s ease-out; }
 
 /* 지도를 움직이는 동안(useMapViewport가 data-moving을 붙임)에는 장식 애니메이션을 멈춰 그림을 다시 그리지 않게 함 */
 /* 교통 거점 그림(역·공항·터미널) */
@@ -85,7 +88,7 @@ svg text {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop { animation: none; }
+  .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop, .badge-bump { animation: none; }
 }
 
 /* 휴대폰용 스크롤 위치 막대 (components/ScrollBars.tsx) */

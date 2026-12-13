@@ -92,9 +92,18 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const togglePlan = () => setPlanCollapsed((c) => !c);
   /** 접힌 일정 시트(제목 줄) 위로 지도 버튼·배율 표시를 올림 (모바일) */
   const aboveSheet = planOpen ? "max-sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom))]" : "";
-  /** 일정이 열린 채 지도 빈 곳을 탭하면 시트 접기·펼치기 (모바일만. 드래그·마커·두 번 탭 확대는 제외) */
+  /** 지도 빈 곳을 누르면 열린 카드(명소·장소·루트)를 닫음. 열린 카드가 없고 일정이 열려 있으면 시트 접기·펼치기(모바일만, 두 번 탭 확대는 제외) */
   const onMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (!planOpen || window.innerWidth >= 640 || wasDrag() || (e.target as Element).closest("[data-marker]")) return;
+    if (wasDrag() || (e.target as Element).closest("[data-marker]")) return;
+    if (selected || openPlace || (openRoute && !planOpen)) {
+      setSelected(null);
+      setPlaceId(null);
+      setRouteId(null);
+      setRouteNotice(null);
+      lastMapTap.current = performance.now();
+      return;
+    }
+    if (!planOpen || window.innerWidth >= 640) return;
     const now = performance.now();
     const double = now - lastMapTap.current < 300;
     lastMapTap.current = now;
@@ -494,7 +503,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       </div>
 
       {/* 확대/축소 컨트롤 */}
-      <div className={`absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-[480px]:right-2 ${aboveSheet}`}>
+      <div className={`absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-end gap-2 max-[480px]:right-2 ${aboveSheet}`}>
         <BucketPanel
           onSelect={select}
           onPlan={openPlan}

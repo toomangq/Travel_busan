@@ -117,18 +117,24 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
 
   return (
     <>
-      <div className="relative">
+      <div className="relative mb-1">
+        {/* 핵심 기능이라 확대·축소 버튼보다 크고 진하게, 이름표를 붙임 */}
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`내 버킷리스트 열기, ${count}곳`}
           title="내 버킷리스트"
-          className={`relative grid h-11 w-11 place-items-center rounded-2xl border-[3px] border-[#4a3426] text-2xl leading-none shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] max-[480px]:h-10 max-[480px]:w-10 max-[480px]:text-xl ${
-            viewMode === "bucket" ? "bg-[#ffd166]" : "bg-[#fffaf0]"
+          className={`relative flex h-16 w-14 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] text-white shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] ${
+            viewMode === "bucket" ? "ring-4 ring-[#ffd166]" : "ring-2 ring-[#fffaf0]"
           }`}
         >
-          <span aria-hidden="true">🧳</span>
-          <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#fffaf0] bg-[#e85d5d] px-1 text-[11px] leading-none font-extrabold text-white">
+          <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#fffaf0] text-2xl leading-none">🧳</span>
+          <span aria-hidden="true" className="text-[11px] leading-none font-extrabold whitespace-nowrap">내 버킷</span>
+          {/* key 가 바뀌면 다시 그려져, 담은 수가 달라질 때마다 한 번 튐 */}
+          <span
+            key={count}
+            className={`absolute -top-2.5 -right-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none font-extrabold text-[#4a3426] ${count ? "badge-bump" : ""}`}
+          >
             {count}
           </span>
         </button>

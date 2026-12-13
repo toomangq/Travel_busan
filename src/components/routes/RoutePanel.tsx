@@ -50,14 +50,14 @@ export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChan
         aria-expanded={open}
         aria-controls={open ? "route-panel" : undefined}
         onClick={() => setOpen(!open)}
-        className={`inline-flex h-11 items-center gap-1.5 rounded-2xl border-[3px] border-[#4a3426] px-3.5 text-sm font-extrabold text-[#4a3426] shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] max-[480px]:h-10 max-[480px]:px-3 ${
-          open || checked.size ? "bg-[#ffd166]" : "bg-[#fffaf0]"
+        className={`inline-flex h-12 items-center gap-1.5 rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] px-4 text-base font-extrabold text-white shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] ${
+          open || checked.size ? "ring-4 ring-[#ffd166]" : "ring-2 ring-[#fffaf0]"
         }`}
       >
-        <span aria-hidden="true">🧭</span>
+        <span aria-hidden="true" className="text-xl leading-none">🧭</span>
         추천 루트
         {checked.size > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0f9d8a] px-1 text-[11px] leading-none text-white">{checked.size}</span>
+          <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none text-[#4a3426]">{checked.size}</span>
         )}
       </button>
 
