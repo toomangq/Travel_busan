@@ -116,6 +116,18 @@ const SPECIAL_IDS = [
   "p072", // F1963
 ];
 
+/** '한적한 자연을 느끼는 자연 러버'의 명소 (사용자가 고른 8곳) */
+const NATURE_IDS = [
+  "p030", // 낙동강하구에코센터
+  "p039", // 다대포해수욕장
+  "p004", // 삼락생태공원
+  "p010", // 아홉산 숲
+  "p138", // 범어사
+  "p041", // 송정해수욕장
+  "p168", // 오랑대
+  "p167", // 대변항
+];
+
 export const ROUTES: Route[] = [
   {
     id: "must-see-all",
@@ -154,6 +166,20 @@ export const ROUTES: Route[] = [
     description: `늘 가던 곳 말고 한 걸음 옆의 부산 ${SPECIAL_IDS.length}곳. 죽성 바닷가, 원도심 40계단·근현대역사관과 시장 골목, 낙동강 노을, 와이어 공장을 바꾼 F1963까지 대중교통으로 둘러보는 루트. 송도에서는 해상케이블카도 타 보세요`,
     stops: SPECIAL_IDS,
     image: "/images/attractions/%EC%A3%BD%EC%84%B1%EB%93%9C%EB%A6%BC%EC%84%B8%ED%8A%B8%EC%9E%A5.jpg",
+    imageCredit: "한국관광공사 (공공누리 제1유형)",
+    color: "#b86e00",
+    planStyle: { intensity: "normal", mode: "transit" },
+    path: [],
+  },
+  {
+    id: "must-see-nature",
+    group: "must-see",
+    title: "4. 한적한 자연을 느끼는 자연 러버 (대중교통, 4일)",
+    period: "약 4일",
+    audience: "유명 관광지보단 한적한 자연을 느끼고 싶은 관광객",
+    description: `북적이는 명소 대신 숲과 강, 바다를 천천히 누리는 ${NATURE_IDS.length}곳. 낙동강 하구의 철새와 갈대, 다대포 노을, 아홉산 대숲, 금정산 자락의 범어사, 오랑대와 대변항의 바닷바람까지 하루 두세 곳씩 둘러보는 루트. 아홉산 숲은 방문 전 예약이 필요해요`,
+    stops: NATURE_IDS,
+    image: "/images/attractions/%EC%95%84%ED%99%89%EC%82%B0%20%EC%88%B2.jpg",
     imageCredit: "한국관광공사 (공공누리 제1유형)",
     color: "#b86e00",
     planStyle: { intensity: "normal", mode: "transit" },

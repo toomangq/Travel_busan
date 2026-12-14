@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ATTRACTIONS } from "../src/data/attractions.ts";
+import { VISIT_DURATIONS } from "../src/data/visitDurations.ts";
 import { DIFFICULTY_MAX, ROUTE_BY_ID, ROUTE_GROUPS, ROUTES } from "../src/data/routes.ts";
 import { BUCKET_MAX } from "../src/lib/bucketStorage.ts";
 import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute, lockingRoutes, uncheckRoutes, blockedReason } from "../src/lib/routeStorage.ts";
@@ -65,6 +66,16 @@ test("주요 명소는 가봐서 특별한 곳으로!: 고른 12곳, 중간·대
     r.stops.map((id) => BY_ID.get(id).name),
     ["40계단 문화관광테마거리", "아미산전망대", "죽성드림세트장", "오시리아 관광단지", "다대포해수욕장", "송도해수욕장", "송정해수욕장", "오륙도스카이워크", "부산근현대역사관", "국제시장", "부평깡통야시장", "F1963"],
   );
+  assert.deepEqual(r.planStyle, { intensity: "normal", mode: "transit" });
+});
+
+test("한적한 자연을 느끼는 자연 러버: 고른 8곳, 중간·대중교통, 모두 일정에 넣을 수 있음", () => {
+  const r = ROUTE_BY_ID.get("must-see-nature");
+  assert.deepEqual(
+    r.stops.map((id) => BY_ID.get(id).name),
+    ["낙동강하구에코센터", "다대포해수욕장", "삼락생태공원", "아홉산 숲", "범어사", "송정해수욕장", "오랑대", "대변항"],
+  );
+  for (const id of r.stops) assert.ok(VISIT_DURATIONS[id], `${id}: 머무는 시간이 없으면 일정에서 빠짐`);
   assert.deepEqual(r.planStyle, { intensity: "normal", mode: "transit" });
 });
 
