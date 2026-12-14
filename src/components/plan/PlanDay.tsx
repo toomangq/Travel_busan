@@ -238,3 +238,15 @@ export function ClosureAlert({ closures, onDay }: { closures: DayClosures[] | nu
     </button>
   );
 }
+
+/** 여행 Style·방법 고르기 단추. locked 면 회색 (놓칠 수 없는 명소 루트가 체크된 동안) */
+export const styleChip = (on: boolean, locked = false) =>
+  `rounded-full border-2 px-3 py-1 text-xs font-extrabold ${
+    locked
+      ? `cursor-not-allowed ${on ? "border-gray-400 bg-gray-300 text-gray-600" : "border-gray-300 bg-gray-100 text-gray-400"}`
+      : `border-[#4a3426] ${on ? "bg-[#ffd166]" : "bg-white"}`
+  }`;
+
+export function StyleLockNote() {
+  return <p className="mt-1 text-[11px] break-keep text-gray-500">🔒 ‘놓칠 수 없는 명소 루트’를 담아 Style·방법이 고정돼요</p>;
+}

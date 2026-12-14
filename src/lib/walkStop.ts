@@ -19,8 +19,8 @@ export function walkStop(route: Route): Stop {
     const [x, y] = route.path[i];
     return { name, x, y, ...mapToLatLng(x, y) };
   };
-  const start = end(0, route.start);
-  const finish = end(route.path.length - 1, route.end);
+  const start = end(0, route.start ?? "");
+  const finish = end(route.path.length - 1, route.end ?? "");
   const zone = (p: { lat: number; lng: number }) => zoneOf(districtOf(undefined, p.lat, p.lng));
   return {
     id: walkStopId(route.id),
@@ -29,7 +29,7 @@ export function walkStop(route: Route): Stop {
     lng: start.lng,
     x: start.x,
     y: start.y,
-    stay: Math.round(route.durationHours * 60),
+    stay: Math.round((route.durationHours ?? 0) * 60),
     zone: zone(start),
     zones: [...new Set([zone(start), zone(finish)])],
     walk: {

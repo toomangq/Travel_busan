@@ -79,46 +79,71 @@ export default function RouteCard({ route: r, notice, onSelectStop, onClose }: P
       )}
 
       <dl className="mt-2 space-y-1.5 text-sm max-[480px]:text-[13px]">
-        <div className="flex gap-2">
-          <dt className="w-14 shrink-0 font-semibold opacity-60">거리</dt>
-          <dd className="font-bold">{r.distanceKm}km</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-14 shrink-0 font-semibold opacity-60">소요시간</dt>
-          <dd className="break-keep">
-            <span className="font-bold">{hours(r.durationHours)}</span>
-            {r.durationNote && <span className="opacity-75"> ({r.durationNote})</span>}
-          </dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-14 shrink-0 font-semibold opacity-60">시작점</dt>
-          <dd className="break-keep">
-            {r.start}
-            {r.startNote && <span className="block text-xs opacity-60">🚌 {r.startNote}</span>}
-          </dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-14 shrink-0 font-semibold opacity-60">종착점</dt>
-          <dd className="break-keep">{r.end}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-14 shrink-0 font-semibold opacity-60">난이도</dt>
-          <dd aria-label={`난이도 ${DIFFICULTY_MAX}단계 중 ${r.difficulty}단계`}>
-            <span className="text-[#f5a623]">{"★".repeat(r.difficulty)}</span>
-            <span className="text-[#4a3426]/25">{"★".repeat(DIFFICULTY_MAX - r.difficulty)}</span>
-          </dd>
-        </div>
+        {r.group === "must-see" ? (
+          // 명소 루트: 거리·시작점·종착점·난이도 없이 기간·대상 (사용자 결정, 앞으로 만드는 명소 루트도 같음)
+          <>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">기간</dt>
+              <dd className="font-bold">{r.period}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">대상</dt>
+              <dd className="break-keep">{r.audience}</dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">거리</dt>
+              <dd className="font-bold">{r.distanceKm}km</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">소요시간</dt>
+              <dd className="break-keep">
+                <span className="font-bold">{hours(r.durationHours ?? 0)}</span>
+                {r.durationNote && <span className="opacity-75"> ({r.durationNote})</span>}
+              </dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">시작점</dt>
+              <dd className="break-keep">
+                {r.start}
+                {r.startNote && <span className="block text-xs opacity-60">🚌 {r.startNote}</span>}
+              </dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">종착점</dt>
+              <dd className="break-keep">{r.end}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-14 shrink-0 font-semibold opacity-60">난이도</dt>
+              <dd aria-label={`난이도 ${DIFFICULTY_MAX}단계 중 ${r.difficulty}단계`}>
+                <span className="text-[#f5a623]">{"★".repeat(r.difficulty ?? 0)}</span>
+                <span className="text-[#4a3426]/25">{"★".repeat(DIFFICULTY_MAX - (r.difficulty ?? 0))}</span>
+              </dd>
+            </div>
+          </>
+        )}
         <div className="flex gap-2">
           <dt className="w-14 shrink-0 font-semibold opacity-60">설명</dt>
           <dd className="leading-relaxed break-keep">{r.description}</dd>
         </div>
+        {r.planStyle && (
+          <div className="flex gap-2">
+            <dt className="w-14 shrink-0 font-semibold opacity-60">일정</dt>
+            <dd className="break-keep">
+              <span className="font-bold">빽빽 · 대중교통</span>
+              <span className="opacity-75"> (고정)</span>
+            </dd>
+          </div>
+        )}
         {stops.length > 0 && (
           <div className="flex gap-2">
-            <dt className="w-14 shrink-0 font-semibold opacity-60">경유</dt>
+            <dt className="w-14 shrink-0 font-semibold opacity-60">{r.path.length ? "경유" : `명소 ${stops.length}`}</dt>
             <dd className="flex flex-wrap items-center gap-1">
               {stops.map((a, i) => (
                 <span key={a.id} className="inline-flex items-center gap-1">
-                  {i > 0 && <span aria-hidden="true" className="opacity-40">→</span>}
+                  {i > 0 && r.path.length > 0 && <span aria-hidden="true" className="opacity-40">→</span>}
                   <button
                     type="button"
                     onClick={() => onSelectStop(a)}

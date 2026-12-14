@@ -15,7 +15,7 @@ import PlacePopup from "./PlacePopup";
 import PlanLayer from "../plan/PlanLayer";
 import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
 import { DAY_LIMIT, buildDay, planTrip, type DayPlan, type LegFn, type Stop, type TravelMode } from "@/lib/itinerary";
-import { fromAuto, loadPlan, savePlan, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
+import { fromAuto, loadPlan, savePlan, setStyle, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
 import PlanEditor from "../plan/PlanEditor";
 import useKakaoTrip from "../plan/useKakaoTrip";
@@ -79,10 +79,17 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const shownRoutes = useMemo(() => ROUTES.filter((r) => checkedRoutes.has(r.id)), [checkedRoutes]);
   // 일정 만들기에 넣을 걷기 루트 (체크된 것): 루트마다 묶음 방문지 하나 (planData.walkStop)
   const planWalks = useMemo(() => shownRoutes.filter((r) => r.group === "walking"), [shownRoutes]);
+  // 체크한 루트가 여행 Style·방법을 고정하면 (놓칠 수 없는 명소: 빽빽·대중교통) 그 값으로 일정을 짬
+  const styleLock = shownRoutes.find((r) => r.planStyle)?.planStyle ?? null;
   // 일정 만들기: 설정이 바뀌거나 담은 곳이 바뀌면 다시 계산
   const [planOpen, setPlanOpen] = useState(false);
+  /** 숙소 위치 안내 말풍선: 일정 화면을 열 때 한 번 */
+  const [originHint, setOriginHint] = useState(false);
+  const hideOriginHint = useCallback(() => setOriginHint(false), []);
   const [planDay, setPlanDay] = useState<number | null>(null);
   const [planSettings, setPlanSettings] = useState<PlanSettings>({ intensity: "normal", mode: "transit", originId: "" });
+  /** 화면과 계산에 쓰는 설정. 고정이 풀리면 사용자가 골랐던 planSettings 로 돌아감 */
+  const settings = useMemo<PlanSettings>(() => (styleLock ? { ...planSettings, ...styleLock } : planSettings), [planSettings, styleLock]);
   /** 자세히 편집하기에서 고친 일정 (일정 만들기를 열 때 불러옴). 있으면 여행 일정 화면도 이 일정을 보여 줌. editing 이면 편집 화면 */
   const [edited, setEdited] = useState<EditedPlan | null>(null);
   const [editing, setEditing] = useState(false);
@@ -114,11 +121,16 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     if (!planOpen) return null;
     return (leg: LegFn, weekendLeg: LegFn): PlanResult => {
       if (edited) {
-        const { stops, skipped } = toStops(bucketItems, edited.intensity, planWalks);
-        // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
-        const { plan: synced, unplaced } = syncWithBucket(edited, stops);
-        const byId = new Map(stops.map((s) => [s.id, s]));
+        const { stops, skipped } = toStops(bucketItems, styleLock?.intensity ?? edited.intensity, planWalks);
         const origin = (id: string) => ORIGINS.find((o) => o.id === id) ?? null;
+        // 고정값과 다르게 고쳐 둔 일정은 날짜 배정은 두고 Style·방법만 바꿈
+        const base =
+          styleLock && (edited.intensity !== styleLock.intensity || edited.mode !== styleLock.mode)
+            ? setStyle(edited, styleLock, { stops, anchorOf: origin, leg })
+            : edited;
+        // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
+        const { plan: synced, unplaced } = syncWithBucket(base, stops);
+        const byId = new Map(stops.map((s) => [s.id, s]));
         const meals = DAY_LIMIT[synced.intensity].meals;
         const ends = synced.days.map((_, d) => ({ start: origin(synced.anchors[d]), end: origin(synced.anchors[d + 1]) }));
         const weekend = synced.days.map((_, d) => isWeekend(synced.startDate, d));
@@ -127,12 +139,12 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         );
         return { days, ends, mode: synced.mode, weekend, skipped, stops, unplaced, edited: synced };
       }
-      const { stops, skipped } = toStops(bucketItems, planSettings.intensity, planWalks);
-      const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
-      const days = planTrip(stops, planSettings.intensity, planSettings.mode, origin, leg);
-      return { days, ends: days.map(() => ({ start: origin, end: origin })), mode: planSettings.mode, skipped, stops, unplaced: [], edited: null };
+      const { stops, skipped } = toStops(bucketItems, settings.intensity, planWalks);
+      const origin = ORIGINS.find((o) => o.id === settings.originId) ?? null;
+      const days = planTrip(stops, settings.intensity, settings.mode, origin, leg);
+      return { days, ends: days.map(() => ({ start: origin, end: origin })), mode: settings.mode, skipped, stops, unplaced: [], edited: null };
     };
-  }, [planOpen, edited, bucketItems, planSettings, planWalks]);
+  }, [planOpen, edited, bucketItems, settings, styleLock, planWalks]);
   const { trip, leg, ...kakao } = useKakaoTrip(computePlan);
   const plan = trip ?? NO_PLAN;
   const closedIds = useMemo(
@@ -197,7 +209,9 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setViewMode("bucket");
     setPlanOpen(true);
     setPlanCollapsed(false);
-    setEdited(loadPlan((id) => ORIGINS.some((o) => o.id === id)));
+    const saved = loadPlan((id) => ORIGINS.some((o) => o.id === id));
+    setEdited(saved);
+    setOriginHint(!saved && !planSettings.originId);
     setEditing(false);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId);
     const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places, ...(origin ? [origin] : [])];
@@ -212,7 +226,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   };
   /** 자세히 편집하기: 고친 일정이 있으면 그대로 이어서, 없으면 자동 일정을 복사해 시작 */
   const startEdit = () => {
-    if (!edited) updateEdited(fromAuto(plan.days, planSettings.originId, planSettings.intensity, planSettings.mode));
+    if (!edited) updateEdited(fromAuto(plan.days, settings.originId, settings.intensity, settings.mode));
     setEditing(true);
     setPlanDay(null);
   };
@@ -229,8 +243,10 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setSelected(null);
     setPlaceId(null);
     setRouteId(r.id);
+    // 경로선이 없는 루트는 경유 명소 전체가 보이게
+    const stops = new Set(r.stops);
     fitTo(
-      r.path.map(([x, y]) => ({ x, y })),
+      r.path.length ? r.path.map(([x, y]) => ({ x, y })) : ATTRACTIONS.filter((a) => stops.has(a.id)),
       window.innerWidth < 640 ? { bottom: Math.round(size.h * 0.6) } : { left: 340 },
     );
   };
@@ -240,9 +256,9 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     const r = ROUTE_BY_ID.get(id);
     if (on && r) {
       const parts: string[] = [];
-      if (res.added.length) parts.push(`🧳 경유 명소 ${res.added.length}곳을 버킷리스트에 담았어요`);
+      if (res.added.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소 ${res.added.length}곳을 버킷리스트에 담았어요`);
       if (res.skipped.length) parts.push(`버킷리스트가 가득 차 ${res.skipped.length}곳은 못 담았어요`);
-      if (!res.added.length && !res.skipped.length) parts.push("🧳 경유 명소는 이미 버킷리스트에 있어요");
+      if (!res.added.length && !res.skipped.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소는 이미 버킷리스트에 있어요`);
       if (res.added.length) parts.push("체크를 풀면 이때 담긴 곳은 다시 빠져요");
       setRouteNotice({ routeId: id, text: parts.join(" · ") });
       selectRoute(r);
@@ -464,7 +480,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         )}
 
         {/* 추천 루트 경로선 (체크한 루트만). 역 점보다 아래에 그려 시작·끝 역의 말풍선이 가리지 않게. 일정이 열려 있으면 숨김 */}
-        {!planOpen && <RouteLayer routes={shownRoutes} u={u} activeId={routeId} onSelect={selectRoute} wasDrag={wasDrag} />}
+        {!planOpen && <RouteLayer routes={shownRoutes.filter((r) => r.path.length)} u={u} activeId={routeId} onSelect={selectRoute} wasDrag={wasDrag} />}
 
         {/* 역 점·역 번호 (확대했을 때만) */}
         <SubwayStations u={u} onHover={hoverStation} />
@@ -559,6 +575,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       {planOpen && editing && plan.edited && (
         <PlanEditor
           plan={plan.edited}
+          locked={!!styleLock}
           days={plan.days.map((day, d) => ({ day, ...plan.ends[d] }))}
           unplaced={plan.unplaced}
           skipped={plan.skipped}
@@ -591,9 +608,13 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       )}
       {planOpen && !editing && (
         <PlanPanel
-          settings={planSettings}
+          settings={settings}
+          locked={!!styleLock}
+          originHint={originHint}
+          onOriginHintDone={hideOriginHint}
           onChange={(s) => {
-            setPlanSettings(s);
+            // 고정 중에 숙소를 바꿔도 사용자가 골랐던 Style·방법은 그대로 둠
+            setPlanSettings(styleLock ? { ...planSettings, originId: s.originId } : s);
             setPlanDay(null);
           }}
           days={plan.days}
@@ -618,7 +639,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
               const count = new Map<string, number>();
               e.anchors.forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
               const originId = [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
-              setPlanSettings({ intensity: e.intensity, mode: e.mode, originId });
+              setPlanSettings(styleLock ? { ...planSettings, originId } : { intensity: e.intensity, mode: e.mode, originId });
             }
             updateEdited(null);
             setPlanDay(null);

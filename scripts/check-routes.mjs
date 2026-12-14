@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ATTRACTIONS } from "../src/data/attractions.ts";
 import { DIFFICULTY_MAX, ROUTE_BY_ID, ROUTE_GROUPS, ROUTES } from "../src/data/routes.ts";
+import { BUCKET_MAX } from "../src/lib/bucketStorage.ts";
 import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute, lockingRoutes, uncheckRoutes } from "../src/lib/routeStorage.ts";
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
@@ -13,6 +14,13 @@ test("루트 데이터: id·분류·별·거리·시간", () => {
   const groups = new Set(ROUTE_GROUPS.map((g) => g.id));
   for (const r of ROUTES) {
     assert.ok(groups.has(r.group), `${r.id}: 없는 분류 ${r.group}`);
+    for (const s of r.stops) assert.ok(BY_ID.has(s), `${r.id}: 없는 명소 id ${s}`);
+    if (r.group === "must-see") {
+      assert.ok(r.period && r.audience, `${r.id}: 기간·대상`);
+      assert.equal(r.distanceKm, undefined, `${r.id}: 명소 루트는 거리를 넣지 않음`);
+      continue;
+    }
+    assert.ok(r.start && r.end, `${r.id}: 시작점·종착점`);
     assert.ok(r.difficulty >= 1 && r.difficulty <= DIFFICULTY_MAX, `${r.id}: 난이도`);
     assert.ok(r.distanceKm > 0 && r.durationHours > 0, `${r.id}: 거리·시간`);
     for (const s of r.sections ?? []) assert.ok(Number.isInteger(s.from) && Number.isInteger(s.to) && 0 <= s.from && s.from < s.to && s.to < r.path.length && typeof s.label === "string" && (s.labelAt == null || (s.labelAt >= s.from && s.labelAt <= s.to)), `${r.id}: 구간 ${s.label} 번호`);
@@ -22,7 +30,7 @@ test("루트 데이터: id·분류·별·거리·시간", () => {
 });
 
 test("경유 명소: 앱에 있는 명소이고, 그 마커 좌표를 경로가 순서대로 지나감", () => {
-  for (const r of ROUTES) {
+  for (const r of ROUTES.filter((x) => x.group === "walking")) {
     let from = 0;
     for (const id of r.stops) {
       const a = BY_ID.get(id);
@@ -32,6 +40,14 @@ test("경유 명소: 앱에 있는 명소이고, 그 마커 좌표를 경로가 
       from = at + 1;
     }
   }
+});
+
+test("여기는 다 가야해: 고른 대표 명소 17곳, 버킷 상한 안, 빽빽·대중교통", () => {
+  const r = ROUTE_BY_ID.get("must-see-all");
+  assert.equal(new Set(r.stops).size, 17);
+  for (const id of r.stops) assert.ok(BY_ID.get(id)?.featured, `${id}: 대표 명소가 아님`);
+  assert.ok(r.stops.length <= BUCKET_MAX, `대표 명소 ${r.stops.length}곳 > 버킷 상한 ${BUCKET_MAX}`);
+  assert.deepEqual(r.planStyle, { intensity: "packed", mode: "transit" });
 });
 
 test("기장 해변가 산책: 임랑해수욕장 → 칠암항 → 일광해수욕장", () => {

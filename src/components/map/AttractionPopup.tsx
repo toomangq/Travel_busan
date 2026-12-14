@@ -174,12 +174,12 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
           title={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
           disabled={!ready}
           onClick={() => {
-            // 걷기 루트로 담은 곳은 하나만 뺄 수 없음: 확인을 받고 루트째 뺌
+            // 추천 루트로 담은 곳은 하나만 뺄 수 없음: 확인을 받고 루트째 뺌
             const routeIds = saved ? locking(a.id) : [];
             if (routeIds.length) {
               const names = routeIds.map((id) => `「${ROUTE_BY_ID.get(id)?.title}」`).join(", ");
               const ok = window.confirm(
-                `'${a.name}'은(는) 걷기 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
+                `'${a.name}'은(는) ${routeIds.every((id) => ROUTE_BY_ID.get(id)?.group === "walking") ? "걷기" : "추천"} 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
               );
               if (ok) {
                 removeRoutes(routeIds);

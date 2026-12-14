@@ -65,6 +65,13 @@ svg text {
   to { opacity: 1; transform: none; }
 }
 .toast-pop { animation: toast-pop 0.2s ease-out; }
+/* 일정 화면의 숙소 위치 안내 말풍선: 나타났다가 흐려지며 사라짐 (PlanPanel 이 3.5초 뒤 지움) */
+@keyframes hint-bubble {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  8%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.hint-bubble { animation: hint-bubble 3.5s ease-out forwards; }
 /* 버킷리스트에 담은 수가 바뀔 때 한 번 튐 */
 @keyframes badge-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 .badge-bump { animation: badge-bump 0.4s ease-out; }
@@ -90,7 +97,7 @@ svg text {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop, .badge-bump { animation: none; }
+  .hub-train, .hub-bus, .hub-plane, .hub-blink, .map-wave, .map-bob, .map-cloud, .map-gull, .map-foam, .map-pulse, .map-pop, .toast-pop, .hint-bubble, .badge-bump { animation: none; }
 }
 
 /* 휴대폰용 스크롤 위치 막대 (components/ScrollBars.tsx) */

@@ -1,17 +1,23 @@
 "use client";
 
+import { useEffect } from "react";
 import { DAY_LIMIT, type DayPlan, type Intensity, type TravelMode } from "@/lib/itinerary";
 import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, KakaoButton, SheetHandle, sheetClass, type KakaoState } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
 
 export type PlanSettings = { intensity: Intensity; mode: TravelMode; originId: string };
 
 type Props = {
   settings: PlanSettings;
+  /** Style·방법 고정 (회색, 못 바꿈) */
+  locked: boolean;
+  /** 일정 화면에 처음 들어왔고 숙소가 지정 안 함 → 말풍선 안내를 잠깐 띄움 */
+  originHint: boolean;
+  onOriginHintDone: () => void;
   onChange: (s: PlanSettings) => void;
   days: DayPlan[];
   /** 날마다 출발·도착 숙소 (days 와 같은 길이) */
@@ -35,14 +41,18 @@ type Props = {
 
 const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
 
-const chip = (on: boolean) =>
-  `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, onChange, days, ends, edited, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
+export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
+  const showOriginHint = originHint && !edited && !settings.originId;
+  useEffect(() => {
+    if (!showOriginHint) return;
+    const t = setTimeout(onOriginHintDone, 3500); // globals.css 의 hint-bubble 길이와 같게
+    return () => clearTimeout(t);
+  }, [showOriginHint, onOriginHintDone]);
   return (
     <section
       role="dialog"
@@ -68,7 +78,7 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <span className={LABEL}>여행 Style</span>
           {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (
-            <button key={k} type="button" aria-pressed={settings.intensity === k} onClick={() => onChange({ ...settings, intensity: k })} className={chip(settings.intensity === k)}>
+            <button key={k} type="button" aria-pressed={settings.intensity === k} onClick={() => onChange({ ...settings, intensity: k })} disabled={locked} className={styleChip(settings.intensity === k, locked)}>
               {DAY_LIMIT[k].label}
             </button>
           ))}
@@ -76,26 +86,36 @@ export default function PlanPanel({ settings, onChange, days, ends, edited, skip
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <span className={LABEL}>여행 방법</span>
           {(["transit", "car"] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={settings.mode === k} onClick={() => onChange({ ...settings, mode: k })} className={chip(settings.mode === k)}>
+            <button key={k} type="button" aria-pressed={settings.mode === k} onClick={() => onChange({ ...settings, mode: k })} disabled={locked} className={styleChip(settings.mode === k, locked)}>
               {k === "car" ? "자동차" : "대중교통"}
             </button>
           ))}
         </div>
-        <label className="mt-1.5 flex items-center gap-1.5 text-xs font-bold">
-          <span className={LABEL}>숙소 위치</span>
-          <select
-            value={settings.originId}
-            onChange={(e) => onChange({ ...settings, originId: e.target.value })}
-            className={`min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] px-2 py-1 ${settings.originId ? "bg-white" : "bg-[#fde8e8]"}`}
-          >
-            <option value="">지정 안 함</option>
-            {ORIGINS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.district}
-              </option>
-            ))}
-          </select>
-        </label>
+        {locked && <StyleLockNote />}
+        <div className="relative">
+          <label className="mt-1.5 flex items-center gap-1.5 text-xs font-bold">
+            <span className={LABEL}>숙소 위치</span>
+            <select
+              value={settings.originId}
+              onChange={(e) => onChange({ ...settings, originId: e.target.value })}
+              className={`min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] px-2 py-1 ${settings.originId ? "bg-white" : "bg-[#fde8e8]"}`}
+            >
+              <option value="">지정 안 함</option>
+              {ORIGINS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.district}
+                </option>
+              ))}
+            </select>
+          </label>
+          {showOriginHint && (
+            // 숙소 고르기 칸 바로 아래 말풍선 (누르기를 막지 않고 잠시 뒤 사라짐)
+            <p role="status" className="hint-bubble pointer-events-none absolute top-full left-[4.375rem] z-10 mt-2 w-max max-w-[calc(100%-4.375rem)] rounded-2xl border-2 border-[#4a3426] bg-[#fff3c4] px-3 py-1 text-[11px] font-extrabold break-keep shadow-[2px_2px_0_#4a3426]">
+              <span aria-hidden="true" className="absolute -top-[6px] left-4 h-2.5 w-2.5 rotate-45 border-t-2 border-l-2 border-[#4a3426] bg-[#fff3c4]" />
+              💡 숙소 위치를 지정하면 더 정확해져요
+            </p>
+          )}
+        </div>
         <LodgingSearch onPick={(district) => onChange({ ...settings, originId: district })} />
         </>
       )}

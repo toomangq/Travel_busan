@@ -22,24 +22,30 @@ export type Route = {
   group: RouteGroupId;
   /** 목록에 보이는 이름 (번호 포함) */
   title: string;
-  /** 거리 (km) */
-  distanceKm: number;
+  /** 거리 (km). 거리·시간·시작점·종착점·난이도는 걷기 루트만 씀 (명소 루트 카드에는 없음) */
+  distanceKm?: number;
   /** 소요 예상 시간 (시간) */
-  durationHours: number;
+  durationHours?: number;
   /** 소요 시간 내역 (예: "3시간 걷기, 1시간 용궁사") — 카드에서 시간 옆에 작게 */
   durationNote?: string;
-  start: string;
+  start?: string;
   /** 시작점 가는 법 등 (카드에서 시작점 아래에 작게) */
   startNote?: string;
-  end: string;
+  end?: string;
   /** 난이도: 별 개수 (1~3, 갈맷길 안내도와 같은 3단계) */
-  difficulty: 1 | 2 | 3;
+  difficulty?: 1 | 2 | 3;
+  /** 명소 루트 카드의 '기간' (예: "약 3일") */
+  period?: string;
+  /** 명소 루트 카드의 '대상' */
+  audience?: string;
   description: string;
   /** 경유 명소 id (지나는 순서). 체크하면 버킷리스트에 자동으로 담김. 각 명소의 x,y 는 path 에도 있어야 함 */
   stops: string[];
   image?: string;
   imageCredit?: string;
-  /** 지도 위 경로 (시작점 → 종착점) */
+  /** 체크돼 있는 동안 일정 만들기의 여행 Style·방법을 이 값으로 고정 */
+  planStyle?: { intensity: "packed"; mode: "transit" };
+  /** 지도 위 경로 (시작점 → 종착점). 빈 배열이면 선 없이 경유 명소만 */
   path: [number, number][];
   /** 경로선 색 */
   color: string;
@@ -57,7 +63,42 @@ export const ROUTE_GROUPS: RouteGroup[] = [
 
 export const DIFFICULTY_MAX = 3;
 
+/** '여기는 다 가야해'의 명소: 대표 명소(★) 중 사용자가 고른 곳. 지도의 ★ 표시와는 따로 관리 */
+const MUST_SEE_IDS = [
+  "p025", // 감천문화마을
+  "p026", // 흰여울문화마을
+  "p037", // 해운대해수욕장
+  "p038", // 광안리해수욕장
+  "p019", // 이기대공원
+  "p050", // 오륙도스카이워크
+  "p058", // 해운대 블루라인파크
+  "p131", // 부산근현대역사관
+  "p102", // 벡스코
+  "p144", // 해동용궁사
+  "p095", // 해운대시장
+  "p096", // 자갈치시장
+  "p097", // 국제시장
+  "p100", // 부평깡통야시장
+  "p077", // 해리단길
+  "p069", // 밀락더마켓
+  "p084", // 신세계백화점 센텀시티점
+];
+
 export const ROUTES: Route[] = [
+  {
+    id: "must-see-all",
+    group: "must-see",
+    title: "1. 여기는 다 가야해 (대중교통, 3일)",
+    period: "약 3일",
+    audience: "뚜벅이로 3일간 부산 대표 명소만 가야하는 여행객",
+    description: `부산에 왔다면 놓치면 아쉬운 대표 명소 ${MUST_SEE_IDS.length}곳을 한 번에 담는 뚜벅이의 추천 루트`,
+    stops: MUST_SEE_IDS,
+    image: "/images/attractions/%EA%B0%90%EC%B2%9C%EB%AC%B8%ED%99%94%EB%A7%88%EC%9D%84.jpg",
+    imageCredit: "한국관광공사 (공공누리 제3유형)",
+    color: "#b86e00",
+    planStyle: { intensity: "packed", mode: "transit" },
+    path: [],
+  },
   {
     id: "walk-gijang-coast",
     group: "walking",

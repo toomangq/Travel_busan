@@ -8,13 +8,15 @@ import {
 import type { DayPlan, LegFn } from "@/lib/itinerary";
 import LodgingSearch from "./LodgingSearch";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, duration, KakaoButton, SheetHandle, sheetClass, type KakaoState } from "./PlanDay";
+import PlanDay, { ClosureAlert, DayBadge, duration, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
 
 export type EditorDay = { day: DayPlan; start: Origin | null; end: Origin | null };
 
 type Props = {
   /** 버킷과 맞춘 편집 일정 */
   plan: EditedPlan;
+  /** Style·방법 고정 (회색, 못 바꿈) */
+  locked: boolean;
   days: EditorDay[];
   /** 버킷에 담았지만 일정에 없는 곳 */
   unplaced: Stop[];
@@ -41,7 +43,6 @@ type Props = {
 const anchorOf: AnchorOf = (id) => ORIGINS.find((o) => o.id === id) ?? null;
 
 const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
-const chip = (on: boolean) => `rounded-full border-2 border-[#4a3426] px-3 py-1 text-xs font-extrabold ${on ? "bg-[#ffd166]" : "bg-white"}`;
 const small = "rounded-lg border border-[#4a3426]/40 bg-white px-1.5 py-0.5 text-[11px] font-bold disabled:opacity-30";
 
 
@@ -68,7 +69,7 @@ function AnchorRow({ icon, label, value, onPick }: { icon: string; label: string
 }
 
 /** 자세히 편집하기: 밤별 숙소, 방문지 옮기기·빼기·순서, 날 추가·삭제. 바꿀 때마다 저장 (onChange) */
-export default function PlanEditor({ plan, days, unplaced, skipped, kakao, leg, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
+export default function PlanEditor({ plan, locked, days, unplaced, skipped, kakao, leg, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
   const ctx = { stops, anchorOf, leg };
   const n = plan.days.length;
   const totalTravel = days.reduce((s, e) => s + e.day.travelMinutes, 0);
@@ -117,7 +118,7 @@ export default function PlanEditor({ plan, days, unplaced, skipped, kakao, leg, 
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <span className={LABEL}>여행 Style</span>
           {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (
-            <button key={k} type="button" aria-pressed={plan.intensity === k} onClick={() => onChange(setStyle(plan, { intensity: k }, ctx))} className={chip(plan.intensity === k)}>
+            <button key={k} type="button" aria-pressed={plan.intensity === k} onClick={() => onChange(setStyle(plan, { intensity: k }, ctx))} disabled={locked} className={styleChip(plan.intensity === k, locked)}>
               {DAY_LIMIT[k].label}
             </button>
           ))}
@@ -125,11 +126,12 @@ export default function PlanEditor({ plan, days, unplaced, skipped, kakao, leg, 
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <span className={LABEL}>여행 방법</span>
           {(["transit", "car"] as TravelMode[]).map((k) => (
-            <button key={k} type="button" aria-pressed={plan.mode === k} onClick={() => onChange(setStyle(plan, { mode: k }, ctx))} className={chip(plan.mode === k)}>
+            <button key={k} type="button" aria-pressed={plan.mode === k} onClick={() => onChange(setStyle(plan, { mode: k }, ctx))} disabled={locked} className={styleChip(plan.mode === k, locked)}>
               {k === "car" ? "자동차" : "대중교통"}
             </button>
           ))}
         </div>
+        {locked && <StyleLockNote />}
         <label className="mt-1.5 flex items-center gap-1.5 text-xs font-bold">
           <span className={LABEL}>시작 날짜</span>
           <input
