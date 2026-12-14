@@ -75,8 +75,16 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
   /** 체크·해제 때 버킷리스트에 담고 뺀 결과 안내 (카드에 표시) */
   const [routeNotice, setRouteNotice] = useState<{ routeId: string; text: string } | null>(null);
+  // 담기·빼기 안내는 2초만 (globals.css 의 hint-bubble-short 길이와 같게). 새 안내가 오면 다시 셈
+  useEffect(() => {
+    if (!routeNotice) return;
+    const t = setTimeout(() => setRouteNotice(null), 2000);
+    return () => clearTimeout(t);
+  }, [routeNotice]);
   const openRoute = routeId ? (ROUTE_BY_ID.get(routeId) ?? null) : null;
   const shownRoutes = useMemo(() => ROUTES.filter((r) => checkedRoutes.has(r.id)), [checkedRoutes]);
+  // 지도에 선을 그릴 루트: 체크한 루트 + 카드를 열어 둘러보는 루트
+  const drawnRoutes = useMemo(() => ROUTES.filter((r) => r.path.length && (checkedRoutes.has(r.id) || r.id === routeId)), [checkedRoutes, routeId]);
   // 일정 만들기에 넣을 걷기 루트 (체크된 것): 루트마다 묶음 방문지 하나 (planData.walkStop)
   const planWalks = useMemo(() => shownRoutes.filter((r) => r.group === "walking"), [shownRoutes]);
   // 체크한 루트가 여행 Style·방법을 고정하면 (놓칠 수 없는 명소: 빽빽·대중교통) 그 값으로 일정을 짬
@@ -250,7 +258,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       window.innerWidth < 640 ? { bottom: Math.round(size.h * 0.6) } : { left: 340 },
     );
   };
-  /** 체크: 경유 명소를 버킷리스트에 담고 카드 열기 / 해제: 그때 담긴 곳만 빼고 카드 닫기 */
+  /** 체크: 경유 명소를 버킷리스트에 담음 / 해제: 그때 담긴 곳만 뺌. 카드는 열거나 닫지 않음 (사용자 결정) */
   const toggleRoute = (id: string, on: boolean) => {
     const res = toggleRouteSelection(id, on);
     const r = ROUTE_BY_ID.get(id);
@@ -259,12 +267,10 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       if (res.added.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소 ${res.added.length}곳을 버킷리스트에 담았어요`);
       if (res.skipped.length) parts.push(`버킷리스트가 가득 차 ${res.skipped.length}곳은 못 담았어요`);
       if (!res.added.length && !res.skipped.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소는 이미 버킷리스트에 있어요`);
-      if (res.added.length) parts.push("체크를 풀면 이때 담긴 곳은 다시 빠져요");
+      if (res.added.length) parts.push("루트를 빼면 이때 담긴 곳은 다시 빠져요");
       setRouteNotice({ routeId: id, text: parts.join(" · ") });
-      selectRoute(r);
     } else if (!on) {
-      setRouteNotice(null);
-      if (routeId === id) setRouteId(null);
+      setRouteNotice(res.removed.length ? { routeId: id, text: `버킷리스트에서 ${res.removed.length}곳을 뺐어요` } : null);
     }
   };
 
@@ -480,7 +486,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         )}
 
         {/* 추천 루트 경로선 (체크한 루트만). 역 점보다 아래에 그려 시작·끝 역의 말풍선이 가리지 않게. 일정이 열려 있으면 숨김 */}
-        {!planOpen && <RouteLayer routes={shownRoutes.filter((r) => r.path.length)} u={u} activeId={routeId} onSelect={selectRoute} wasDrag={wasDrag} />}
+        {!planOpen && <RouteLayer routes={drawnRoutes} u={u} activeId={routeId} onSelect={selectRoute} wasDrag={wasDrag} />}
 
         {/* 역 점·역 번호 (확대했을 때만) */}
         <SubwayStations u={u} onHover={hoverStation} />
@@ -553,12 +559,28 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
       </div>
 
-      <RoutePanel checked={checkedRoutes} onToggle={toggleRoute} hidden={planOpen} open={routePanelOpen} onOpenChange={setRoutePanelOpen} />
+      <RoutePanel
+        checked={checkedRoutes}
+        onToggle={toggleRoute}
+        onOpenRoute={(r) => {
+          setRouteNotice(null);
+          selectRoute(r);
+        }}
+        notice={routeNotice}
+        hidden={planOpen}
+        open={routePanelOpen}
+        onOpenChange={(open) => {
+          setRoutePanelOpen(open);
+          setRouteNotice(null);
+        }}
+      />
       {openRoute && !planOpen && (
         <RouteCard
           key={openRoute.id}
           route={openRoute}
           notice={routeNotice?.routeId === openRoute.id ? routeNotice.text : null}
+          saved={checkedRoutes.has(openRoute.id)}
+          onToggle={(on) => toggleRoute(openRoute.id, on)}
           onSelectStop={(a) => {
             setViewMode("all");
             select(a);

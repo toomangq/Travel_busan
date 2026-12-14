@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ROUTE_GROUPS, ROUTES } from "@/data/routes";
+import { ROUTE_GROUPS, ROUTES, type Route } from "@/data/routes";
 import GalmetgilViewer from "@/components/galmetgil/GalmetgilViewer";
 
 type Props = {
   /** 체크한 루트 id */
   checked: Set<string>;
   onToggle: (id: string, on: boolean) => void;
+  /** 루트 이름을 누름 → 루트 카드 열기 (체크 상태는 그대로) */
+  onOpenRoute: (r: Route) => void;
+  /** 체크·해제 때 버킷리스트에 담고 뺀 결과 안내 (그 루트 아래에 표시) */
+  notice: { routeId: string; text: string } | null;
   /** 일정 시트가 열려 있으면 버튼을 숨김 (모바일에서 겹치지 않게) */
   hidden?: boolean;
   /** 목록 열림 (루트 카드의 ✕ 로 목록에 돌아오도록 BusanMap 이 관리) */
@@ -15,8 +19,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-/** 메인 화면 '추천 루트' 버튼 + 분류별 루트 목록 (걷기 루트는 체크박스로 지도에 표시) */
-export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChange: setOpen }: Props) {
+/** 메인 화면 '추천 루트' 버튼 + 분류별 루트 목록. 체크박스 = 버킷리스트에 담기·빼기, 이름 = 루트 카드 열기 (사용자 결정) */
+export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hidden, open, onOpenChange: setOpen }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   /** 펼친 분류 id (처음에는 모두 접힘. 목록을 닫았다 열어도 유지) */
   /** 갈맷길 전체 지도(Galmetgil.pdf 1페이지) 창 — 닫으면 루트 목록으로 돌아옴 */
@@ -107,20 +111,37 @@ export default function RoutePanel({ checked, onToggle, hidden, open, onOpenChan
                       <ul className="mt-1.5 space-y-1">
                         {list.map((r) => (
                           <li key={r.id}>
-                            <label className="flex cursor-pointer items-start gap-2 rounded-xl px-1.5 py-1.5 text-sm leading-snug hover:bg-[#4a3426]/5">
-                              <input
-                                type="checkbox"
-                                checked={checked.has(r.id)}
-                                onChange={(e) => {
-                                  onToggle(r.id, e.target.checked);
-                                  // 모바일: 루트 카드가 목록을 덮으므로 목록은 닫음
-                                  if (e.target.checked && window.innerWidth < 640) setOpen(false);
+                            <div className="flex items-start rounded-xl text-sm leading-snug hover:bg-[#4a3426]/5">
+                              {/* 체크박스 둘레까지 눌리게 (이름과는 따로) */}
+                              <label className="flex shrink-0 cursor-pointer py-1.5 pr-2 pl-1.5">
+                                <input
+                                  type="checkbox"
+                                  checked={checked.has(r.id)}
+                                  onChange={(e) => onToggle(r.id, e.target.checked)}
+                                  aria-label={`${r.title} 버킷리스트에 담기`}
+                                  className="mt-0.5 h-4 w-4 cursor-pointer"
+                                  style={{ accentColor: r.color }}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  // 루트 카드와 겹치지 않게 목록은 닫음 (카드의 ✕ 로 돌아옴)
+                                  setOpen(false);
+                                  onOpenRoute(r);
                                 }}
-                                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer"
-                                style={{ accentColor: r.color }}
-                              />
-                              <span className="break-keep">{r.title}</span>
-                            </label>
+                                title="루트 설명 보기"
+                                className="flex min-w-0 flex-1 cursor-pointer items-start gap-1 py-1.5 pr-1.5 text-left"
+                              >
+                                <span className="break-keep">{r.title}</span>
+                                <span aria-hidden="true" className="ml-auto pl-1 font-bold opacity-40">›</span>
+                              </button>
+                            </div>
+                            {notice?.routeId === r.id && (
+                              <p key={notice.text} role="status" className="hint-bubble hint-bubble-short mx-1.5 mb-1 rounded-xl bg-[#e6f6f3] px-2 py-1 text-[11px] font-bold leading-snug break-keep text-[#0b6e60]">
+                                {notice.text}
+                              </p>
+                            )}
                           </li>
                         ))}
                       </ul>

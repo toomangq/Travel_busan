@@ -10,8 +10,11 @@ const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 type Props = {
   route: Route;
-  /** 체크했을 때 버킷리스트에 담은 결과 안내 */
+  /** 담거나 뺐을 때 버킷리스트 결과 안내 */
   notice?: string | null;
+  /** 체크(버킷리스트에 담음) 상태. 오른쪽 아래 🧳 버튼과 목록의 체크박스가 같은 값 */
+  saved: boolean;
+  onToggle: (on: boolean) => void;
   /** 경유 명소 이름을 누르면 그 명소 카드 열기 */
   onSelectStop: (a: Attraction) => void;
   onClose: () => void;
@@ -21,7 +24,7 @@ type Props = {
 const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)}분` : `${h}시간`);
 
 /** 추천 루트 카드 (명소 카드와 같은 자리·모양) */
-export default function RouteCard({ route: r, notice, onSelectStop, onClose }: Props) {
+export default function RouteCard({ route: r, notice, saved, onToggle, onSelectStop, onClose }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const { has, ready } = useBucket();
   const stops = r.stops.flatMap((id) => BY_ID.get(id) ?? []);
@@ -165,10 +168,27 @@ export default function RouteCard({ route: r, notice, onSelectStop, onClose }: P
       </dl>
 
       {notice && (
-        <p role="status" className="mt-3 rounded-2xl bg-[#e6f6f3] px-3 py-2 text-xs font-bold leading-snug break-keep text-[#0b6e60]">
+        <p key={notice} role="status" className="hint-bubble hint-bubble-short mt-3 rounded-2xl bg-[#e6f6f3] px-3 py-2 text-xs font-bold leading-snug break-keep text-[#0b6e60]">
           {notice}
         </p>
       )}
+
+      {/* 명소 카드와 같은 자리의 담기·빼기 버튼 */}
+      <div className="pointer-events-none sticky -bottom-4 z-10 mt-2 flex justify-end max-[480px]:-bottom-3.5">
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? "루트를 버킷리스트에서 빼기" : "루트를 버킷리스트에 담기"}
+          title={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
+          disabled={!ready}
+          onClick={() => onToggle(!saved)}
+          className={`pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#4a3426] text-lg leading-none shadow-[2px_2px_0_#4a3426] active:translate-y-px disabled:opacity-50 ${
+            saved ? "bg-[#e85d5d]" : "bg-[#fffaf0] grayscale-[0.6]"
+          }`}
+        >
+          <span aria-hidden="true">🧳</span>
+        </button>
+      </div>
     </div>
   );
 }

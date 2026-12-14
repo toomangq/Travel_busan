@@ -65,13 +65,14 @@ svg text {
   to { opacity: 1; transform: none; }
 }
 .toast-pop { animation: toast-pop 0.2s ease-out; }
-/* 일정 화면의 숙소 위치 안내 말풍선: 나타났다가 흐려지며 사라짐 (PlanPanel 이 3.5초 뒤 지움) */
+/* 잠깐 뜨는 안내: 나타났다가 흐려지며 사라짐. 일정 화면 숙소 위치 말풍선 3.5초, 루트 담기·빼기 결과(-short) 2초 */
 @keyframes hint-bubble {
   0% { opacity: 0; transform: translateY(-6px) scale(0.96); }
   8%, 85% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translateY(-4px); }
 }
 .hint-bubble { animation: hint-bubble 3.5s ease-out forwards; }
+.hint-bubble-short { animation-duration: 2s; }
 /* 버킷리스트에 담은 수가 바뀔 때 한 번 튐 */
 @keyframes badge-bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 .badge-bump { animation: badge-bump 0.4s ease-out; }
