@@ -161,14 +161,14 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
           </button>
         )}
       </div>
-      {/* 패널을 열지 않고 바로 비우기. 담은 곳이 있을 때만 */}
+      {/* 패널을 열지 않고 바로 비우기. 담은 곳이 있을 때만. 가로 중심은 아래 + 버튼에 맞춤 */}
       {count > 0 && (
         <button
           type="button"
           onClick={clearAll}
           aria-label="버킷리스트 전체 비우기"
           title="전체 비우기"
-          className="mr-3 mb-1 grid h-8 w-8 place-items-center rounded-full border-2 border-[#4a3426] bg-[#fffaf0] text-[#4a3426] shadow-[2px_2px_0_#4a3426] transition active:translate-y-px"
+          className="mr-1.5 mb-1 grid h-8 w-8 place-items-center rounded-full border-2 border-[#4a3426] bg-[#fffaf0] text-[#4a3426] shadow-[2px_2px_0_#4a3426] transition active:translate-y-px max-[480px]:mr-1"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
