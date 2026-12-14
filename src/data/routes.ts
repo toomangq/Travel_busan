@@ -151,7 +151,7 @@ export const ROUTES: Route[] = [
     title: "3. 주요 명소는 가봐서 특별한 곳으로! (대중교통, 4일)",
     period: "약 4일",
     audience: "여러번 온 부산이라 특별한 곳 가보고 싶은 여행객",
-    description: `늘 가던 곳 말고 한 걸음 옆의 부산 ${SPECIAL_IDS.length}곳. 죽성 바닷가, 원도심 40계단·근현대역사관과 시장 골목, 낙동강 노을, 와이어 공장을 바꾼 F1963까지 대중교통으로 둘러보는 루트`,
+    description: `늘 가던 곳 말고 한 걸음 옆의 부산 ${SPECIAL_IDS.length}곳. 죽성 바닷가, 원도심 40계단·근현대역사관과 시장 골목, 낙동강 노을, 와이어 공장을 바꾼 F1963까지 대중교통으로 둘러보는 루트. 송도에서는 해상케이블카도 타 보세요`,
     stops: SPECIAL_IDS,
     image: "/images/attractions/%EC%A3%BD%EC%84%B1%EB%93%9C%EB%A6%BC%EC%84%B8%ED%8A%B8%EC%9E%A5.jpg",
     imageCredit: "한국관광공사 (공공누리 제1유형)",
