@@ -50,6 +50,15 @@ test("여기는 다 가야해: 고른 대표 명소 17곳, 버킷 상한 안, �
   assert.deepEqual(r.planStyle, { intensity: "packed", mode: "transit" });
 });
 
+test("더 여유 있게 주요 명소만: 고른 10곳, 중간·자동차", () => {
+  const r = ROUTE_BY_ID.get("must-see-relaxed");
+  assert.deepEqual(
+    r.stops.map((id) => BY_ID.get(id).name),
+    ["감천문화마을", "흰여울문화마을", "해운대해수욕장", "광안리해수욕장", "해운대 블루라인파크", "해동용궁사", "해운대시장", "해리단길", "밀락더마켓", "신세계백화점 센텀시티점"],
+  );
+  assert.deepEqual(r.planStyle, { intensity: "normal", mode: "car" });
+});
+
 test("기장 해변가 산책: 임랑해수욕장 → 칠암항 → 일광해수욕장", () => {
   const r = ROUTE_BY_ID.get("walk-gijang-coast");
   assert.deepEqual(r.stops.map((id) => BY_ID.get(id).name), ["임랑해수욕장", "칠암항", "일광해수욕장"]);

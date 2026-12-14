@@ -88,7 +88,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const drawnRoutes = useMemo(() => ROUTES.filter((r) => r.path.length && (checkedRoutes.has(r.id) || r.id === routeId)), [checkedRoutes, routeId]);
   // 일정 만들기에 넣을 걷기 루트 (체크된 것): 루트마다 묶음 방문지 하나 (planData.walkStop)
   const planWalks = useMemo(() => shownRoutes.filter((r) => r.group === "walking"), [shownRoutes]);
-  // 체크한 루트가 여행 Style·방법을 고정하면 (놓칠 수 없는 명소: 빽빽·대중교통) 그 값으로 일정을 짬
+  // 체크한 루트가 여행 Style·방법을 고정하면 (놓칠 수 없는 명소 루트마다 다름) 그 값으로 일정을 짬
   const styleLock = shownRoutes.find((r) => r.planStyle)?.planStyle ?? null;
   // 일정 만들기: 설정이 바뀌거나 담은 곳이 바뀌면 다시 계산
   const [planOpen, setPlanOpen] = useState(false);

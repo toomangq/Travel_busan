@@ -5,6 +5,7 @@ import { ATTRACTIONS } from "@/data/attractions";
 import { DIFFICULTY_MAX, ROUTE_GROUPS, type Route } from "@/data/routes";
 import type { Attraction } from "@/types/attraction";
 import { useBucket } from "../bucket/BucketContext";
+import { DAY_LIMIT } from "@/lib/itinerary";
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
@@ -137,7 +138,9 @@ export default function RouteCard({ route: r, notice, blocked, saved, onToggle, 
           <div className="flex gap-2">
             <dt className="w-14 shrink-0 font-semibold opacity-60">일정</dt>
             <dd className="break-keep">
-              <span className="font-bold">빽빽 · 대중교통</span>
+              <span className="font-bold">
+                {DAY_LIMIT[r.planStyle.intensity].label} · {r.planStyle.mode === "car" ? "자동차" : "대중교통"}
+              </span>
               <span className="opacity-75"> (고정)</span>
             </dd>
           </div>

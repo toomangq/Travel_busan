@@ -9,6 +9,8 @@
 //     선이 마커를 지나가게 하고, 나머지 점은 해안선(LAND_PATH) 안쪽 육지 위로 (바다 위로 나가면 안 됨)
 //  4. npm run check:routes (경유 명소가 path 위에 있는지, id·별 개수 등 확인)
 
+import type { Intensity, TravelMode } from "@/lib/itinerary";
+
 export type RouteGroupId = "must-see" | "walking";
 
 export type RouteGroup = {
@@ -44,7 +46,7 @@ export type Route = {
   image?: string;
   imageCredit?: string;
   /** 체크돼 있는 동안 일정 만들기의 여행 Style·방법을 이 값으로 고정 */
-  planStyle?: { intensity: "packed"; mode: "transit" };
+  planStyle?: { intensity: Intensity; mode: TravelMode };
   /** 지도 위 경로 (시작점 → 종착점). 빈 배열이면 선 없이 경유 명소만 */
   path: [number, number][];
   /** 경로선 색 */
@@ -84,6 +86,20 @@ const MUST_SEE_IDS = [
   "p084", // 신세계백화점 센텀시티점
 ];
 
+/** '더 여유 있게 주요 명소만'의 명소 (사용자가 고른 10곳) */
+const RELAXED_IDS = [
+  "p025", // 감천문화마을
+  "p026", // 흰여울문화마을
+  "p037", // 해운대해수욕장
+  "p038", // 광안리해수욕장
+  "p058", // 해운대 블루라인파크
+  "p144", // 해동용궁사
+  "p095", // 해운대시장
+  "p077", // 해리단길
+  "p069", // 밀락더마켓
+  "p084", // 신세계백화점 센텀시티점
+];
+
 export const ROUTES: Route[] = [
   {
     id: "must-see-all",
@@ -97,6 +113,20 @@ export const ROUTES: Route[] = [
     imageCredit: "한국관광공사 (공공누리 제3유형)",
     color: "#b86e00",
     planStyle: { intensity: "packed", mode: "transit" },
+    path: [],
+  },
+  {
+    id: "must-see-relaxed",
+    group: "must-see",
+    title: "2. 더 여유 있게 주요 명소만 (자동차, 3일)",
+    period: "약 3일",
+    audience: "여유있게 택시로 진짜 꼭 가봐야하는 곳을 보고 싶은 여행객",
+    description: `꼭 가봐야 할 곳 ${RELAXED_IDS.length}곳만 골라, 택시로 편하게 옮겨 다니며 하루 3~4곳씩 여유 있게 둘러보는 루트. 바다와 마을, 절, 시장, 쇼핑까지 고루 담았어요`,
+    stops: RELAXED_IDS,
+    image: "/images/attractions/%ED%95%B4%EB%8F%99%EC%9A%A9%EA%B6%81%EC%82%AC.jpg",
+    imageCredit: "한국관광공사 (공공누리 제3유형)",
+    color: "#b86e00",
+    planStyle: { intensity: "normal", mode: "car" },
     path: [],
   },
   {
