@@ -71,7 +71,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
 
       {edited ? (
         <p className="mt-1 rounded-2xl border-2 border-dashed border-[#4a3426]/40 bg-[#fff3d6] px-3 py-1.5 text-xs font-bold">
-          ✏️ 자세히 편집하기에서 고친 일정이에요 ({DAY_LIMIT[edited.intensity].label} · {edited.mode === "car" ? "자동차" : "대중교통"}). 코드가 짠 일정으로 돌아가려면 초기화를 눌러 주세요.
+          ✏️ 자세히 편집하기에서 고친 일정이에요 ({DAY_LIMIT[edited.intensity].label} · {edited.mode === "car" ? "자동차" : "대중교통"}). 자동으로 짠 일정으로 돌아가려면 초기화를 눌러 주세요.
         </p>
       ) : (
         <>
@@ -127,7 +127,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
             <button
               type="button"
               onClick={() => {
-                if (window.confirm("편집한 일정을 지우고 코드가 짠 일정으로 돌아갈까요?")) onReset();
+                if (window.confirm("편집한 일정을 지우고 자동으로 짠 일정으로 돌아갈까요?")) onReset();
               }}
               className="mt-2 rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold">
               ↺ 초기화
@@ -148,7 +148,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm("편집한 일정을 지우고 코드가 짠 일정으로 돌아갈까요?")) onReset();
+                  if (window.confirm("편집한 일정을 지우고 자동으로 짠 일정으로 돌아갈까요?")) onReset();
                 }}
                 className="rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold shadow-[2px_2px_0_#4a3426]"
               >
