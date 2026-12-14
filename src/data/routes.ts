@@ -100,6 +100,22 @@ const RELAXED_IDS = [
   "p084", // 신세계백화점 센텀시티점
 ];
 
+/** '주요 명소는 가봐서 특별한 곳으로!'의 명소 (사용자가 고른 12곳) */
+const SPECIAL_IDS = [
+  "p027", // 40계단 문화관광테마거리
+  "p029", // 아미산전망대
+  "p034", // 죽성드림세트장
+  "p035", // 오시리아 관광단지
+  "p039", // 다대포해수욕장
+  "p040", // 송도해수욕장
+  "p041", // 송정해수욕장
+  "p050", // 오륙도스카이워크
+  "p131", // 부산근현대역사관
+  "p097", // 국제시장
+  "p100", // 부평깡통야시장
+  "p072", // F1963
+];
+
 export const ROUTES: Route[] = [
   {
     id: "must-see-all",
@@ -127,6 +143,20 @@ export const ROUTES: Route[] = [
     imageCredit: "한국관광공사 (공공누리 제3유형)",
     color: "#b86e00",
     planStyle: { intensity: "normal", mode: "car" },
+    path: [],
+  },
+  {
+    id: "must-see-special",
+    group: "must-see",
+    title: "3. 주요 명소는 가봐서 특별한 곳으로! (대중교통, 4일)",
+    period: "약 4일",
+    audience: "여러번 온 부산이라 특별한 곳 가보고 싶은 여행객",
+    description: `늘 가던 곳 말고 한 걸음 옆의 부산 ${SPECIAL_IDS.length}곳. 죽성 바닷가, 원도심 40계단·근현대역사관과 시장 골목, 낙동강 노을, 와이어 공장을 바꾼 F1963까지 대중교통으로 둘러보는 루트`,
+    stops: SPECIAL_IDS,
+    image: "/images/attractions/%EC%A3%BD%EC%84%B1%EB%93%9C%EB%A6%BC%EC%84%B8%ED%8A%B8%EC%9E%A5.jpg",
+    imageCredit: "한국관광공사 (공공누리 제1유형)",
+    color: "#b86e00",
+    planStyle: { intensity: "normal", mode: "transit" },
     path: [],
   },
   {

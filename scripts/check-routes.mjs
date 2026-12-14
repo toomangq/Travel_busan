@@ -59,6 +59,15 @@ test("더 여유 있게 주요 명소만: 고른 10곳, 중간·자동차", () =
   assert.deepEqual(r.planStyle, { intensity: "normal", mode: "car" });
 });
 
+test("주요 명소는 가봐서 특별한 곳으로!: 고른 12곳, 중간·대중교통", () => {
+  const r = ROUTE_BY_ID.get("must-see-special");
+  assert.deepEqual(
+    r.stops.map((id) => BY_ID.get(id).name),
+    ["40계단 문화관광테마거리", "아미산전망대", "죽성드림세트장", "오시리아 관광단지", "다대포해수욕장", "송도해수욕장", "송정해수욕장", "오륙도스카이워크", "부산근현대역사관", "국제시장", "부평깡통야시장", "F1963"],
+  );
+  assert.deepEqual(r.planStyle, { intensity: "normal", mode: "transit" });
+});
+
 test("기장 해변가 산책: 임랑해수욕장 → 칠암항 → 일광해수욕장", () => {
   const r = ROUTE_BY_ID.get("walk-gijang-coast");
   assert.deepEqual(r.stops.map((id) => BY_ID.get(id).name), ["임랑해수욕장", "칠암항", "일광해수욕장"]);
