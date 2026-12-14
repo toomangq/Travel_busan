@@ -11,7 +11,9 @@ const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 type Props = {
   route: Route;
   /** 담거나 뺐을 때 버킷리스트 결과 안내 */
-  notice?: string | null;
+  notice?: { text: string; key: number; warn?: boolean } | null;
+  /** 다른 루트 때문에 지금은 담을 수 없음 → 버튼 회색 (누르면 이유 안내) */
+  blocked: boolean;
   /** 체크(버킷리스트에 담음) 상태. 오른쪽 아래 🧳 버튼과 목록의 체크박스가 같은 값 */
   saved: boolean;
   onToggle: (on: boolean) => void;
@@ -24,7 +26,7 @@ type Props = {
 const hours = (h: number) => (h < 1 ? `${Math.round(h * 60)}분` : `${h}시간`);
 
 /** 추천 루트 카드 (명소 카드와 같은 자리·모양) */
-export default function RouteCard({ route: r, notice, saved, onToggle, onSelectStop, onClose }: Props) {
+export default function RouteCard({ route: r, notice, blocked, saved, onToggle, onSelectStop, onClose }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const { has, ready } = useBucket();
   const stops = r.stops.flatMap((id) => BY_ID.get(id) ?? []);
@@ -168,8 +170,12 @@ export default function RouteCard({ route: r, notice, saved, onToggle, onSelectS
       </dl>
 
       {notice && (
-        <p key={notice} role="status" className="hint-bubble hint-bubble-short mt-3 rounded-2xl bg-[#e6f6f3] px-3 py-2 text-xs font-bold leading-snug break-keep text-[#0b6e60]">
-          {notice}
+        <p
+          key={notice.key}
+          role="status"
+          className={`hint-bubble hint-bubble-short mt-3 rounded-2xl px-3 py-2 text-xs font-bold leading-snug break-keep ${notice.warn ? "bg-[#fff3c4] text-[#8a5300]" : "bg-[#e6f6f3] text-[#0b6e60]"}`}
+        >
+          {notice.text}
         </p>
       )}
 
@@ -178,12 +184,13 @@ export default function RouteCard({ route: r, notice, saved, onToggle, onSelectS
         <button
           type="button"
           aria-pressed={saved}
+          aria-disabled={blocked || undefined}
           aria-label={saved ? "루트를 버킷리스트에서 빼기" : "루트를 버킷리스트에 담기"}
           title={saved ? "버킷리스트에서 빼기" : "버킷리스트에 담기"}
           disabled={!ready}
           onClick={() => onToggle(!saved)}
           className={`pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#4a3426] text-lg leading-none shadow-[2px_2px_0_#4a3426] active:translate-y-px disabled:opacity-50 ${
-            saved ? "bg-[#e85d5d]" : "bg-[#fffaf0] grayscale-[0.6]"
+            blocked ? "cursor-not-allowed bg-gray-300 opacity-60 grayscale" : saved ? "bg-[#e85d5d]" : "bg-[#fffaf0] grayscale-[0.6]"
           }`}
         >
           <span aria-hidden="true">🧳</span>

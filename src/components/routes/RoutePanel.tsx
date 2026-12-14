@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ROUTE_GROUPS, ROUTES, type Route } from "@/data/routes";
+import { ROUTE_BY_ID, ROUTE_GROUPS, ROUTES, type Route } from "@/data/routes";
+import { blockedReason } from "@/lib/routeStorage";
 import GalmetgilViewer from "@/components/galmetgil/GalmetgilViewer";
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
   /** 루트 이름을 누름 → 루트 카드 열기 (체크 상태는 그대로) */
   onOpenRoute: (r: Route) => void;
   /** 체크·해제 때 버킷리스트에 담고 뺀 결과 안내 (그 루트 아래에 표시) */
-  notice: { routeId: string; text: string } | null;
+  notice: { routeId: string; text: string; key: number; warn?: boolean } | null;
   /** 일정 시트가 열려 있으면 버튼을 숨김 (모바일에서 겹치지 않게) */
   hidden?: boolean;
   /** 목록 열림 (루트 카드의 ✕ 로 목록에 돌아오도록 BusanMap 이 관리) */
@@ -109,17 +110,21 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                       <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
                     ) : (
                       <ul className="mt-1.5 space-y-1">
-                        {list.map((r) => (
+                        {list.map((r) => {
+                          // 함께 담을 수 없는 루트는 회색. 눌러서 이유를 알 수 있게 disabled 는 쓰지 않음
+                          const blocked = !!blockedReason(checked, r.id, ROUTE_BY_ID);
+                          return (
                           <li key={r.id}>
                             <div className="flex items-start rounded-xl text-sm leading-snug hover:bg-[#4a3426]/5">
                               {/* 체크박스 둘레까지 눌리게 (이름과는 따로) */}
-                              <label className="flex shrink-0 cursor-pointer py-1.5 pr-2 pl-1.5">
+                              <label className={`flex shrink-0 py-1.5 pr-2 pl-1.5 ${blocked ? "cursor-not-allowed" : "cursor-pointer"}`}>
                                 <input
                                   type="checkbox"
                                   checked={checked.has(r.id)}
                                   onChange={(e) => onToggle(r.id, e.target.checked)}
                                   aria-label={`${r.title} 버킷리스트에 담기`}
-                                  className="mt-0.5 h-4 w-4 cursor-pointer"
+                                  aria-disabled={blocked || undefined}
+                                  className={`mt-0.5 h-4 w-4 ${blocked ? "cursor-not-allowed appearance-none rounded-[3px] border border-gray-400 bg-gray-300" : "cursor-pointer"}`}
                                   style={{ accentColor: r.color }}
                                 />
                               </label>
@@ -133,17 +138,22 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                                 title="루트 설명 보기"
                                 className="flex min-w-0 flex-1 cursor-pointer items-start gap-1 py-1.5 pr-1.5 text-left"
                               >
-                                <span className="break-keep">{r.title}</span>
+                                <span className={`break-keep ${blocked ? "text-gray-400" : ""}`}>{r.title}</span>
                                 <span aria-hidden="true" className="ml-auto pl-1 font-bold opacity-40">›</span>
                               </button>
                             </div>
                             {notice?.routeId === r.id && (
-                              <p key={notice.text} role="status" className="hint-bubble hint-bubble-short mx-1.5 mb-1 rounded-xl bg-[#e6f6f3] px-2 py-1 text-[11px] font-bold leading-snug break-keep text-[#0b6e60]">
+                              <p
+                                key={notice.key}
+                                role="status"
+                                className={`hint-bubble hint-bubble-short mx-1.5 mb-1 rounded-xl px-2 py-1 text-[11px] font-bold leading-snug break-keep ${notice.warn ? "bg-[#fff3c4] text-[#8a5300]" : "bg-[#e6f6f3] text-[#0b6e60]"}`}
+                              >
                                 {notice.text}
                               </p>
                             )}
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
                     )}
                     {isOpen && g.id === "walking" && (

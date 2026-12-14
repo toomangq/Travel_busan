@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { ATTRACTIONS } from "../src/data/attractions.ts";
 import { DIFFICULTY_MAX, ROUTE_BY_ID, ROUTE_GROUPS, ROUTES } from "../src/data/routes.ts";
 import { BUCKET_MAX } from "../src/lib/bucketStorage.ts";
-import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute, lockingRoutes, uncheckRoutes } from "../src/lib/routeStorage.ts";
+import { EMPTY_SELECTION, checkRoute, parseSelection, recordAdded, routeOwnedItems, uncheckRoute, lockingRoutes, uncheckRoutes, blockedReason } from "../src/lib/routeStorage.ts";
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
@@ -142,4 +142,12 @@ test("루트가 담은 곳은 개별로 못 빼고, 지나는 루트를 모두 �
   const r = uncheckRoutes(sel, ["A", "B"], routes, bucket);
   assert.deepEqual([...r.remove].sort(), ["s", "x", "y"]);
   assert.deepEqual(r.next.checked, []);
+});
+
+test("명소 루트는 단독으로만, 걷는 루트끼리는 여럿", () => {
+  const routes = new Map([["m", { group: "must-see" }], ["m2", { group: "must-see" }], ["a", { group: "walking" }], ["b", { group: "walking" }]]);
+  const ok = (checked, id) => blockedReason(new Set(checked), id, routes) === null;
+  assert.ok(ok([], "m") && ok([], "a") && ok(["a"], "b"));
+  assert.ok(!ok(["m"], "a") && !ok(["m"], "m2") && !ok(["a"], "m"));
+  assert.ok(ok(["m"], "m") && ok(["m", "a"], "a")); // 담은 것은 뺄 수 있음
 });

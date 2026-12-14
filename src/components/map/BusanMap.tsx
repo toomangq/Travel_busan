@@ -31,6 +31,7 @@ import TransportHubLayer from "./TransportHubLayer";
 import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./SubwayLayer";
 import { useMapViewport } from "./useMapViewport";
 import { ROUTE_BY_ID, ROUTES, type Route } from "@/data/routes";
+import { blockedReason } from "@/lib/routeStorage";
 import RouteCard from "../routes/RouteCard";
 import RouteLayer from "../routes/RouteLayer";
 import RoutePanel from "../routes/RoutePanel";
@@ -74,7 +75,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   /** 추천 루트 목록 열림. 루트 카드의 ✕ 를 누르면 다시 목록으로 */
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
   /** 체크·해제 때 버킷리스트에 담고 뺀 결과 안내 (카드에 표시) */
-  const [routeNotice, setRouteNotice] = useState<{ routeId: string; text: string } | null>(null);
+  const [routeNotice, setRouteNotice] = useState<{ routeId: string; text: string; key: number; warn?: boolean } | null>(null);
   // 담기·빼기 안내는 2초만 (globals.css 의 hint-bubble-short 길이와 같게). 새 안내가 오면 다시 셈
   useEffect(() => {
     if (!routeNotice) return;
@@ -260,6 +261,11 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   };
   /** 체크: 경유 명소를 버킷리스트에 담음 / 해제: 그때 담긴 곳만 뺌. 카드는 열거나 닫지 않음 (사용자 결정) */
   const toggleRoute = (id: string, on: boolean) => {
+    const blocked = on ? blockedReason(checkedRoutes, id, ROUTE_BY_ID) : null;
+    if (blocked) {
+      setRouteNotice({ routeId: id, text: blocked, key: Date.now(), warn: true });
+      return;
+    }
     const res = toggleRouteSelection(id, on);
     const r = ROUTE_BY_ID.get(id);
     if (on && r) {
@@ -268,9 +274,9 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       if (res.skipped.length) parts.push(`버킷리스트가 가득 차 ${res.skipped.length}곳은 못 담았어요`);
       if (!res.added.length && !res.skipped.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소는 이미 버킷리스트에 있어요`);
       if (res.added.length) parts.push("루트를 빼면 이때 담긴 곳은 다시 빠져요");
-      setRouteNotice({ routeId: id, text: parts.join(" · ") });
+      setRouteNotice({ routeId: id, text: parts.join(" · "), key: Date.now() });
     } else if (!on) {
-      setRouteNotice(res.removed.length ? { routeId: id, text: `버킷리스트에서 ${res.removed.length}곳을 뺐어요` } : null);
+      setRouteNotice(res.removed.length ? { routeId: id, text: `버킷리스트에서 ${res.removed.length}곳을 뺐어요`, key: Date.now() } : null);
     }
   };
 
@@ -578,7 +584,8 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         <RouteCard
           key={openRoute.id}
           route={openRoute}
-          notice={routeNotice?.routeId === openRoute.id ? routeNotice.text : null}
+          notice={routeNotice?.routeId === openRoute.id ? routeNotice : null}
+          blocked={!!blockedReason(checkedRoutes, openRoute.id, ROUTE_BY_ID)}
           saved={checkedRoutes.has(openRoute.id)}
           onToggle={(on) => toggleRoute(openRoute.id, on)}
           onSelectStop={(a) => {

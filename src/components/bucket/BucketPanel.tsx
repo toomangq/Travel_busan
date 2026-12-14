@@ -29,6 +29,12 @@ type Props = {
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
+/** 루트 묶음 상자 색: 걷기 루트는 파랑, 놓칠 수 없는 명소 루트는 초록 (사용자 결정) */
+const BOX_COLORS = {
+  walking: { box: "border-[#2f8fd8] bg-[#e8f4fd]/70", text: "text-[#1f6fae]", sub: "text-[#1f6fae]/80", close: "text-[#1f6fae] hover:bg-[#2f8fd8]/15" },
+  "must-see": { box: "border-[#3f9a4a] bg-[#e9f6e6]/70", text: "text-[#2b7335]", sub: "text-[#2b7335]/80", close: "text-[#2b7335] hover:bg-[#3f9a4a]/15" },
+};
+
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
 export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute, onClearRoutes }: Props) {
   const { items, ready, remove, clear } = useBucket();
@@ -185,23 +191,24 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                     const route = ROUTE_BY_ID.get(row.routeId);
                     const group = ROUTE_GROUPS.find((g) => g.id === route?.group);
                     const title = route?.title ?? "추천 루트";
+                    const color = BOX_COLORS[route?.group ?? "walking"];
                     return (
                       <li key={`route:${row.routeId}`}>
-                        {/* 루트로 함께 담긴 곳: 푸른 점선 상자로 묶음 (함께 움직임 — 루트 체크를 풀면 같이 빠짐) */}
-                        <section aria-label={`${title}로 함께 담긴 곳`} className="rounded-3xl border-[2.5px] border-dashed border-[#2f8fd8] bg-[#e8f4fd]/70 p-2">
+                        {/* 루트로 함께 담긴 곳: 점선 상자로 묶음 (함께 움직임 — 루트 체크를 풀면 같이 빠짐) */}
+                        <section aria-label={`${title}로 함께 담긴 곳`} className={`rounded-3xl border-[2.5px] border-dashed p-2 ${color.box}`}>
                           <div className="flex items-start gap-2 px-1 pb-1.5">
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-extrabold text-[#1f6fae]">
+                              <p className={`truncate text-xs font-extrabold ${color.text}`}>
                                 <span aria-hidden="true">{group?.icon ?? "🧭"}</span> {title}
                               </p>
-                              <p className="text-[11px] leading-snug text-[#1f6fae]/80">🔗 함께 움직여요 · 루트를 빼면 같이 빠져요</p>
+                              <p className={`text-[11px] leading-snug ${color.sub}`}>🔗 함께 움직여요 · 루트를 빼면 같이 빠져요</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => onRemoveRoute(row.routeId)}
                               aria-label={`${title} 루트째 빼기`}
                               title="루트째 빼기"
-                              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm text-[#1f6fae] hover:bg-[#2f8fd8]/15"
+                              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm ${color.close}`}
                             >
                               ✕
                             </button>
