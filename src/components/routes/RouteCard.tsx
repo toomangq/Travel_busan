@@ -172,6 +172,18 @@ export default function RouteCard({ route: r, notice, blocked, saved, onToggle, 
         )}
       </dl>
 
+      {r.kakaoMapUrl && (
+        <a
+          href={r.kakaoMapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl border-2 border-[#4a3426] bg-[#fee500] px-3 py-2 text-sm font-extrabold text-[#3b2a1e] shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+        >
+          <span aria-hidden="true">🗺️</span>
+          도보 길찾기 바로가기
+        </a>
+      )}
+
       {notice && (
         <p
           key={notice.key}
