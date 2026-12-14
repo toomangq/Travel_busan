@@ -155,6 +155,8 @@ export const VISIT_DURATIONS: Record<string, VisitDuration> = {
   p143: { relaxed: 80, normal: 60, packed: 40, source: "estimate", hours: "09:00~17:30", closed: "연중무휴" }, // 홍법사
   p144: { relaxed: 110, normal: 80, packed: 60, source: "estimate", hours: "04:30~20:30", closed: "연중무휴" }, // 해동용궁사
   p165: { relaxed: 320, normal: 240, packed: 170, source: "estimate", note: "넓은 곳: 일부 코스만 도는 기준", hours: "상시 개방", closed: "연중무휴" }, // 가덕도
+  p166: { relaxed: 40, normal: 30, packed: 20, source: "estimate" }, // 칠암항
   p167: { relaxed: 80, normal: 60, packed: 40, source: "estimate" }, // 대변항
   p168: { relaxed: 30, normal: 20, packed: 10, source: "estimate" }, // 오랑대
+  p169: { relaxed: 30, normal: 20, packed: 10, source: "estimate" }, // 흰여울전망대
 };
