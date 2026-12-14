@@ -81,6 +81,13 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
 
   const count = ready ? items.length : 0;
 
+  const clearAll = () => {
+    if (!window.confirm("버킷리스트를 모두 비울까요?")) return;
+    clear();
+    onClearRoutes();
+    if (viewMode === "bucket") onExitView(); // 모아 보던 중이면 빈 지도가 남지 않게
+  };
+
   /** 앱 명소 한 줄. removable=false 면 ✕ 없음 (루트 상자 안: 함께 움직임) */
   const attractionRow = (a: Attraction, removable: boolean) => {
     const cat = CATEGORY_BY_ID[a.category];
@@ -123,6 +130,20 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
 
   return (
     <>
+      {/* 패널을 열지 않고 바로 비우기. 담은 곳이 있을 때만 (mb-1 은 아래 버튼의 수 배지 자리) */}
+      {count > 0 && (
+        <button
+          type="button"
+          onClick={clearAll}
+          aria-label="버킷리스트 전체 비우기"
+          title="전체 비우기"
+          className="mr-3 mb-1 grid h-8 w-8 place-items-center rounded-full border-2 border-[#4a3426] bg-[#fffaf0] text-[#4a3426] shadow-[2px_2px_0_#4a3426] transition active:translate-y-px"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+          </svg>
+        </button>
+      )}
       <div className="relative mb-1">
         {/* 핵심 기능이라 확대·축소 버튼보다 크고 진하게, 이름표를 붙임 */}
         <button
@@ -283,11 +304,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!window.confirm("버킷리스트를 모두 비울까요?")) return;
-                    clear();
-                    onClearRoutes();
-                  }}
+                  onClick={clearAll}
                   className="mt-3 self-end text-xs underline decoration-dotted underline-offset-2 opacity-60 hover:opacity-100"
                 >
                   전체 비우기
