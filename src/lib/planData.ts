@@ -5,7 +5,9 @@ import { walkStop } from "@/lib/walkStop";
 export { walkStop, walkStopId } from "@/lib/walkStop";
 import { VISIT_DURATIONS } from "@/data/visitDurations";
 import type { BucketItem } from "@/lib/bucketStorage";
-import type { Intensity, Point, Stop } from "@/lib/itinerary";
+import { DAY_LIMIT, buildDay, type DayPlan, type Intensity, type LegFn, type Point, type Stop } from "@/lib/itinerary";
+import { isWeekend } from "@/lib/legTimes";
+import type { EditedPlan } from "@/lib/planEdit";
 import { latLngToMap, mapToLatLng } from "@/lib/mapProjection";
 import { DISTRICT_CENTERS, districtOf, zoneOf } from "@/lib/zones";
 
@@ -60,4 +62,18 @@ export function toStops(items: BucketItem[], intensity: Intensity, walks: Route[
     stops.push({ id: a.id, name: a.name, x: a.x, y: a.y, ...at, stay: duration[intensity], note: duration.note, zone });
   }
   return { stops, skipped };
+}
+
+const originOf = (id: string) => ORIGINS.find((o) => o.id === id) ?? null;
+
+/** 고친·저장한 일정 → 날마다 일정과 출발·도착 숙소. 토·일은 weekendLeg (일정 화면과 보고서가 같은 시간을 쓰게 공통) */
+export function editedTrip(plan: EditedPlan, stops: Stop[], leg: LegFn, weekendLeg: LegFn) {
+  const byId = new Map(stops.map((s) => [s.id, s]));
+  const meals = DAY_LIMIT[plan.intensity].meals;
+  const ends = plan.days.map((_, d) => ({ start: originOf(plan.anchors[d]), end: originOf(plan.anchors[d + 1]) }));
+  const weekend = plan.days.map((_, d) => isWeekend(plan.startDate, d));
+  const days: DayPlan[] = plan.days.map((ids, d) =>
+    buildDay(ids.flatMap((id) => byId.get(id) ?? []), plan.mode, ends[d].start, ends[d].end, meals, weekend[d] ? weekendLeg : leg),
+  );
+  return { days, ends, weekend };
 }

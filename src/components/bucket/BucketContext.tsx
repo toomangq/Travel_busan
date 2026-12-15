@@ -20,6 +20,8 @@ type BucketValue = {
   /** 여러 곳을 한 번에 빼기 */
   removeMany: (ids: string[]) => void;
   clear: () => void;
+  /** 통째로 바꾸기 (저장한 일정을 다시 수정할 때 저장 당시 버킷으로) */
+  replace: (items: BucketItem[]) => void;
 };
 
 const Ctx = createContext<BucketValue | null>(null);
@@ -90,6 +92,7 @@ export function BucketProvider({ children }: { children: React.ReactNode }) {
       remove,
       toggle: (id, place) => (ids.has(id) ? (remove(id), "removed") : add(id, place)),
       clear: () => commit([]),
+      replace: commit,
       // add·remove 를 여러 번 부르면 같은 items 를 기준으로 저장해 마지막 것만 남으므로 한 번에 처리
       addMany: (list) => {
         const room = Math.max(0, BUCKET_MAX - items.length);

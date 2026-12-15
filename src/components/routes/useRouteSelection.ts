@@ -86,6 +86,9 @@ export function useRouteSelection() {
   /** 모든 루트 체크와 "루트가 담은 곳" 기록을 지움 (버킷리스트 전체 비우기와 함께) */
   const reset = useCallback(() => commit(EMPTY_SELECTION), []);
 
+  /** 체크와 "루트가 담은 곳" 기록을 통째로 바꿈 (저장한 일정을 다시 수정할 때, 버킷 replace 와 함께) */
+  const restore = useCallback((next: RouteSelection) => commit(next), []);
+
   /** 이 명소를 개별로 뺄 수 없게 묶고 있는 루트 id */
   const locking = useCallback(
     (itemId: string) => lockingRoutes(getSnapshot(), new Map(items.map((i) => [i.id, i.addedAt])), itemId, ROUTE_BY_ID),
@@ -122,5 +125,5 @@ export function useRouteSelection() {
     [locking, removeRoutes],
   );
 
-  return { checked, owned, toggle, reset, confirmUnlock };
+  return { selection: sel, checked, owned, toggle, reset, restore, confirmUnlock };
 }

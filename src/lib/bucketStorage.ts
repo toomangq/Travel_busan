@@ -12,18 +12,23 @@ export const BUCKET_KEY = "travel-busan:bucket";
 /** 담기 상한 (AI 스케줄·카카오 API 호출량 대비) */
 export const BUCKET_MAX = 30;
 
+/** 저장값에서 모양이 맞는 항목만 (버킷·저장한 일정 공통) */
+export function parseItems(raw: unknown): BucketItem[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as BucketItem[]).filter(
+    (i) =>
+      typeof i?.id === "string" &&
+      typeof i?.addedAt === "number" &&
+      (i.place === undefined || (typeof i.place?.name === "string" && Number.isFinite(i.place.lat) && Number.isFinite(i.place.lng))),
+  );
+}
+
 export function loadBucket(): BucketItem[] {
   try {
     const raw = localStorage.getItem(BUCKET_KEY);
     if (!raw) return [];
     const data = JSON.parse(raw) as Partial<BucketData>;
-    if (data.v !== 1 || !Array.isArray(data.items)) return [];
-    return data.items.filter(
-      (i) =>
-        typeof i?.id === "string" &&
-        typeof i?.addedAt === "number" &&
-        (i.place === undefined || (typeof i.place?.name === "string" && Number.isFinite(i.place.lat) && Number.isFinite(i.place.lng))),
-    );
+    return data.v === 1 ? parseItems(data.items) : [];
   } catch {
     return []; // 저장소가 막혔거나(시크릿 모드 등) 깨진 값
   }

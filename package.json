@@ -14,6 +14,7 @@
     "check:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-search.mjs",
     "check:itinerary": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-itinerary.mjs",
     "check:plan-edit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-plan-edit.mjs",
+    "check:saved-plans": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-saved-plans.mjs",
     "check:leg-times": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-leg-times.mjs",
     "data:holidays": "node scripts/holidays/build-holidays.mjs",
     "data:galmetgil": "node scripts/galmetgil/build.mjs",

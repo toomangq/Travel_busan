@@ -6,7 +6,7 @@ import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
+import PlanDay, { SaveButton, ClosureAlert, DayBadge, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
 import type { DayEnds } from "./PlanLayer";
 
 export type PlanSettings = { intensity: Intensity; mode: TravelMode; originId: string };
@@ -34,6 +34,8 @@ type Props = {
   onClose: () => void;
   /** 자세히 편집하기 (편집한 일정이 없으면 자동 일정을 복사해 시작) */
   onEdit: () => void;
+  /** 내 일정에 저장하기 창 열기 */
+  onSave: () => void;
   /** 초기화: 편집한 일정을 지우고 자동으로 짠 일정으로 */
   onReset: () => void;
   /** 모바일: 접어서 제목 줄만 남김 (지도를 보려고) */
@@ -45,7 +47,7 @@ const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
 
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, unplaced, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
+export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, unplaced, skipped, kakao, active, onActive, onClose, onEdit, onSave, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
@@ -146,6 +148,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
             <button type="button" onClick={onEdit} className="rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold shadow-[2px_2px_0_#4a3426]">
               ✏️ 자세히 편집하기
             </button>
+            {days.some((d) => d.stops.length > 0) && <SaveButton onClick={onSave} disabled={kakao.loading} />}
             {edited && (
               <button
                 type="button"

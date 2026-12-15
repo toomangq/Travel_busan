@@ -34,11 +34,11 @@ export function SheetHandle({ collapsed, onToggle }: { collapsed: boolean; onTog
 export const duration =(m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
 
 /** 확실한 휴무는 "월요일 휴무예요", 아닐 수도 있으면 "설날 연휴 휴무일 수 있어요" */
-const closureText = (c: Closure) => (c.level === "closed" ? `🔴 ${c.reason}예요` : `🟠 ${c.reason.replace(/일 수 있음$/, "")}일 수 있어요`);
+export const closureText = (c: Closure) => (c.level === "closed" ? `🔴 ${c.reason}예요` : `🟠 ${c.reason.replace(/일 수 있음$/, "")}일 수 있어요`);
 
 export type Named = Point & { name: string };
 
-function LegRow({ leg, from, to, mode }: { leg: Leg; from: Named; to: Named; mode: TravelMode }) {
+export function LegRow({ leg, from, to, mode }: { leg: Leg; from: Named; to: Named; mode: TravelMode }) {
   const at = (p: Named) => `${encodeURIComponent(p.name.replace(/[,/]/g, " "))},${p.lat},${p.lng}`;
   const by = leg.walk ? "walk" : mode === "car" ? "car" : "traffic";
   return (
@@ -150,7 +150,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
  * 걷기 루트 묶음: 버킷리스트 묶음과 같은 푸른 점선 박스. 소요 시간은 루트 전체로 한 번,
  * 안에는 걷는 방향대로 시작점 → 지나는 명소 → 종착점 (휴무인 명소는 그 줄에 표시)
  */
-function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode }) {
+export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode }) {
   const w = s.walk!;
   const members = w.reversed ? [...w.members].reverse() : w.members;
   const [from, to] = w.reversed ? [w.end, w.start] : [w.start, w.end];
@@ -202,6 +202,15 @@ export function KakaoButton({ loading, pending, failed, apply }: KakaoState) {
       className="mt-2 w-full shrink-0 rounded-2xl border-2 border-[#4a3426] bg-[#ffd166] py-2 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] disabled:opacity-60"
     >
       {loading ? "⏳ 카카오에서 확인하는 중…" : failed ? "🔄 일부 구간을 못 불러왔어요 · 다시 시도" : "🔄 카카오 이동시간 반영"}
+    </button>
+  );
+}
+
+/** 일정 저장 (여행 일정·자세히 편집하기 공통). 카카오 조회 중에는 잠금: 순서가 바뀔 수 있고, 저장하면 조회가 중단됨 */
+export function SaveButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="shrink-0 rounded-full border-2 border-[#4a3426] bg-[#2477c9] px-3 py-1 text-xs font-extrabold text-white shadow-[2px_2px_0_#4a3426] disabled:opacity-40">
+      💾 일정 저장
     </button>
   );
 }

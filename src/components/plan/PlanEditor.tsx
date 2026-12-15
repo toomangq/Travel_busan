@@ -8,7 +8,7 @@ import {
 import type { DayPlan, LegFn } from "@/lib/itinerary";
 import LodgingSearch from "./LodgingSearch";
 import { planClosures } from "@/lib/planClosures";
-import PlanDay, { ClosureAlert, DayBadge, duration, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
+import PlanDay, { SaveButton, ClosureAlert, DayBadge, duration, KakaoButton, SheetHandle, sheetClass, type KakaoState, StyleLockNote, styleChip } from "./PlanDay";
 
 export type EditorDay = { day: DayPlan; start: Origin | null; end: Origin | null };
 
@@ -32,6 +32,8 @@ type Props = {
   onChange: (plan: EditedPlan) => void;
   /** 고친 내용을 그대로 두고 여행 일정 화면으로 */
   onBack: () => void;
+  /** 내 일정에 저장하기 창 열기 */
+  onSave: () => void;
   /** 초기화: 편집 화면에 남은 채 자동으로 만든 일정으로 다시 채움 */
   onReset: () => void;
   onClose: () => void;
@@ -69,7 +71,7 @@ function AnchorRow({ icon, label, value, onPick }: { icon: string; label: string
 }
 
 /** 자세히 편집하기: 밤별 숙소, 방문지 옮기기·빼기·순서, 날 추가·삭제. 바꿀 때마다 저장 (onChange) */
-export default function PlanEditor({ plan, locked, days, unplaced, skipped, kakao, leg, stops, active, onActive, onChange, onBack, onReset, onClose, collapsed, onToggleCollapse }: Props) {
+export default function PlanEditor({ plan, locked, days, unplaced, skipped, kakao, leg, stops, active, onActive, onChange, onBack, onSave, onReset, onClose, collapsed, onToggleCollapse }: Props) {
   const ctx = { stops, anchorOf, leg };
   const n = plan.days.length;
   const totalTravel = days.reduce((s, e) => s + e.day.travelMinutes, 0);
@@ -112,6 +114,12 @@ export default function PlanEditor({ plan, locked, days, unplaced, skipped, kaka
           ↺ 초기화
         </button>
       </p>
+      {days.some((e) => e.day.stops.length > 0) && (
+        <div className="my-1.5 flex shrink-0 items-center gap-2">
+          <SaveButton onClick={onSave} disabled={kakao.loading} />
+          <span className="text-[11px] font-semibold opacity-60">다 짰으면 저장해서 보고서로 볼 수 있어요</span>
+        </div>
+      )}
 
       <ClosureAlert closures={closures} onDay={onActive} />
       <div data-scroll data-scrollbar className="min-h-0 flex-1 overflow-y-auto">

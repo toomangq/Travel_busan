@@ -14,14 +14,13 @@ import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
 import PlacePopup from "./PlacePopup";
 import PlanLayer from "../plan/PlanLayer";
 import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
-import { DAY_LIMIT, buildDay, planTrip, type DayPlan, type LegFn, type Stop, type TravelMode } from "@/lib/itinerary";
-import { fromAuto, loadPlan, savePlan, setStyle, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
+import { planTrip, type DayPlan, type LegFn, type Stop, type TravelMode } from "@/lib/itinerary";
+import { PLAN_KEY, fromAuto, loadPlan, loadPlanRaw, mainAnchor, savePlan, setStyle, syncWithBucket, type EditedPlan } from "@/lib/planEdit";
 import { planClosures } from "@/lib/planClosures";
 import PlanEditor from "../plan/PlanEditor";
 import useKakaoTrip from "../plan/useKakaoTrip";
-import { isWeekend } from "@/lib/legTimes";
 import type { DayEnds } from "../plan/PlanLayer";
-import { ORIGINS, toStops } from "@/lib/planData";
+import { ORIGINS, editedTrip, toStops } from "@/lib/planData";
 import { latLngToMap } from "@/lib/mapProjection";
 import AttractionSearch from "../search/AttractionSearch";
 import BucketPanel from "../bucket/BucketPanel";
@@ -32,6 +31,11 @@ import SubwayStations, { STATION_LABEL_U, StationTooltip, SubwayLines } from "./
 import { useMapViewport } from "./useMapViewport";
 import { ROUTE_BY_ID, ROUTES, type Route } from "@/data/routes";
 import { blockedReason } from "@/lib/routeStorage";
+import MyPlansPanel, { MyPlansButton } from "../saved/MyPlansPanel";
+import PlanReport from "../saved/PlanReport";
+import SavePlanDialog from "../saved/SavePlanDialog";
+import { useSavedPlans } from "../saved/useSavedPlans";
+import { type PlanSnapshot, type SavedPlan } from "@/lib/savedPlans";
 import RouteCard from "../routes/RouteCard";
 import RouteLayer from "../routes/RouteLayer";
 import RoutePanel from "../routes/RoutePanel";
@@ -57,7 +61,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, repaint, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
-  const { items: bucketItems, remove } = useBucket();
+  const { items: bucketItems, remove, replace: replaceBucket } = useBucket();
   /** 핀을 눌러 연 '지도에 없는 곳' */
   const [placeId, setPlaceId] = useState<string | null>(null);
   /** all: 전체 명소 / bucket: 내가 담은 곳만 */
@@ -72,7 +76,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   // 모아보기 중에 버킷리스트가 비면 빈 지도가 남지 않게 전체 지도로
   if (viewMode === "bucket" && bucketItems.length === 0) setViewMode("all");
   /** 추천 루트: 체크한 루트는 지도에 경로선(새로고침해도 유지), routeId 는 카드가 열린 루트 */
-  const { checked: checkedRoutes, toggle: toggleRouteSelection, reset: resetRoutes } = useRouteSelection();
+  const { selection: routeSelection, checked: checkedRoutes, toggle: toggleRouteSelection, reset: resetRoutes, restore: restoreRoutes } = useRouteSelection();
   const [routeId, setRouteId] = useState<string | null>(null);
   /** 추천 루트 목록 열림. 루트 카드의 ✕ 를 누르면 다시 목록으로 */
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
@@ -104,8 +108,18 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   /** 자세히 편집하기에서 고친 일정 (일정 만들기를 열 때 불러옴). 있으면 여행 일정 화면도 이 일정을 보여 줌. editing 이면 편집 화면 */
   const [edited, setEdited] = useState<EditedPlan | null>(null);
   const [editing, setEditing] = useState(false);
+  /** 이 탭이 마지막으로 읽거나 쓴 편집 일정 저장값 (다른 탭이 바꿨는지 확인용) */
+  const planRaw = useRef<string | null>(null);
   /** 모바일: 일정 시트를 접어 지도를 봄 (지도를 탭하거나 손잡이를 눌러 접기·펼치기) */
   const [planCollapsed, setPlanCollapsed] = useState(false);
+  /** 일정 저장 창 (연 순간의 일정), 내 일정 목록, 보고서로 연 저장본 id */
+  const [saving, setSaving] = useState<PlanSnapshot | null>(null);
+  /** 자동 일정을 그대로 저장했을 때의 저장본 id: 이어서 고치거나 다시 저장하면 덮어쓰기를 고를 수 있게 */
+  const [autoSavedId, setAutoSavedId] = useState<string | null>(null);
+  const [myPlansOpen, setMyPlansOpen] = useState(false);
+  const [reportId, setReportId] = useState<string | null>(null);
+  const { list: savedPlans } = useSavedPlans();
+  const report = savedPlans.find((s) => s.id === reportId) ?? null;
   const lastMapTap = useRef(0);
   const togglePlan = () => setPlanCollapsed((c) => !c);
   /** 접힌 일정 시트(제목 줄) 위로 지도 버튼·배율 표시를 올림 (모바일) */
@@ -141,13 +155,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
             : edited;
         // 버킷에서 뺀 곳은 일정에서도 빠지고, 새로 담은 곳은 "아직 안 넣은 곳"으로
         const { plan: synced, unplaced } = syncWithBucket(base, stops);
-        const byId = new Map(stops.map((s) => [s.id, s]));
-        const meals = DAY_LIMIT[synced.intensity].meals;
-        const ends = synced.days.map((_, d) => ({ start: origin(synced.anchors[d]), end: origin(synced.anchors[d + 1]) }));
-        const weekend = synced.days.map((_, d) => isWeekend(synced.startDate, d));
-        const days = synced.days.map((ids, d) =>
-          buildDay(ids.flatMap((id) => byId.get(id) ?? []), synced.mode, ends[d].start, ends[d].end, meals, weekend[d] ? weekendLeg : leg),
-        );
+        const { days, ends, weekend } = editedTrip(synced, stops, leg, weekendLeg);
         return { days, ends, mode: synced.mode, weekend, skipped, stops, unplaced, edited: synced };
       }
       const { stops, skipped } = toStops(bucketItems, settings.intensity, planWalks);
@@ -164,11 +172,28 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   );
   // 버킷과 맞춘 결과(빠진 곳 제거)를 저장해 둠: 뺐다가 다시 담은 곳은 원래 날이 아니라 "아직 안 넣은 곳"으로
   useEffect(() => {
-    if (plan.edited && plan.edited !== edited) savePlan(plan.edited);
+    // 다른 탭이 편집 일정을 바꿨으면 덮어쓰지 않음 (아래 storage 이벤트로 곧 그 일정을 불러옴)
+    if (plan.edited && plan.edited !== edited && loadPlanRaw() === planRaw.current) {
+      savePlan(plan.edited);
+      planRaw.current = loadPlanRaw();
+    }
   }, [plan.edited, edited]);
+  // 다른 탭에서 편집 일정이 바뀌면(저장한 일정 다시 수정하기 등) 이 탭도 그 일정으로
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== PLAN_KEY) return;
+      const next = loadPlan((id) => ORIGINS.some((o) => o.id === id));
+      planRaw.current = loadPlanRaw();
+      setEdited(next);
+      if (!next) setEditing(false);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const updateEdited = (p: EditedPlan | null) => {
     setEdited(p);
     savePlan(p);
+    planRaw.current = loadPlanRaw();
   };
   const activeDay = planDay !== null && planDay < plan.days.length ? planDay : null;
   // 모아보기에서는 담은 순서 번호, 전체 보기에서는 담김 표시(✓)
@@ -221,7 +246,9 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setPlanOpen(true);
     setPlanCollapsed(false);
     const saved = loadPlan((id) => ORIGINS.some((o) => o.id === id));
+    planRaw.current = loadPlanRaw();
     setEdited(saved);
+    setAutoSavedId(null);
     setOriginHint(!saved && !planSettings.originId);
     setEditing(false);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId);
@@ -235,11 +262,57 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     const pts = idx.flatMap((i) => [...plan.days[i].stops, ...[plan.ends[i]?.start, plan.ends[i]?.end].filter((o) => o != null)]);
     if (pts.length) fitTo(pts, planInset());
   };
+  /** 지금 자동 일정을 편집·저장할 모양으로 */
+  const autoPlan = (): EditedPlan => ({
+    ...fromAuto(plan.days, settings.originId, settings.intensity, settings.mode),
+    ...(autoSavedId && { savedId: autoSavedId }),
+  });
   /** 자세히 편집하기: 고친 일정이 있으면 그대로 이어서, 없으면 자동 일정을 복사해 시작 */
   const startEdit = () => {
-    if (!edited) updateEdited(fromAuto(plan.days, settings.originId, settings.intensity, settings.mode));
+    if (!edited) updateEdited(autoPlan());
     setEditing(true);
     setPlanDay(null);
+  };
+  /** 일정 저장 창 열기: 지금 화면의 일정 + 버킷·루트 체크. 고친 적 없으면 자동 일정을 그대로 저장 */
+  const openSave = () =>
+    setSaving({
+      plan: plan.edited ?? autoPlan(),
+      items: bucketItems,
+      routes: routeSelection,
+    });
+  /** 저장한 일정을 다시 수정: 버킷·루트 체크·편집 일정을 저장 당시로 되돌리고 편집 화면을 엶 (사용자 결정). 잃는 게 있으면 먼저 확인 */
+  const editSaved = (s: SavedPlan) => {
+    const key = (p: EditedPlan) => JSON.stringify([p.intensity, p.mode, p.days, p.anchors, p.startDate ?? ""]);
+    const ids = (list: string[]) => [...list].sort().join();
+    const current = edited ?? loadPlan();
+    const same =
+      (!bucketItems.length || ids(bucketItems.map((b) => b.id)) === ids(s.items.map((b) => b.id))) &&
+      (!checkedRoutes.size || ids([...checkedRoutes]) === ids(s.routes.checked)) &&
+      (!current || [s, ...savedPlans].some((x) => key(x.plan) === key(current)));
+    if (!same && !window.confirm("지금 버킷리스트와 짜고 있던 일정이 저장 당시 것으로 바뀌어요.\n지금 일정을 남기려면 먼저 저장해 주세요.\n\n계속할까요?")) return;
+    replaceBucket(s.items);
+    restoreRoutes(s.routes);
+    updateEdited({ ...s.plan, savedId: s.id });
+    setPlanSettings((p) => ({ ...p, originId: mainAnchor(s.plan) }));
+    setReportId(null);
+    setMyPlansOpen(false);
+    setRouteId(null);
+    setRouteNotice(null);
+    setSelected(null);
+    setPlaceId(null);
+    setPlanDay(null);
+    setViewMode("bucket");
+    setPlanCollapsed(false);
+    setOriginHint(false);
+    setEditing(true);
+    setPlanOpen(true);
+    const inBucket = new Set(s.items.map((b) => b.id));
+    const pts = [
+      ...ATTRACTIONS.filter((a) => inBucket.has(a.id)),
+      ...s.items.flatMap((b) => (b.place ? [latLngToMap(b.place.lat, b.place.lng)] : [])),
+      ...ORIGINS.filter((o) => s.plan.anchors.includes(o.id)),
+    ];
+    if (pts.length) fitTo(pts, planInset());
   };
   const exitBucketView = () => {
     setRouteId(null);
@@ -542,6 +615,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
 
       {/* 확대/축소 컨트롤 */}
       <div className={`absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-end gap-2 max-[480px]:right-2 ${aboveSheet}`}>
+        <MyPlansButton onClick={() => setMyPlansOpen(true)} />
         <BucketPanel
           onSelect={select}
           onPlan={openPlan}
@@ -624,13 +698,14 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
           active={activeDay}
           onActive={showDay}
           onChange={updateEdited}
+          onSave={openSave}
           onReset={() => {
             // 편집 화면의 Style·방법, 자동 일정 패널의 숙소로 다시 자동 계산 (시작 날짜는 유지)
             const cur = plan.edited!;
             const origin = ORIGINS.find((o) => o.id === planSettings.originId) ?? null;
             const days = planTrip(toStops(bucketItems, cur.intensity, planWalks).stops, cur.intensity, cur.mode, origin, leg);
             const fresh = fromAuto(days, planSettings.originId, cur.intensity, cur.mode);
-            updateEdited(cur.startDate ? { ...fresh, startDate: cur.startDate } : fresh);
+            updateEdited({ ...fresh, ...(cur.startDate && { startDate: cur.startDate }), ...(cur.savedId && { savedId: cur.savedId }) });
             showDay(null);
           }}
           collapsed={planCollapsed}
@@ -669,6 +744,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
             setViewMode("all");
           }}
           onEdit={startEdit}
+          onSave={openSave}
           collapsed={planCollapsed}
           onToggleCollapse={togglePlan}
           onReset={() => {
@@ -676,14 +752,34 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
             // (자동 패널 설정은 저장되지 않아 새로고침 뒤에는 기본값이라, 그대로 두면 엉뚱한 조건으로 다시 짜짐)
             const e = plan.edited;
             if (e) {
-              const count = new Map<string, number>();
-              e.anchors.forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
-              const originId = [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
+              const originId = mainAnchor(e);
               setPlanSettings(styleLock ? { ...planSettings, originId } : { intensity: e.intensity, mode: e.mode, originId });
             }
             updateEdited(null);
+            setAutoSavedId(null);
             setPlanDay(null);
           }}
+        />
+      )}
+      {myPlansOpen && <MyPlansPanel covered={!!report} onOpen={setReportId} onClose={() => setMyPlansOpen(false)} />}
+      {report && <PlanReport key={report.id} saved={report} onEdit={() => editSaved(report)} onClose={() => setReportId(null)} />}
+      {saving && (
+        <SavePlanDialog
+          snapshot={saving}
+          onSaved={(id) => {
+            // 고친 일정이면 저장본과 이어 둠 (다음 저장 때 덮어쓰기를 고를 수 있게). 자동 일정은 그대로 자동 화면에 남음
+            if (plan.edited) updateEdited({ ...plan.edited, savedId: id });
+            else setAutoSavedId(id);
+          }}
+          onOpenReport={(id) => {
+            setSaving(null);
+            setReportId(id);
+          }}
+          onOpenList={() => {
+            setSaving(null);
+            setMyPlansOpen(true);
+          }}
+          onClose={() => setSaving(null)}
         />
       )}
       {openPlace && (

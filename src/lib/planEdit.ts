@@ -17,6 +17,8 @@ export type EditedPlan = {
   anchors: string[];
   /** 여행 시작 날짜 "YYYY-MM-DD" (PDF 날짜·요일용, 선택) */
   startDate?: string;
+  /** '내 일정'에 저장한 일정이면 그 id (다시 저장할 때 덮어쓰기용, savedPlans.ts) */
+  savedId?: string;
   createdAt: number;
 };
 
@@ -141,6 +143,13 @@ export function setStyle(plan: EditedPlan, change: { intensity?: Intensity; mode
   return reorder(next, next.days.keys(), ctx);
 }
 
+/** 가장 많이 묵은 숙소의 구·군 id (없으면 "") */
+export function mainAnchor(plan: EditedPlan): string {
+  const count = new Map<string, number>();
+  plan.anchors.forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
+  return [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
+}
+
 /* ───────────── 저장 (브라우저 localStorage) ───────────── */
 
 export const PLAN_KEY = "travel-busan:plan";
@@ -167,6 +176,7 @@ export function parsePlan(raw: unknown, isAnchor: (id: string) => boolean = () =
     days,
     anchors: p.anchors.map((a) => (a && isAnchor(a) ? a : "")),
     ...(p.startDate ? { startDate: p.startDate } : {}),
+    ...(typeof p.savedId === "string" && p.savedId ? { savedId: p.savedId } : {}),
     createdAt: typeof p.createdAt === "number" ? p.createdAt : 0,
   };
 }
@@ -177,6 +187,14 @@ export function loadPlan(isAnchor?: (id: string) => boolean): EditedPlan | null 
     return raw ? parsePlan(JSON.parse(raw), isAnchor) : null;
   } catch {
     return null; // 저장소가 막혔거나 깨진 값
+  }
+}
+
+export function loadPlanRaw(): string | null {
+  try {
+    return localStorage.getItem(PLAN_KEY);
+  } catch {
+    return null;
   }
 }
 
