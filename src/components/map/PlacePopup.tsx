@@ -23,7 +23,7 @@ export default function PlacePopup({ place: p, onClose, onRemove }: Props) {
       role="dialog"
       aria-label={`${p.name} 정보`}
       data-scrollbar
-      className="map-pop absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-3 z-20 max-h-[calc(100%-max(3.25rem,env(safe-area-inset-bottom)+2.5rem)-0.5rem)] w-80 max-w-[calc(100%-5.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-[480px]:left-2 max-[480px]:max-w-[calc(100%-5.25rem)] max-[480px]:p-3.5"
+      className="map-pop absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-3 z-20 max-h-[calc(100%-max(3.25rem,env(safe-area-inset-bottom)+2.5rem)-0.5rem)] w-80 max-w-[calc(100%-5.5rem)] sm:in-data-plan-open:z-50 md:in-data-plan-open:left-[24.75rem] md:in-data-plan-open:max-w-[calc(100%-30.25rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-[480px]:left-2 max-[480px]:max-w-[calc(100%-5.25rem)] max-[480px]:p-3.5"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="rounded-full bg-[#e85d5d] px-2.5 py-0.5 text-xs font-bold text-white">📍 {p.type}</span>
@@ -38,24 +38,42 @@ export default function PlacePopup({ place: p, onClose, onRemove }: Props) {
       </div>
       <h2 className="mt-2 text-lg leading-snug font-extrabold break-keep max-[480px]:text-base">{p.name}</h2>
       {p.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image} alt={p.name} loading="lazy" className="mt-2.5 aspect-video w-full rounded-2xl border-2 border-[#4a3426] object-cover" />
+        <figure className="mx-auto mt-2.5 w-full max-w-[min(100%,40dvh)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.image} alt={p.name} loading="lazy" className="aspect-square w-full rounded-2xl border-2 border-[#4a3426] bg-[#f3e6cc] object-cover" />
+          <figcaption className="mt-1 truncate text-right text-[10px] leading-tight opacity-50">사진: 한국관광공사</figcaption>
+        </figure>
       )}
-      <p className="mt-2 text-sm break-keep max-[480px]:text-[13px]">{p.address}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <a
-          href={kakaoPlaceUrl(p)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1 text-xs font-bold shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+      {p.address && (
+        <dl className="mt-2 text-sm max-[480px]:text-[13px]">
+          <div className="flex gap-2">
+            <dt className="w-12 shrink-0 font-semibold opacity-60">주소</dt>
+            <dd className="break-keep">{p.address}</dd>
+          </div>
+        </dl>
+      )}
+      <a
+        href={kakaoPlaceUrl(p)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex items-center gap-1 rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1 text-xs font-bold shadow-[2px_2px_0_#4a3426] active:translate-y-px"
         >
-          카카오맵에서 보기 ↗
-        </a>
-        <button type="button" onClick={onRemove} className="text-xs underline decoration-dotted underline-offset-2 opacity-70">
-          버킷리스트에서 빼기
+        카카오맵에서 보기 ↗
+      </a>
+      <p className="mt-2 text-xs opacity-60">※ 지도의 표시 위치는 대략적인 위치예요 · 자료: 한국관광공사</p>
+      {/* 명소 카드와 같은 자리·모양의 버튼 (담은 곳만 이 카드가 열리므로 빼기만) */}
+      <div className="pointer-events-none sticky -bottom-4 z-10 mt-2 flex justify-end max-[480px]:-bottom-3.5">
+        <button
+          type="button"
+          aria-pressed
+          aria-label="버킷리스트에서 빼기"
+          title="버킷리스트에서 빼기"
+          onClick={onRemove}
+          className="pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#4a3426] bg-[#e85d5d] text-lg leading-none shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+        >
+          <span aria-hidden="true">🧳</span>
         </button>
       </div>
-      <p className="mt-2 text-xs opacity-60">※ 지도의 표시 위치는 대략적인 위치입니다. · 자료: 한국관광공사</p>
     </div>
   );
 }

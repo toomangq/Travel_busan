@@ -224,7 +224,7 @@ for (const a of ATTRACTIONS) {
     stats.own++;
     continue; // 직접 넣은 사진
   }
-  if (ours && (rec.source === "tour" || !TOUR_KEY)) {
+  if (ours && (rec.source !== "wiki" || !TOUR_KEY)) {
     stats.kept++;
     continue; // 이미 받은 사진 (관광공사 사진이 더 우선)
   }
@@ -292,7 +292,7 @@ if (col.id && col.imageCredit) {
     const cur = String(cell.value ?? "").trim();
     const want = stillOurs ? rec.credit : "";
     // 스크립트가 넣은 형식의 출처인데 사진이 없어졌으면 지움
-    const scriptStyle = scriptCredits.has(cur) || /\(위키미디어 공용\)$|^한국관광공사/.test(cur);
+    const scriptStyle = scriptCredits.has(cur) || /\(위키미디어 공용\)$|^한국관광공사|^부산관광공사/.test(cur);
     if ((!cur || scriptStyle) && cur !== want) {
       cell.value = want || null;
       changed++;

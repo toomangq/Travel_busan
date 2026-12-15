@@ -56,11 +56,12 @@
  },
  "p003": {
   "name": "을숙도생태공원",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "을숙도생태공원.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "을숙도 공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/21/3497121_image2_1.jpg",
+  "sha1": "b6a3fa40ce263c6947c718e4b4ee248ef9d3d815"
  },
  "p004": {
   "name": "삼락생태공원",
@@ -127,19 +128,13 @@
  },
  "p012": {
   "name": "APEC 나루공원",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
- },
- "p013": {
-  "name": "금강식물원",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "APEC 나루공원.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "APEC나루공원",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220153350599510_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004421",
+  "sha1": "260548ff63f8b72eee166ac9a89f5a111235a27e"
  },
  "p015": {
   "name": "암남공원",
@@ -170,11 +165,12 @@
  },
  "p020": {
   "name": "부산민주공원",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "부산민주공원.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "민주공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/47/3498447_image2_1.jpg",
+  "sha1": "b95dd01ee25530ea24ae94bc96cdede925a160fd"
  },
  "p021": {
   "name": "사상근린공원",
@@ -223,19 +219,23 @@
  },
  "p028": {
   "name": "BIFF거리",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "BIFF거리.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "부산BIFF거리",
+  "url": "https://visitbusan.net/archive/upload/2025/09/10/20250910110022828313_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA011947",
+  "sha1": "545a0485d04d9b6add76d51603780ae32da48099"
  },
  "p029": {
   "name": "아미산전망대",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "아미산전망대.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "아미산전망대",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220153350538483_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004286",
+  "sha1": "3366abfb4763bd7360bc9d46f94d823fad773a7c"
  },
  "p030": {
   "name": "낙동강하구에코센터",
@@ -248,11 +248,13 @@
  },
  "p031": {
   "name": "황령산봉수대",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "황령산봉수대.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "황령산전망대",
+  "url": "https://visitbusan.net/archive/upload/2025/10/13/20251013132138964160_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA016557",
+  "sha1": "d565dd1530edd21a4bfa8a5da837457d91526d64"
  },
  "p032": {
   "name": "누리마루APEC하우스",
@@ -275,11 +277,13 @@
  },
  "p035": {
   "name": "오시리아 관광단지",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "오시리아 관광단지.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "오시리아 해안산책로 전경1",
+  "url": "https://visitbusan.net/archive/upload/2025/03/06/20250306172224530993_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA007607",
+  "sha1": "f02956c97280b5971ac6678c4412b9dea7b93c44"
  },
  "p036": {
   "name": "달맞이길",
@@ -418,11 +422,13 @@
  },
  "p052": {
   "name": "송도용궁구름다리",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "송도용궁구름다리.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "송도용궁구름다리",
+  "url": "https://visitbusan.net/archive/upload/2025/12/01/20251201153408918193_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA017834",
+  "sha1": "4100bc70fd20642fac52b9f40a46030537130c0b"
  },
  "p053": {
   "name": "바다빛미술관",
@@ -431,14 +437,6 @@
    "tour",
    "wiki"
   ]
- },
- "p054": {
-  "name": "수영만요트경기장",
-  "source": "none",
-  "tried": [
-   "tour"
-  ],
-  "wikiRejected": true
  },
  "p055": {
   "name": "장림포구",
@@ -533,11 +531,12 @@
  },
  "p065": {
   "name": "삼진어묵체험관",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "삼진어묵체험관.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "삼진어묵 체험·역사과학관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/62/3399262_image2_1.jpg",
+  "sha1": "7dc7c815d9d45b23e57dc17a6a6b9edd84f33386"
  },
  "p066": {
   "name": "스포원파크",
@@ -621,11 +620,13 @@
  },
  "p075": {
   "name": "사상인디스테이션",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "사상인디스테이션.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "사상구 인디스테이션",
+  "url": "https://visitbusan.net/archive/upload/2025/02/21/20250221095006177305_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA006202",
+  "sha1": "080e9fe4f7d9c60085f425f2aeade7701591e858"
  },
  "p076": {
   "name": "동구 문화플랫폼",
@@ -674,36 +675,32 @@
  },
  "p081": {
   "name": "온천천 카페거리",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "온천천 카페거리.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "동래온천길(온천천 카페거리)",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/35/4130035_image2_1.jpg",
+  "sha1": "a1a142606f0a5ad21ea6ecc5737762803b1f3ad1"
  },
  "p082": {
   "name": "봉산마을 마실길",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "봉산마을 마실길.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "봉산마을",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220103549070279_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA001097",
+  "sha1": "537f542adaf5f783c874273517a01513d288c89b"
  },
  "p083": {
   "name": "다대 바다누리길",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
- },
- "p085": {
-  "name": "롯데백화점 센텀시티점",
-  "source": "tour",
-  "file": "롯데백화점 센텀시티점.jpg",
-  "credit": "한국관광공사 (공공누리 제3유형)",
-  "match": "롯데백화점 센텀시티점",
-  "url": "https://tong.visitkorea.or.kr/cms/resource/10/4019310_image2_1.jpg",
-  "sha1": "bd29cdbae510e89fb287c8bf19d59459e42b0e58"
+  "source": "archive",
+  "file": "다대 바다누리길.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "다대포 바다누리길",
+  "url": "https://visitbusan.net/archive/upload/2025/02/19/20250219170714705726_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA000044",
+  "sha1": "6d3469a06829468a36632bb368acff99e63cdba4"
  },
  "p086": {
   "name": "롯데백화점 부산본점",
@@ -795,11 +792,13 @@
  },
  "p098": {
   "name": "부전시장",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "부전시장.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "부전시장",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220153350553484_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004319",
+  "sha1": "50c577e75d17b4967403dab02f836e747012e4bb"
  },
  "p099": {
   "name": "구포시장",
@@ -812,11 +811,12 @@
  },
  "p100": {
   "name": "부평깡통야시장",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "부평깡통야시장.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부평깡통시장",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/70/3561970_image2_1.jpg",
+  "sha1": "26a9d8344063447ecfd3c9938265be647db79266"
  },
  "p101": {
   "name": "동래시장",
@@ -891,11 +891,13 @@
  },
  "p110": {
   "name": "CGV DRIVE IN 영도",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "CGV DRIVE IN 영도.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "태종대 자동차극장",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220103549160594_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA001337",
+  "sha1": "d1f953bbd554bbfdbabe91dfc56833ed37bedc4e"
  },
  "p111": {
   "name": "부산영화촬영스튜디오",
@@ -1069,11 +1071,13 @@
  },
  "p130": {
   "name": "UN평화기념관",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "UN평화기념관.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "유엔평화기념관",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220153350529439_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004265",
+  "sha1": "6e746d952eed05fd3557db72bcfff34ca3fed06b"
  },
  "p132": {
   "name": "아르떼뮤지엄",
@@ -1110,11 +1114,12 @@
  },
  "p136": {
   "name": "민주항쟁기념관",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "민주항쟁기념관.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "민주공원",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/51/3498451_image2_1.jpg",
+  "sha1": "3af00fa037bafe1704a869c85a381c50c2945464"
  },
  "p137": {
   "name": "국립일제강제동원역사관",
@@ -1208,27 +1213,31 @@
  },
  "p147": {
   "name": "아난티 앳 부산 빌라쥬",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "아난티 앳 부산 빌라쥬.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "아난티앳부산빌라쥬엘피크리스탈",
+  "url": "https://visitbusan.net/archive/upload/2025/09/12/20250912104024242444_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA014011",
+  "sha1": "138347ce12f84d7cffa9a7f40d3febb2f84b9fdf"
  },
  "p148": {
   "name": "호텔롯데 시그니엘부산",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "호텔롯데 시그니엘부산.png",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "시그니엘 부산",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/25/4131525_image2_1.png",
+  "sha1": "7f97f3c238a85ad42e6010f43009e682fca551bc"
  },
  "p149": {
   "name": "농심 호텔",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "농심 호텔.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "호텔 농심",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/77/4141677_image2_1.jpg",
+  "sha1": "c04b818bab7dbb823d1f78b1b5f5565f702fc7ae"
  },
  "p150": {
   "name": "파라다이스 호텔 부산",
@@ -1320,14 +1329,6 @@
  },
  "p160": {
   "name": "신라스테이 해운대",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
- },
- "p161": {
-  "name": "신세계면세점 부산점",
   "source": "none",
   "tried": [
    "tour",
@@ -1427,11 +1428,13 @@
  },
  "p088": {
   "name": "롯데백화점 광복점",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "롯데백화점 광복점.jpg",
+  "source": "wiki",
+  "credit": "Brücke-Osteuropa / CC0 (위키미디어 공용)",
+  "match": "Busan Lotte Department Store.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Busan_Lotte_Department_Store.jpg/1280px-Busan_Lotte_Department_Store.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Busan_Lotte_Department_Store.jpg",
+  "sha1": "1ca2a86a3a6a96c8a3102840c1e92c80b811b4b4"
  },
  "p097": {
   "name": "국제시장",
@@ -1445,11 +1448,12 @@
  },
  "p131": {
   "name": "부산근현대역사관",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "file": "부산근현대역사관.jpg",
+  "source": "tour",
+  "credit": "한국관광공사 (공공누리 제1유형)",
+  "match": "부산근현대역사관 본관",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/02/4113502_image2_1.jpg",
+  "sha1": "75ea9cb4b52ffe8141ce3e2113a88e2745401872"
  },
  "p166": {
   "name": "칠암항",
@@ -1472,18 +1476,22 @@
  },
  "p168": {
   "name": "오랑대",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "오랑대.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "오랑대일출",
+  "url": "https://visitbusan.net/archive/upload/2025/02/20/20250220170806207896_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA005496",
+  "sha1": "ea767dffe58ccbb82a0e8dffc2db31f5b51b0b0f"
  },
  "p169": {
   "name": "흰여울전망대",
-  "source": "none",
-  "tried": [
-   "tour",
-   "wiki"
-  ]
+  "source": "archive",
+  "file": "흰여울전망대.jpg",
+  "credit": "부산관광공사 부산관광아카이브 (공공누리 제1유형)",
+  "match": "흰여울문화마을",
+  "url": "https://visitbusan.net/archive/upload/2025/09/10/20250910144124809715_m.png",
+  "page": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA013411",
+  "sha1": "fb52a463e5d436ffb36d5649b947cf5ceaac0930"
  }
 }

@@ -69,6 +69,8 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     [bucketItems],
   );
   const openPlace = places.find((p) => p.id === placeId) ?? null;
+  // 모아보기 중에 버킷리스트가 비면 빈 지도가 남지 않게 전체 지도로
+  if (viewMode === "bucket" && bucketItems.length === 0) setViewMode("all");
   /** 추천 루트: 체크한 루트는 지도에 경로선(새로고침해도 유지), routeId 는 카드가 열린 루트 */
   const { checked: checkedRoutes, toggle: toggleRouteSelection, reset: resetRoutes } = useRouteSelection();
   const [routeId, setRouteId] = useState<string | null>(null);
@@ -287,24 +289,32 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setRouteId(null);
   };
 
+  /** 카드를 연 곳으로 이동. 일정이 열려 있으면 모바일은 시트를 접고, 넓은 화면은 일정 패널·카드 오른쪽에 보이게 */
+  const focusOn = (x: number, y: number) => {
+    const nu = Math.min(u, 0.5);
+    const left = !planOpen || size.w < 640 ? 0 : size.w < 900 ? 384 : 730;
+    if (planOpen) setPlanCollapsed(true);
+    flyTo(x - (left / 2) * nu, y, nu);
+  };
+
   const selectPlace = (p: PlacedPlace) => {
     setRouteId(null);
     setSelected(null);
     setPlaceId(p.id);
-    flyTo(p.x, p.y, Math.min(u, 0.5));
+    focusOn(p.x, p.y);
   };
 
   const select = (a: Attraction) => {
     setRouteId(null);
     setPlaceId(null);
     setSelected(a);
-    flyTo(a.x, a.y, Math.min(u, 0.5));
+    focusOn(a.x, a.y);
   };
 
   return (
     <div className="flex h-full w-full flex-col">
     {/* 제목·검색창: 지도 밖 위쪽 띠 (확대해도 지도 북쪽을 가리지 않게) */}
-    <header className="relative z-30 flex shrink-0 flex-col items-center gap-2 bg-[#fff3d6] px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex-row sm:justify-between max-[480px]:px-2">
+    <header className="relative z-[52] flex shrink-0 flex-col items-center gap-2 bg-[#fff3d6] px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex-row sm:justify-between max-[480px]:px-2">
       {title}
       {/* 검색 결과 목록이 띠를 늘리지 않고 지도 위로 펼쳐지게 자리만 잡아 둠 */}
       <div className="relative h-[50px] w-full sm:w-80 max-[480px]:h-[46px]">
@@ -649,6 +659,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
           days={plan.days}
           ends={plan.ends}
           edited={plan.edited}
+          unplaced={plan.unplaced}
           skipped={plan.skipped}
           kakao={kakao}
           active={activeDay}

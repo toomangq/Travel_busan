@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
+import type { Closure } from "@/lib/closures";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import { dayColor } from "./PlanLayer";
 
@@ -31,6 +32,9 @@ export function SheetHandle({ collapsed, onToggle }: { collapsed: boolean; onTog
 }
 
 export const duration =(m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
+
+/** 확실한 휴무는 "월요일 휴무예요", 아닐 수도 있으면 "설날 연휴 휴무일 수 있어요" */
+const closureText = (c: Closure) => (c.level === "closed" ? `🔴 ${c.reason}예요` : `🟠 ${c.reason.replace(/일 수 있음$/, "")}일 수 있어요`);
 
 export type Named = Point & { name: string };
 
@@ -124,7 +128,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
                   {s.note && <span className="block text-[11px] opacity-60">{s.note}</span>}
                   {closed && (
                     <span className={`block text-[11px] font-bold ${closed.level === "closed" ? "text-[#d64545]" : "text-[#b8620a]"}`}>
-                      {closed.level === "closed" ? "🔴" : "🟠"} {closed.reason.replace(/일 수 있음$/, "")}일 수 있어요 · 일정을 옮겨 주세요
+                      {closureText(closed)} · 일정을 옮겨 주세요
                     </span>
                   )}
                 </span>
@@ -158,7 +162,7 @@ function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">🥾 {w.title}</span>
-          <span className="block text-[11px] font-bold text-[#1f6fb0]">
+          <span className="block text-[11px] font-bold text-[#1f6fae]">
             🔗 함께 움직여요
           </span>
         </span>
@@ -170,17 +174,17 @@ function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number
       {/* 편집 버튼은 제목 줄을 좁히지 않게 아래 줄에 (박스째 옮기기·순서 바꾸기) */}
       {actions && <div className="mt-1 flex items-center justify-end gap-1">{actions}</div>}
       <ol className="mt-1.5 space-y-0.5 pl-8 text-xs">
-        <li className="font-bold text-[#1f6fb0]">출발 · {from.name}</li>
+        <li className="font-bold text-[#1f6fae]">출발 · {from.name}</li>
         {members.map((m) => {
           const closed = closures?.stops[m.id];
           return (
             <li key={m.id} className={closed ? (closed.level === "closed" ? "font-bold text-[#d64545]" : "font-bold text-[#b8620a]") : ""}>
               · {m.name}
-              {closed && ` — ${closed.level === "closed" ? "🔴" : "🟠"} ${closed.reason.replace(/일 수 있음$/, "")}일 수 있어요`}
+              {closed && ` — ${closureText(closed)}`}
             </li>
           );
         })}
-        <li className="font-bold text-[#1f6fb0]">도착 · {to.name}</li>
+        <li className="font-bold text-[#1f6fae]">도착 · {to.name}</li>
       </ol>
     </li>
   );
@@ -248,5 +252,5 @@ export const styleChip = (on: boolean, locked = false) =>
   }`;
 
 export function StyleLockNote() {
-  return <p className="mt-1 text-[11px] break-keep text-gray-500">🔒 ‘놓칠 수 없는 명소 루트’를 담아 Style·방법이 고정돼요</p>;
+  return <p className="mt-1 text-[11px] break-keep text-gray-500">🔒 ‘놓칠 수 없는 명소 루트’를 담아 여행 스타일·방법이 고정돼요</p>;
 }

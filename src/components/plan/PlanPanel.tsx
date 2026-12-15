@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DAY_LIMIT, type DayPlan, type Intensity, type TravelMode } from "@/lib/itinerary";
+import { DAY_LIMIT, type DayPlan, type Intensity, type Stop, type TravelMode } from "@/lib/itinerary";
 import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
@@ -24,6 +24,8 @@ type Props = {
   ends: DayEnds[];
   /** 자세히 편집하기에서 고친 일정. 있으면 이 일정을 보여 줌 (설정 고르기는 숨김) */
   edited: EditedPlan | null;
+  /** 고친 일정에 아직 없는 곳 (고친 뒤 새로 담은 곳 등) → 안내, 누르면 편집 화면 */
+  unplaced: Stop[];
   skipped: string[];
   /** 카카오 이동시간 반영 버튼 */
   kakao: KakaoState;
@@ -43,7 +45,7 @@ const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
 
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
-export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
+export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, unplaced, skipped, kakao, active, onActive, onClose, onEdit, onReset, collapsed, onToggleCollapse }: Props) {
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
@@ -76,7 +78,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
       ) : (
         <>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className={LABEL}>여행 Style</span>
+          <span className={LABEL}>여행 스타일</span>
           {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (
             <button key={k} type="button" aria-pressed={settings.intensity === k} onClick={() => onChange({ ...settings, intensity: k })} disabled={locked} className={styleChip(settings.intensity === k, locked)}>
               {DAY_LIMIT[k].label}
@@ -156,6 +158,16 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
               </button>
             )}
           </div>
+          {edited && unplaced.length > 0 && (
+            <button
+              type="button"
+              onClick={onEdit}
+              className="mt-1.5 w-full shrink-0 rounded-xl border-2 border-[#2f8fd8] bg-[#e8f4fd] px-2 py-1 text-left text-xs font-bold break-keep text-[#1f6fae]"
+            >
+              📍 일정에 아직 안 넣은 곳이 {unplaced.length}곳 있어요 · 편집에서 넣기
+              <span className="block truncate font-semibold opacity-80">{unplaced.map((s) => s.name).join(", ")}</span>
+            </button>
+          )}
           <ClosureAlert closures={closures} onDay={onActive} />
           <div data-scroll data-scrollbar className="min-h-0 flex-1 overflow-y-auto">
             {days.map((day, d) => (

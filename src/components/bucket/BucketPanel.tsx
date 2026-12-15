@@ -177,7 +177,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
       )}
 
       {open && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={() => setOpen(false)}>
           <section
             role="dialog"
             aria-label="내 버킷리스트"
@@ -288,7 +288,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                     setOpen(false);
                     onPlan();
                   }}
-                  className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#e85d5d] px-4 py-2 text-sm font-extrabold text-white shadow-[2px_2px_0_#4a3426] active:translate-y-px"
+                  className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#2477c9] px-4 py-2 text-sm font-extrabold text-white shadow-[2px_2px_0_#4a3426] active:translate-y-px"
                 >
                   🗓️ 일정 만들기
                 </button>

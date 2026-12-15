@@ -5,7 +5,6 @@ import { CATEGORY_BY_ID } from "@/data/categories";
 import type { Attraction } from "@/types/attraction";
 import { useBucket } from "../bucket/BucketContext";
 import { useRouteSelection } from "@/components/routes/useRouteSelection";
-import { ROUTE_BY_ID } from "@/data/routes";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import { FEATURED_COLOR } from "./AttractionLayer";
 
@@ -25,7 +24,7 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
   const cat = CATEGORY_BY_ID[a.category];
   const [imageFailed, setImageFailed] = useState(false);
   const { has, toggle, ready } = useBucket();
-  const { locking, removeRoutes } = useRouteSelection();
+  const { confirmUnlock } = useRouteSelection();
   // 담기·빼기 결과를 버튼 옆에 잠깐 보여줌
   const [msg, setMsg] = useState<{ key: number; text: string } | null>(null);
   const msgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,7 +55,7 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
       role="dialog"
       aria-label={`${a.name} 정보`}
       data-scrollbar
-      className="map-pop absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-3 z-20 max-h-[calc(100%-max(3.25rem,env(safe-area-inset-bottom)+2.5rem)-0.5rem)] w-80 max-w-[calc(100%-5.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-[480px]:left-2 max-[480px]:max-w-[calc(100%-5.25rem)] max-[480px]:p-3.5"
+      className="map-pop absolute bottom-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.5rem))] left-3 z-20 max-h-[calc(100%-max(3.25rem,env(safe-area-inset-bottom)+2.5rem)-0.5rem)] w-80 max-w-[calc(100%-5.5rem)] sm:in-data-plan-open:z-50 md:in-data-plan-open:left-[24.75rem] md:in-data-plan-open:max-w-[calc(100%-30.25rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-[480px]:left-2 max-[480px]:max-w-[calc(100%-5.25rem)] max-[480px]:p-3.5"
     >
       <div className="flex items-start justify-between gap-2">
         <span
@@ -115,13 +114,6 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
         </figure>
       )}
 
-      {a.rating != null && (
-        <p className="mt-0.5 text-sm" aria-label={`추천도 5점 만점에 ${a.rating}점`}>
-          <span className="text-[#f5a623]">{"★".repeat(a.rating)}</span>
-          <span className="text-[#4a3426]/25">{"★".repeat(5 - a.rating)}</span>
-        </p>
-      )}
-
       {a.description && <p className="mt-2 text-sm leading-relaxed break-keep max-[480px]:text-[13px]">{a.description}</p>}
 
       <dl className="mt-2 space-y-1 text-sm max-[480px]:text-[13px]">
@@ -153,7 +145,7 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
           카카오맵에서 보기 ↗
         </a>
       )}
-      {a.approximate && <p className="mt-2 text-xs opacity-60">※ 지도의 표시 위치는 대략적인 위치입니다.</p>}
+      {a.approximate && <p className="mt-2 text-xs opacity-60">※ 지도의 표시 위치는 대략적인 위치예요</p>}
 
       <div className="pointer-events-none sticky -bottom-4 z-10 mt-2 flex items-center justify-end gap-2 max-[480px]:-bottom-3.5">
         {/* 화면 읽기 프로그램이 읽도록 자리는 항상 둠 */}
@@ -175,22 +167,15 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
           disabled={!ready}
           onClick={() => {
             // 추천 루트로 담은 곳은 하나만 뺄 수 없음: 확인을 받고 루트째 뺌
-            const routeIds = saved ? locking(a.id) : [];
-            if (routeIds.length) {
-              const names = routeIds.map((id) => `「${ROUTE_BY_ID.get(id)?.title}」`).join(", ");
-              const ok = window.confirm(
-                `'${a.name}'은(는) ${routeIds.every((id) => ROUTE_BY_ID.get(id)?.group === "walking") ? "걷기" : "추천"} 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
-              );
-              if (ok) {
-                removeRoutes(routeIds);
-                flash("루트를 전체 삭제했어요");
-              }
+            const unlock = saved ? confirmUnlock(a.id, a.name) : "free";
+            if (unlock !== "free") {
+              if (unlock === "removed") flash("루트를 전체 삭제했어요");
               return;
             }
             const r = toggle(a.id);
             flash(
               r === "added"
-                ? "🧳 버킷리스트에 추가되었습니다"
+                ? "🧳 버킷리스트에 담았어요"
                 : r === "removed"
                   ? "버킷리스트에서 뺐어요"
                   : r === "full"

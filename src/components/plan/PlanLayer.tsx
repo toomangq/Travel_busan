@@ -1,7 +1,8 @@
 import type { DayPlan, Stop } from "@/lib/itinerary";
 import type { Origin } from "@/lib/planData";
 
-export const DAY_COLORS = ["#d64545", "#1660d4", "#1f8a4c", "#8a3fc0", "#d97706", "#0e7c86", "#b03a72", "#5a6b1f"];
+/** 빨강은 휴무 표시 색이라 쓰지 않음 */
+export const DAY_COLORS = ["#1660d4", "#1f8a4c", "#8a3fc0", "#d97706", "#0e7c86", "#b03a72", "#5a6b1f", "#7a4b2a"];
 export const dayColor = (i: number) => DAY_COLORS[i % DAY_COLORS.length];
 
 /** 그날 출발·도착 숙소 (구·군 중심). 숙소 하나면 날마다 같음 */

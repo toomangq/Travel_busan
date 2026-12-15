@@ -8,10 +8,12 @@ import { isWeekend, kakaoLegFn, legKey, MAX_CALLS, missingLegs, resolveTrip } fr
 import { DISTRICT_CENTERS } from "../src/lib/zones.ts";
 
 const POOL = ATTRACTIONS.filter((a) => VISIT_DURATIONS[a.id] && a.lat != null && a.lng != null);
+// 건너뛰는 칸 수: 명소 수와 공약수가 없어야 같은 곳이 두 번 안 뽑힘
+const STEP = [7, 11, 13, 17].find((k) => POOL.length % k);
 const [, lat, lng] = DISTRICT_CENTERS[0];
 const origin = { lat, lng };
 const stopsOf = (from, n) =>
-  Array.from({ length: n }, (_, i) => POOL[(from + i * 7) % POOL.length]).map((a) => ({
+  Array.from({ length: n }, (_, i) => POOL[(from + i * STEP) % POOL.length]).map((a) => ({
     id: a.id, name: a.name, lat: a.lat, lng: a.lng, x: a.x, y: a.y, stay: VISIT_DURATIONS[a.id].normal,
   }));
 const computeOf = (stops, mode) => (leg) => {

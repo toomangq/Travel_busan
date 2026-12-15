@@ -22,7 +22,6 @@ export const VISIT_DURATIONS: Record<string, VisitDuration> = {
   p010: { relaxed: 160, normal: 120, packed: 80, source: "estimate", hours: "09:00~18:00 (입장마감 17:00)※ 사전 예약 필수", closed: "연중무휴" }, // 아홉산 숲
   p011: { relaxed: 160, normal: 120, packed: 80, source: "estimate", hours: "08:00~17:00", closed: "설날·추석 당일" }, // 치유의 숲
   p012: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "상시 개방", closed: "연중무휴" }, // APEC 나루공원
-  p013: { relaxed: 80, normal: 60, packed: 40, source: "estimate" }, // 금강식물원
   p014: { relaxed: 40, normal: 30, packed: 20, source: "estimate", hours: "07:00~24:00", closed: "연중무휴※ 실개천, 바닥분수는 매주 월요일 휴무" }, // 송상현광장
   p015: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "상시 개방", closed: "연중무휴" }, // 암남공원
   p016: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "06:00~21:00", closed: "연중무휴" }, // 화명생태공원
@@ -63,7 +62,6 @@ export const VISIT_DURATIONS: Record<string, VisitDuration> = {
   p051: { relaxed: 120, normal: 90, packed: 60, source: "estimate", note: "대기 시간에 따라 크게 달라짐", hours: "- 1월~2월/12월 09:00~20:00- 3월~6월/9월~11월 09:00~21:00- 7월~8월 09:00~22:00※ 탑승권 발권 : 폐장시간 30분 전※ 악천후 또는 불가피한 사정으로 운영시간은 변경될 수 있으니 사전 확인 필수", closed: "연중무휴※ 기상 악화시 휴무 (홈페이지를 통한 실시간 공지)" }, // 송도해상케이블카
   p052: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "[하절기 (3월~9월)]09:00~18:00 (입장 마감 17:30)[동절기 (10월~2월)]09:00~17:30 (입장 마감 17:00)", closed: "매월 첫째, 셋째 월요일 / 설·추석 당일※ 자세한 사항은 전화문의 요망" }, // 송도용궁구름다리
   p053: { relaxed: 50, normal: 40, packed: 30, source: "estimate" }, // 바다빛미술관
-  p054: { relaxed: 40, normal: 30, packed: 20, source: "estimate", note: "바깥에서 보는 곳" }, // 수영만요트경기장
   p055: { relaxed: 50, normal: 40, packed: 30, source: "estimate", hours: "상시 개방", closed: "연중무휴" }, // 장림포구
   p056: { relaxed: 490, normal: 360, packed: 250, source: "estimate", hours: "- 평일 10:00~20:00- 주말 10:00~21:00※ 자세한 사항은 홈페이지 참조", closed: "연중무휴" }, // 롯데월드 어드벤처 부산
   p057: { relaxed: 160, normal: 120, packed: 80, source: "estimate", note: "대기 시간에 따라 크게 달라짐", hours: "이용시설·일자별 이용시간 상이하므로 홈페이지 참조", closed: "연중무휴" }, // 스카이라인 루지 부산
@@ -94,7 +92,6 @@ export const VISIT_DURATIONS: Record<string, VisitDuration> = {
   p082: { relaxed: 80, normal: 60, packed: 40, source: "estimate" }, // 봉산마을 마실길
   p083: { relaxed: 160, normal: 120, packed: 80, source: "estimate", note: "넓은 곳: 일부 코스만 도는 기준" }, // 다대 바다누리길
   p084: { relaxed: 200, normal: 150, packed: 110, source: "estimate", hours: "10:30~ 20:00", closed: "홈페이지 참조" }, // 신세계백화점 센텀시티점
-  p085: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "10:30-20:00", closed: "명절" }, // 롯데백화점 센텀시티점
   p086: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "10:30~20:00", closed: "※ 매월 1회 지정 휴무가 있음으로 홈페이지 참조 및 전화 문의" }, // 롯데백화점 부산본점
   p087: { relaxed: 120, normal: 90, packed: 60, source: "estimate", hours: "10:30-20:00", closed: "명절" }, // 롯데백화점 동래점
   p088: { relaxed: 120, normal: 90, packed: 60, source: "estimate" }, // 롯데백화점 광복점

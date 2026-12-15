@@ -117,7 +117,7 @@ for (const c of COLUMNS) line(c.header, c.note);
 line("", "");
 line("작성 예시", "아래 형식을 참고하세요 (실제 데이터가 아니라 예시입니다).", { bold: true });
 line("특징", "부산타워가 있는 도심 속 공원. 전망대에서 부산항과 영도가 한눈에 보인다.");
-line("추천도", "4  (1~5 사이 정수, 비워 두면 카드에 표시 안 함)");
+line("추천도", "쓰지 않음 (비워 둠, 카드에 표시 안 함)");
 line("사진", "(빈칸)  →  public/images/attractions/명소 이름.jpg 를 자동으로 사용 (예: 용두산공원.jpg). 사진만 바꾸려면 이 파일을 같은 이름으로 바꿔 넣으세요.");
 line("", "attractions/용두산공원_야경.jpg  →  public/images 안의 다른 파일을 사용");
 line("", "https://example.com/photo.jpg  →  인터넷 주소의 사진을 그대로 사용");

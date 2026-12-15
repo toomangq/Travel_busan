@@ -102,5 +102,25 @@ export function useRouteSelection() {
     [items, removeMany],
   );
 
-  return { checked, owned, toggle, reset, locking, removeRoutes };
+  /**
+   * 버킷에서 하나를 빼기 전에 부름 (명소 카드·검색 결과 공통). 루트가 담은 곳은 하나만 뺄 수 없어 확인을 받고 루트째 뺌.
+   * free: 묶여 있지 않으니 부른 쪽에서 빼면 됨 / removed: 루트째 뺐음 / kept: 취소
+   */
+  const confirmUnlock = useCallback(
+    (itemId: string, name: string): "free" | "removed" | "kept" => {
+      const routeIds = locking(itemId);
+      if (!routeIds.length) return "free";
+      const names = routeIds.map((id) => `「${ROUTE_BY_ID.get(id)?.title}」`).join(", ");
+      const kind = routeIds.every((id) => ROUTE_BY_ID.get(id)?.group === "walking") ? "걷기" : "추천";
+      const ok = window.confirm(
+        `'${name}'은(는) ${kind} 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
+      );
+      if (!ok) return "kept";
+      removeRoutes(routeIds);
+      return "removed";
+    },
+    [locking, removeRoutes],
+  );
+
+  return { checked, owned, toggle, reset, confirmUnlock };
 }

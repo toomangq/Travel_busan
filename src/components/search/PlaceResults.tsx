@@ -6,6 +6,7 @@ import { kakaoPlaceUrl } from "@/lib/kakaoLink";
 import type { Attraction } from "@/types/attraction";
 import type { Place } from "@/types/place";
 import { useBucket } from "../bucket/BucketContext";
+import { useRouteSelection } from "../routes/useRouteSelection";
 
 const key = (name: string) => name.replace(/\s+/g, "").toLowerCase();
 const BY_NAME = new Map(ATTRACTIONS.map((a) => [key(a.name), a]));
@@ -19,6 +20,7 @@ type Props = {
 /** TourAPI 검색 결과 목록. 지도에 있는 명소와 이름이 같으면 그 명소로 담는다 */
 export default function PlaceResults({ places, onSelect }: Props) {
   const { has, toggle, items } = useBucket();
+  const { confirmUnlock } = useRouteSelection();
 
   return (
     <>
@@ -52,7 +54,11 @@ export default function PlaceResults({ places, onSelect }: Props) {
                 disabled={full}
                 aria-pressed={added}
                 aria-label={`${p.name} ${added ? "빼기" : "담기"}`}
-                onClick={() => toggle(id, same ? undefined : p)}
+                onClick={() => {
+                  // 추천 루트로 담은 곳은 명소 카드와 같이 확인을 받고 루트째 뺌
+                  if (added && confirmUnlock(id, same?.name ?? p.name) !== "free") return;
+                  toggle(id, same ? undefined : p);
+                }}
                 className={`shrink-0 rounded-full border-2 border-[#4a3426] px-2.5 py-1 text-xs font-extrabold text-[#3b2a1e] disabled:opacity-40 ${
                   added ? "bg-[#ffd166]" : "bg-white"
                 }`}
