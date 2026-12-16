@@ -757,10 +757,12 @@
  },
  "p093": {
   "name": "롯데 프리미엄 아울렛",
-  "source": "none",
-  "tried": [
-   "tour"
-  ],
+  "source": "tour",
+  "file": "롯데 프리미엄 아울렛.jpg",
+  "credit": "한국관광공사 (공공누리 제3유형)",
+  "match": "롯데프리미엄아울렛 동부산점",
+  "url": "https://tong.visitkorea.or.kr/cms/resource/59/2997959_image2_1.jpg",
+  "sha1": "60afa6da4ace9b39a6b4019214312c340d7b9206",
   "wikiRejected": true
  },
  "p094": {
