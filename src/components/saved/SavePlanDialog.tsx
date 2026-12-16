@@ -22,7 +22,8 @@ const button = "w-full rounded-full border-2 border-[#4a3426] px-4 py-2 text-sm 
 /** 일정 저장 창: 이름 → 새로 저장 / (저장본을 고친 것이면) 덮어쓰기 */
 export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpenList, onClose }: Props) {
   const { t } = useI18n();
-  const { list, save } = useSavedPlans();
+  const { list, status, save } = useSavedPlans();
+  const [busy, setBusy] = useState(false);
   const existing = list.find((s) => s.id === snapshot.plan.savedId) ?? null;
   const suggested = () => {
     const n = snapshot.plan.days.length;
@@ -35,8 +36,11 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
   const full = list.length >= SAVED_MAX;
   useEscape(onClose);
 
-  const submit = (overwriteId?: string) => {
-    const r = save(name.trim() || existing?.name || suggested(), snapshot, overwriteId);
+  const submit = async (overwriteId?: string) => {
+    if (busy) return;
+    setBusy(true);
+    const r = await save(name.trim() || existing?.name || suggested(), snapshot, overwriteId);
+    setBusy(false);
     if (!r.ok) {
       setError(`save.${r.reason}`);
       return;
@@ -80,8 +84,8 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
             className="mt-2 space-y-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (existing) submit(existing.id);
-              else if (!full) submit();
+              if (existing) void submit(existing.id);
+              else if (!full) void submit();
             }}
           >
             <label className="block text-xs font-extrabold">
@@ -93,21 +97,21 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
                 className="mt-1 w-full rounded-xl border-2 border-[#4a3426] bg-white px-3 py-2 text-base font-bold"
               />
             </label>
-            <p className="text-[11px] break-keep opacity-60">{t("save.note")}</p>
+            <p className="text-[11px] break-keep opacity-60">{t(busy ? "save.saving" : status === "out" || status === "error" ? "save.note" : "save.noteAccount")}</p>
             {(error || full) && (
               <p role="alert" className="rounded-xl border-2 border-[#d64545] bg-[#fde8e8] px-3 py-1.5 text-xs font-bold break-keep text-[#d64545]">
                 {t(error ?? (existing ? "save.overwriteOnly" : "save.full"), { n: SAVED_MAX })}
               </p>
             )}
             {existing && (
-              <button type="submit" className={`${button} bg-[#2477c9] text-white`}>
+              <button type="submit" disabled={busy} className={`${button} bg-[#2477c9] text-white`}>
                 {t("save.overwrite")}
               </button>
             )}
             <button
               type={existing ? "button" : "submit"}
-              disabled={full}
-              onClick={existing ? () => submit() : undefined}
+              disabled={full || busy}
+              onClick={existing ? () => void submit() : undefined}
               className={`${button} ${existing ? "bg-white" : "bg-[#2477c9] text-white"}`}
             >
               {existing ? t("save.asNew") : t("save.submit")}

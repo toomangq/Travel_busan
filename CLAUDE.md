@@ -130,6 +130,17 @@
 - 보고서·A4의 '한눈에 보기'는 `StopFlow.tsx`가 동선 지도와 같은 번호·날짜 색(걷기 루트는 🥾)으로 그림. 보고서 지도는 확대할 수 없어 겹치는 번호 원을 `src/lib/spreadPins.ts`로 벌리고 실제 위치는 작은 점과 선으로 이음(일정 화면 지도는 벌리지 않음, 사용자 결정)
 - 일정 화면과 보고서의 날짜별 계산은 `planData.ts`의 `editedTrip`을 같이 씀. 확인: `npm run check:saved-plans`
 
+## 로그인 (계정에 일정 저장)
+- 목적은 저장한 일정을 어느 기기에서든 보는 것뿐(사용자 결정). 로그인하지 않아도 모두 쓸 수 있고, 그때는 예전처럼 브라우저에만 저장
+- 저장하는 것은 회원번호(`kakao:번호`)와 일정뿐. 닉네임·이메일·사진은 받아도 버림(`src/auth.ts`, 사용자 결정). 저장 항목을 바꾸면 개인정보 안내(`/[lang]/privacy`, 문구 `privacy.*`)도 5개 언어 함께 고칠 것
+- Auth.js(next-auth 5 베타) JWT 쿠키 90일. 로그인 버튼은 `AUTH_SECRET`·`AUTH_KAKAO_SECRET`·`MONGODB_URI`가 **빌드할 때** 모두 있어야 보임(`LOGIN_PROVIDERS`). 카카오 ID는 `KAKAO_REST_API_KEY`를 그대로 씀. `AUTH_SECRET`을 바꾸면 모두 로그아웃됨(일정은 남음)
+- 서버: `src/app/api/plans/route.ts`(누구 일정인지는 세션에서만 정함, 같은 출처만, 크기 제한) + `src/lib/userPlans.ts`(MongoDB `travel-busan.users`, 계정마다 문서 하나, `rev`로 동시 수정 보호, 밖에서 온 값은 `cleanPlans`로 다시 만듦)
+- 화면: `useSavedPlans.ts`가 브라우저·계정 두 방식을 함께 다룸(저장·이름 바꾸기·삭제는 Promise). 로그인한 적 있는 브라우저(`travel-busan:account`)만 서버에 물음. 로그인하면 이 기기 일정을 계정으로 옮기고 옮긴 것은 기기에서 지움, 5개가 넘으면 기기에 남김. 버튼·탈퇴는 `AccountBox.tsx`
+- 계정 문서의 무작위 `key`를 JWT에도 넣어 함께 확인함 → 탈퇴하면 모든 기기의 로그인이 풀림. 계정은 로그인할 때만 만듦(`openAccount`)
+- 카카오 개발자 사이트의 '리다이렉트 URI'(로그아웃 리다이렉트 URI 아님)에 `<주소>/api/auth/callback/kakao`를 등록해야 함. 빠지면 KOE006
+- 개인정보 안내의 문의 주소는 `privacy/page.tsx`의 `CONTACT`(사용자 결정)
+- 카카오와 구글은 서로 다른 계정으로 봄(연결 안 함)
+
 ## 폰트
 - Pretendard. Google Fonts에 없어서 jsDelivr CDN으로 `src/app/layout.tsx`에서 불러옴
 

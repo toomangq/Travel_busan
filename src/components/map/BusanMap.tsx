@@ -35,6 +35,7 @@ import { blockedReason } from "@/lib/routeStorage";
 import MyPlansPanel, { MyPlansButton } from "../saved/MyPlansPanel";
 import PlanReport from "../saved/PlanReport";
 import SavePlanDialog from "../saved/SavePlanDialog";
+import type { LoginProvider } from "@/auth";
 import { useSavedPlans } from "../saved/useSavedPlans";
 import { type PlanSnapshot, type SavedPlan } from "@/lib/savedPlans";
 import RouteCard from "../routes/RouteCard";
@@ -58,7 +59,7 @@ const NO_PLAN: PlanResult = { days: [], ends: [], mode: "transit", skipped: [], 
 const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000 };
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
-export default function BusanMap({ title }: { title: React.ReactNode }) {
+export default function BusanMap({ title, logins }: { title: React.ReactNode; logins: LoginProvider[] }) {
   const { t, attractions, district, bridge } = useI18n();
   const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, repaint, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
@@ -121,6 +122,18 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const [myPlansOpen, setMyPlansOpen] = useState(false);
   const [reportId, setReportId] = useState<string | null>(null);
   const { list: savedPlans } = useSavedPlans();
+  const [loginFailed, setLoginFailed] = useState(false);
+  // 로그인하고 돌아오면(?plans) 또는 취소·실패하면(?error) 내 일정을 다시 열어 줌
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has("plans") && !q.has("error")) return;
+    const id = requestAnimationFrame(() => {
+      window.history.replaceState(null, "", window.location.pathname); // 새로고침해도 다시 열리지 않게
+      setLoginFailed(q.has("error"));
+      setMyPlansOpen(true);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
   const report = savedPlans.find((s) => s.id === reportId) ?? null;
   const lastMapTap = useRef(0);
   const togglePlan = () => setPlanCollapsed((c) => !c);
@@ -767,7 +780,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
           }}
         />
       )}
-      {myPlansOpen && <MyPlansPanel covered={!!report} onOpen={setReportId} onClose={() => setMyPlansOpen(false)} />}
+      {myPlansOpen && <MyPlansPanel covered={!!report} logins={logins} loginFailed={loginFailed} onOpen={setReportId} onClose={() => setMyPlansOpen(false)} />}
       {report && <PlanReport key={report.id} saved={report} onEdit={() => editSaved(report)} onClose={() => setReportId(null)} />}
       {saving && (
         <SavePlanDialog

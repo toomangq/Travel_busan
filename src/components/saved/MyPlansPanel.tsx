@@ -4,6 +4,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Rich, useI18n } from "@/i18n/I18nProvider";
 import { NAME_MAX, SAVED_MAX, type SavedPlan } from "@/lib/savedPlans";
+import type { LoginProvider } from "@/auth";
+import AccountBox from "./AccountBox";
 import { useEscape } from "./useEscape";
 import { useSavedPlans } from "./useSavedPlans";
 
@@ -39,7 +41,7 @@ const small = "rounded-full border-2 border-[#4a3426]/50 bg-white px-2.5 py-1 te
 
 function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
   const { t, lang, date, period, pace, mode } = useI18n();
-  const { rename, remove } = useSavedPlans();
+  const { status, rename, remove } = useSavedPlans();
   const [draft, setDraft] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const n = s.plan.days.length;
@@ -58,9 +60,9 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
         </button>
       ) : (
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            const ok = rename(s.id, draft);
+            const ok = await rename(s.id, draft);
             setFailed(!ok);
             if (ok) setDraft(null);
           }}
@@ -84,7 +86,7 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
           <button type="button" onClick={() => setDraft(null)} className={small}>{t("saved.cancel")}</button>
         </form>
       )}
-      {failed && <p role="alert" className="mt-1 text-xs font-bold text-[#d64545]">{t("saved.renameBlocked")}</p>}
+      {failed && <p role="alert" className="mt-1 text-xs font-bold text-[#d64545]">{t(status === "out" || status === "error" ? "saved.renameBlocked" : "account.failed")}</p>}
       {draft === null && (
         <div className="mt-2 flex gap-1.5">
           <button type="button" onClick={onOpen} className="rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1 text-xs font-extrabold">
@@ -97,7 +99,7 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
             type="button"
             aria-label={t("saved.deleteAria", { name: s.name })}
             onClick={() => {
-              if (window.confirm(t("saved.deleteConfirm", { name: s.name }))) setFailed(!remove(s.id));
+              if (window.confirm(t("saved.deleteConfirm", { name: s.name }))) void remove(s.id).then((ok) => setFailed(!ok));
             }}
             className={small}
           >
@@ -110,9 +112,11 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
 }
 
 /** 내 일정: 저장한 일정 목록 (최근에 저장한 것이 위로). covered 면 보고서가 위에 떠 있음 */
-export default function MyPlansPanel({ covered, onOpen, onClose }: { covered: boolean; onOpen: (id: string) => void; onClose: () => void }) {
+type Props = { covered: boolean; logins: LoginProvider[]; loginFailed: boolean; onOpen: (id: string) => void; onClose: () => void };
+
+export default function MyPlansPanel({ covered, logins, loginFailed, onOpen, onClose }: Props) {
   const { t } = useI18n();
-  const { list } = useSavedPlans();
+  const { list, status } = useSavedPlans();
   useEscape(onClose, !covered);
   return createPortal(
     <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={onClose}>
@@ -130,7 +134,7 @@ export default function MyPlansPanel({ covered, onOpen, onClose }: { covered: bo
             ✕
           </button>
         </div>
-        {list.length === 0 ? (
+        {list.length === 0 && status === "loading" ? null : list.length === 0 ? (
           <p className="mt-6 mb-4 text-center text-sm break-keep opacity-70">
             <Rich text={t("saved.empty")} />
           </p>
@@ -141,7 +145,7 @@ export default function MyPlansPanel({ covered, onOpen, onClose }: { covered: bo
             ))}
           </ul>
         )}
-        <p className="mt-3 text-[11px] break-keep opacity-60">{t("saved.localOnly")}</p>
+        <AccountBox logins={logins} loginFailed={loginFailed} />
       </section>
     </div>,
     document.body,
