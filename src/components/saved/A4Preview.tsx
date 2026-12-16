@@ -8,6 +8,7 @@ import type { DayPlan, Leg, Stop, TravelMode } from "@/lib/itinerary";
 import type { DayClosures } from "@/lib/planClosures";
 import type { Place } from "@/types/place";
 import { dayColor, type DayEnds } from "../plan/PlanLayer";
+import StopFlow from "./StopFlow";
 import { useEscape } from "./useEscape";
 
 // A4 (210×297mm) 를 96dpi 로. 미리보기와 PDF 가 같은 요소를 씀
@@ -149,7 +150,7 @@ function buildBlocks({ name, facts, map, days, ends, closures, places, startDate
           <span className="w-24 shrink-0 font-extrabold" style={{ color: dayColor(d) }}>
             {t("plan.day", { n: d + 1 })} {startDate && date(startDate, d)}
           </span>
-          <span className="min-w-0 break-keep">{day.stops.map((s) => stop(s).name).join(" → ") || t("report.noVisits")}</span>
+          {day.stops.length ? <StopFlow stops={day.stops} d={d} name={(s) => stop(s).name} /> : <span>{t("report.noVisits")}</span>}
         </div>
       ),
     })),

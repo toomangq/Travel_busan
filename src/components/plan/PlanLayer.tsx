@@ -1,5 +1,6 @@
 import type { DayPlan, Stop } from "@/lib/itinerary";
 import type { Origin } from "@/lib/planData";
+import { spreadPins } from "@/lib/spreadPins";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Localizer } from "@/i18n/localizer";
 
@@ -19,7 +20,7 @@ type Props = {
   u: number;
   /** 시작 날짜 기준 휴무(일 수 있는) 방문지 id → 번호 원에 빨간 고리 */
   closedIds?: Set<string>;
-  /** 보고서: 동선을 그날 방문지끼리만 잇고(숙소 출발·복귀 선 없음) 숙소 아이콘은 작게 */
+  /** 보고서: 동선을 그날 방문지끼리만 잇고(숙소 출발·복귀 선 없음) 숙소 아이콘은 작게. 확대할 수 없는 지도라 겹치는 번호 원은 벌려서 그림 */
   stopsOnly?: boolean;
 };
 
@@ -52,10 +53,15 @@ function lodgings(ends: DayEnds[], { t, origin }: Localizer) {
   return list.map(({ o, nights }) => ({ o, label: list.length > 1 && nights.length ? `${origin(o)!.name} · ${nightLabel(nights, t)}` : origin(o)!.name }));
 }
 
+/** 번호 원 자리: 들어가는 곳(걷기 루트면 걷기 시작하는 곳) */
+const pinOf = (s: Stop) => (s.walk ? (s.walk.reversed ? s.walk.end : s.walk.start) : s);
+
 /** 지도 위 날짜별 동선(직선, 날마다 다른 색)과 방문 순서 번호 */
 export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly }: Props) {
   const i18n = useI18n();
   const k = stopsOnly ? 0.65 : 1; // 숙소 아이콘 배율
+  const spread = stopsOnly ? spreadPins(days.flatMap((day) => day.stops.map(pinOf)), 25 * u) : null;
+  const firstPin = days.map((_, d) => days.slice(0, d).reduce((n, day) => n + day.stops.length, 0));
   // 고른 날을 맨 위에 그림
   const order = days.map((_, d) => d).sort((a, b) => Number(a === active) - Number(b === active));
   return (
@@ -83,7 +89,8 @@ export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly 
             </text>
           </g>
         ))}
-      {order.map((d) => {
+      {/* 보고서는 다른 날의 선이 번호를 가리지 않게 선을 모두 그린 뒤 번호를 그림 */}
+      {(stopsOnly ? [...order.map((d) => [d, "line"] as const), ...order.map((d) => [d, "pin"] as const)] : order.map((d) => [d, "all"] as const)).map(([d, part]) => {
         const day = days[d];
         const color = dayColor(d);
         const { start, end } = ends[d] ?? { start: null, end: null };
@@ -94,8 +101,8 @@ export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly 
         };
         const path = [...(start && !stopsOnly ? [start] : []), ...day.stops.flatMap((s) => (s.walk ? walkPts(s) : [s])), ...(end && !stopsOnly ? [end] : [])];
         return (
-          <g key={d} opacity={active === null || active === d ? 1 : 0.3}>
-            {path.length > 1 && (
+          <g key={`${d}-${part}`} opacity={active === null || active === d ? 1 : 0.3}>
+            {part !== "pin" && path.length > 1 && (
               <polyline
                 points={path.map((s) => `${s.x},${s.y}`).join(" ")}
                 fill="none"
@@ -107,13 +114,20 @@ export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly 
                 opacity={0.85}
               />
             )}
-            {day.stops.map((s, i) => {
-              // 번호 원은 들어가는 곳(걷기 루트면 걷기 시작하는 곳)에
-              const { x, y } = s.walk ? (s.walk.reversed ? s.walk.end : s.walk.start) : s;
+            {part !== "line" && day.stops.map((s, i) => {
+              const real = pinOf(s);
+              const { x, y } = spread?.[firstPin[d] + i] ?? real;
+              const shifted = Math.hypot(x - real.x, y - real.y) > 3 * u;
               const closed = s.walk ? s.walk.members.some((m) => closedIds?.has(m.id)) : closedIds?.has(s.id);
               return (
                 <g key={s.id}>
                   {s.walk?.members.map((m) => <circle key={m.id} cx={m.x} cy={m.y} r={4.5 * u} fill="#fff" stroke={color} strokeWidth={2.5 * u} />)}
+                  {shifted && (
+                    <>
+                      <line x1={real.x} y1={real.y} x2={x} y2={y} stroke={color} strokeWidth={2 * u} />
+                      <circle cx={real.x} cy={real.y} r={3 * u} fill={color} stroke="#fff" strokeWidth={u} />
+                    </>
+                  )}
                   {closed && <circle cx={x} cy={y} r={15 * u} fill="#fff" stroke="#d64545" strokeWidth={3.5 * u} />}
                   <circle cx={x} cy={y} r={11 * u} fill={color} stroke="#fff" strokeWidth={2 * u} />
                   <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={12 * u} fontWeight={800} fill="#fff">

@@ -13,6 +13,7 @@ import { editedTrip, toStops } from "@/lib/planData";
 import type { SavedPlan } from "@/lib/savedPlans";
 import type { Place } from "@/types/place";
 import { LegRow, WalkBox } from "../plan/PlanDay";
+import StopFlow from "./StopFlow";
 import PlanLayer, { dayColor, type DayEnds } from "../plan/PlanLayer";
 import A4Preview, { A4_BODY_W } from "./A4Preview";
 import { useEscape } from "./useEscape";
@@ -202,7 +203,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
                     {t("plan.day", { n: d + 1 })}
                     {plan.startDate && <span className="block text-xs font-bold">{date(plan.startDate, d)}</span>}
                   </span>
-                  <span className="min-w-0 break-keep">{day.stops.map((s) => stop(s).name).join(" → ") || t("report.noVisits")}</span>
+                  {day.stops.length ? <StopFlow stops={day.stops} d={d} name={(s) => stop(s).name} /> : <span>{t("report.noVisits")}</span>}
                 </li>
               ))}
             </ol>
