@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import type { Origin } from "@/lib/planData";
-import { PlanFood } from "../map/NearbyFood";
+import { PlanFood, WalkMemberFood } from "../map/NearbyFood";
 import { dayColor } from "./PlanLayer";
 
 /**
@@ -108,7 +108,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
             return (
               <div key={s.id} className="contents">
                 {leg && from && <LegRow leg={leg} from={from} to={entryOf(s)} mode={mode} />}
-                <WalkBox s={s} n={i + 1} d={d} closures={closures} actions={stopActions?.(s, i)} />
+                <WalkBox s={s} n={i + 1} d={d} closures={closures} actions={stopActions?.(s, i)} food />
               </div>
             );
           }
@@ -154,7 +154,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
  * 걷기 루트 묶음: 버킷리스트 묶음과 같은 푸른 점선 박스. 소요 시간은 루트 전체로 한 번,
  * 안에는 걷는 방향대로 시작점 → 지나는 명소 → 종착점 (휴무인 명소는 그 줄에 표시)
  */
-export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode }) {
+export function WalkBox({ s, n, d, closures, actions, food }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode; /** 명소마다 근처 맛집 (일정 화면에서만, 저장 보고서에는 없음) */ food?: boolean }) {
   const { t, duration, closure, stop } = useI18n();
   const w = stop(s).walk!;
   const members = w.reversed ? [...w.members].reverse() : w.members;
@@ -182,10 +182,20 @@ export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d:
         <li className="font-bold text-[#1f6fae]">{t("plan.walkStart", { name: from.name })}</li>
         {members.map((m) => {
           const closed = closures?.stops[m.id];
-          return (
-            <li key={m.id} className={closed ? (closed.level === "closed" ? "font-bold text-[#d64545]" : "font-bold text-[#b8620a]") : ""}>
+          const className = closed ? (closed.level === "closed" ? "font-bold text-[#d64545]" : "font-bold text-[#b8620a]") : "";
+          const label = (
+            <>
               · {m.name}
               {closed && ` — ${closure(closed)}`}
+            </>
+          );
+          return food ? (
+            <WalkMemberFood key={m.id} id={m.id} className={className}>
+              {label}
+            </WalkMemberFood>
+          ) : (
+            <li key={m.id} className={className}>
+              {label}
             </li>
           );
         })}

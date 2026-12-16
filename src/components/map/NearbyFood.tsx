@@ -83,7 +83,44 @@ function PlanFoodList({ lat, lng }: { lat: number; lng: number }) {
         <span aria-hidden="true">🍽 </span>
         {t("food.planTitle")}
       </p>
-      <ul className="mt-1 space-y-1.5">
+      <FoodRows near={near} className="mt-1" />
+    </li>
+  );
+}
+
+/** 걷기 루트 묶음 안의 명소 한 줄: 근처 맛집이 있으면 오른쪽에 개수, 누르면 그 아래로 펼침 */
+export function WalkMemberFood({ id, className, children }: { id: string; className: string; children: React.ReactNode }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const a = ATTRACTIONS.find((x) => x.id === id);
+  // 실제 좌표가 없는 명소는 (0, 0) 을 넘겨 아무것도 안 나오게 함
+  const near = useNearby(a?.lat ?? 0, a?.lng ?? 0, 3);
+  if (!near.length) return <li className={className}>{children}</li>;
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`flex w-full items-center justify-between gap-2 rounded-md py-0.5 text-left hover:bg-[#2f8fd8]/10 ${className}`}
+      >
+        <span className="min-w-0">{children}</span>
+        <span className="shrink-0 rounded-full bg-white/80 px-1.5 text-[10px] font-bold text-[#3b2a1e]">
+          <span aria-hidden="true">🍽 </span>
+          <span className="sr-only">{t("food.planTitle")} </span>
+          {near.length} <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+        </span>
+      </button>
+      {open && <FoodRows near={near} className="my-1 ml-3 rounded-xl bg-white/70 px-2 py-1.5 text-[11px]" />}
+    </li>
+  );
+}
+
+/** 이름·분류·대표 메뉴 한 줄씩, 누르면 카카오맵 */
+function FoodRows({ near, className }: { near: { f: Food }[]; className: string }) {
+  const { t } = useI18n();
+  return (
+      <ul className={`space-y-1.5 ${className}`}>
         {near.map(({ f }) => {
           const cat = CAT_STYLE[f.cat];
           return (
@@ -106,7 +143,6 @@ function PlanFoodList({ lat, lng }: { lat: number; lng: number }) {
           );
         })}
       </ul>
-    </li>
   );
 }
 
