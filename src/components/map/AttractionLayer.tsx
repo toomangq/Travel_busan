@@ -3,6 +3,8 @@
 import { memo, useMemo } from "react";
 import { MAP_WIDTH } from "@/data/busanMapPaths";
 import { CATEGORY_BY_ID } from "@/data/categories";
+import { useI18n } from "@/i18n/I18nProvider";
+import { textWidth } from "@/lib/textWidth";
 import type { Attraction } from "@/types/attraction";
 import type { Camera } from "./useMapViewport";
 
@@ -44,16 +46,10 @@ type Props = {
   badges?: Map<string, string>;
 };
 
-/** 글자 폭 대략 계산 (한글 1em, 영문·숫자 0.6em) */
-function textWidthPx(s: string, px: number) {
-  let w = 0;
-  for (const ch of s) w += /[가-힣ㄱ-ㅎ卍]/.test(ch) ? px : ch === " " ? px * 0.3 : px * 0.6;
-  return w;
-}
-
 type Placed = { a: Attraction; side: "right" | "left" | null };
 
 function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag, alwaysShow, badges }: Props) {
+  const { t, categories } = useI18n();
   const u = cam.u;
   const markerOpacity = alwaysShow ? 1 : Math.min(1, Math.max(0, (MARKER_U - u) / 0.12));
   const labelOpacity = alwaysShow ? 1 : Math.min(1, Math.max(0, (LABEL_U - u) / 0.12));
@@ -90,7 +86,7 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
       const sx = (a.x - cam.cx) / u;
       const sy = (a.y - cam.cy) / u;
       const rpx = markerPx(a, u);
-      const w = textWidthPx(a.name, a.featured ? FEATURED_LABEL_PX : LABEL_PX) + 4;
+      const w = textWidth(a.name, a.featured ? FEATURED_LABEL_PX : LABEL_PX) + 4;
       const right = { x0: sx + rpx + 2, y0: sy - LABEL_H_PX / 2, x1: sx + rpx + 2 + w, y1: sy + LABEL_H_PX / 2 };
       const left = { x0: sx - rpx - 2 - w, y0: right.y0, x1: sx - rpx - 2, y1: right.y1 };
       // 지도 오른쪽 끝을 넘는 이름표는 잘리므로 왼쪽에 둠 (임랑해수욕장 등)
@@ -119,7 +115,7 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
             Number(!!p.a.featured) - Number(!!q.a.featured),
         )
         .map(({ a, side }) => {
-        const cat = CATEGORY_BY_ID[a.category];
+        const cat = categories[a.category];
         const selected = a.id === selectedId;
         const r = markerPx(a, u) * u; // 화면에서 일정한 크기 유지
         const rr = selected ? r * 1.35 : r;
@@ -130,7 +126,7 @@ function AttractionLayer({ attractions, cam, size, selectedId, onSelect, wasDrag
             data-marker
             role="button"
             tabIndex={0}
-            aria-label={`${a.name} (${cat.label}${a.featured ? ", 주요 명소" : ""})`}
+            aria-label={`${a.name} (${cat.label}${a.featured ? `, ${t("card.featured")}` : ""})`}
             className="cursor-pointer outline-none"
             style={{ opacity: badges?.has(a.id) ? 1 : markerOpacity }}
             onClick={() => {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
-import { ATTRACTIONS } from "@/data/attractions";
-import { CATEGORY_BY_ID } from "@/data/categories";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { MessageKey } from "@/i18n/messages/ko";
 import { searchAttractions } from "@/lib/attractionSearch";
 import type { Attraction } from "@/types/attraction";
 import type { Place } from "@/types/place";
@@ -20,17 +20,18 @@ function districtOf(address?: string) {
   return address?.match(/\S+[구군](?=\s|$)/)?.[0] ?? null;
 }
 
-type Remote = { q: string; places?: Place[]; error?: string };
+type Remote = { q: string; places?: Place[]; korean?: boolean; error?: MessageKey };
 
 /** 명소 이름 검색창. 165곳은 브라우저가 바로 찾고, 그 밖의 곳은 버튼을 눌러 TourAPI에서 찾음 */
 export default function AttractionSearch({ onSelect, hideOnMobile = false }: Props) {
+  const { t, lang, attractions, categories, district } = useI18n();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
 
-  const hits = useMemo(() => searchAttractions(query, ATTRACTIONS), [query]);
+  const hits = useMemo(() => searchAttractions(query, attractions, 8, lang), [query, attractions, lang]);
   const q = query.trim();
   const showList = open && q !== "";
 
@@ -45,11 +46,11 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
     setRemote({ q });
     let next: Remote;
     try {
-      const res = await fetch(`/api/places?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/places?lang=${lang}&q=${encodeURIComponent(q)}`);
       const data = await res.json();
-      next = res.ok ? { q, places: data.places } : { q, error: data.error };
+      next = res.ok ? { q, places: data.places, korean: lang !== "ko" && data.korean } : { q, error: data.code ?? "error.places" };
     } catch {
-      next = { q, error: "연결에 실패했어요. 다시 시도해 주세요" };
+      next = { q, error: "error.network" };
     }
     if (latest.current === q) setRemote(next); // 늦게 온 이전 검색 결과는 버림
   };
@@ -99,12 +100,12 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
           ref={inputRef}
           type="search"
           role="combobox"
-          aria-label="명소 이름 검색"
+          aria-label={t("search.aria")}
           aria-autocomplete="list"
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={showList && hits[active] ? optionId(active) : undefined}
-          placeholder="명소 이름 검색 (초성도 돼요)"
+          placeholder={t("search.placeholder")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -120,7 +121,7 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
         {query && (
           <button
             type="button"
-            aria-label="검색어 지우기"
+            aria-label={t("search.clear")}
             onMouseDown={(e) => e.preventDefault()} // 입력창 포커스 유지
             onClick={() => {
               setQuery("");
@@ -145,34 +146,34 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
           <div className="mb-1 border-b-2 border-dashed border-[#4a3426]/25 pb-1.5">
             {current?.places ? (
               current.places.length > 0 ? (
-                <PlaceResults places={current.places} onSelect={choose} />
+                <PlaceResults places={current.places} korean={current.korean} onSelect={choose} />
               ) : (
-                <p className="px-3 py-1.5 text-sm text-[#4a3426]/70">더 찾아봐도 ‘{q}’ 결과가 없어요</p>
+                <p className="px-3 py-1.5 text-sm text-[#4a3426]/70">{t("search.moreNone", { q })}</p>
               )
             ) : (
               <>
-                {current?.error && <p className="px-3 py-1 text-xs text-[#e85d5d]">{current.error}</p>}
+                {current?.error && <p className="px-3 py-1 text-xs text-[#e85d5d]">{t(current.error)}</p>}
                 <button
                   type="button"
                   onClick={searchMore}
                   disabled={loading}
                   className="block w-full px-3 py-2 text-left text-sm font-extrabold text-[#4a3426] hover:bg-[#ffd166]/45 disabled:opacity-60"
                 >
-                  {loading ? "찾는 중…" : `🔎 ‘${q}’ 더 찾아보기`}
+                  {loading ? t("search.searching") : t("search.more", { q })}
                 </button>
               </>
             )}
           </div>
         )}
-        <ul id={listId} role="listbox" aria-label="검색 결과">
+        <ul id={listId} role="listbox" aria-label={t("search.results")}>
           {hits.length === 0 && (
             <li className="px-3 py-2.5 text-sm text-[#4a3426]/70" role="presentation">
-              ‘{query.trim()}’에 맞는 명소가 없어요
+              {t("search.none", { q })}
             </li>
           )}
           {hits.map(({ attraction: a, range }, i) => {
-            const cat = CATEGORY_BY_ID[a.category];
-            const district = districtOf(a.address);
+            const cat = categories[a.category];
+            const gu = districtOf(a.ko?.address ?? a.address);
             return (
               <li
                 key={a.id}
@@ -201,14 +202,14 @@ export default function AttractionSearch({ onSelect, hideOnMobile = false }: Pro
                       a.name
                     )}
                     {a.featured && (
-                      <span className="ml-1 text-xs text-[#f5a623]" aria-label="주요 명소">
+                      <span className="ml-1 text-xs text-[#f5a623]" aria-label={t("card.featured")}>
                         ★
                       </span>
                     )}
                   </span>
                   <span className="block truncate text-xs text-[#4a3426]/60">
                     {cat.label}
-                    {district && ` · ${district}`}
+                    {gu && ` · ${district(gu)}`}
                   </span>
                 </span>
                 {/* 나중에 '담기' 버튼이 들어갈 자리 */}

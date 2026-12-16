@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "@/i18n/I18nProvider";
 import { GALMETGIL_MAP as M } from "@/data/galmetgilMap";
 import { GALMETGIL_SEGMENTS, segmentHotspots, type GalmetgilSegment } from "@/data/galmetgilCourses";
 import GalmetgilCourseCard from "./GalmetgilCourseCard";
@@ -73,6 +74,7 @@ function visibleTiles(c: Cam, v: Size) {
 
 /** 갈맷길 안내도(Galmetgil.pdf 1페이지) 전체 화면 보기 — 끌기·휠·두 손가락으로 확대, 보이는 타일만 받음 */
 export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
+  const { t, trailPlace } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<Size | null>(null);
@@ -209,7 +211,7 @@ export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
     "grid h-11 w-11 place-items-center rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] text-lg font-extrabold text-[#4a3426] shadow-[2px_3px_0_#4a3426] active:translate-y-0.5";
 
   return createPortal(
-    <div ref={rootRef} role="dialog" aria-modal="true" aria-label="갈맷길 전체 지도" className="fixed inset-0 z-[60] flex flex-col bg-[#e9e8e8] text-[#3b2a1e]">
+    <div ref={rootRef} role="dialog" aria-modal="true" aria-label={t("trail.mapAria")} className="fixed inset-0 z-[60] flex flex-col bg-[#e9e8e8] text-[#3b2a1e]">
       <div
         ref={boxRef}
         className="relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
@@ -249,7 +251,7 @@ export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
                 <button
                   key={`${s.id}-${i}`}
                   type="button"
-                  aria-label={`${s.id}구간 코스 안내 보기 (${s.from} → ${s.to})`}
+                  aria-label={t("trail.segmentAria", { id: s.id, from: trailPlace(s.from), to: trailPlace(s.to) })}
                   data-seg={s.id}
                   // 마우스·터치는 onPointerUp 이 처리. 여기는 키보드(Enter·Space, detail 0)·스크린리더용
                   onClick={(e) => e.detail === 0 && setSeg(s)}
@@ -277,11 +279,11 @@ export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
         <div className="pointer-events-auto min-w-0">
           <h2 className="inline-block rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] px-3 py-2 text-sm font-extrabold shadow-[2px_3px_0_#4a3426]">
-            🗺 부산 갈맷길 700리 지도
+            {t("trail.mapTitle")}
           </h2>
-          {!seg && <p className="mt-1.5 w-fit rounded-full bg-white/85 px-2.5 py-0.5 text-xs text-[#3b2a1e]/80 shadow-sm">구간 표시(예: 6-1구간)를 누르면 코스 안내가 떠요</p>}
+          {!seg && <p className="mt-1.5 w-fit rounded-full bg-white/85 px-2.5 py-0.5 text-xs text-[#3b2a1e]/80 shadow-sm">{t("trail.hint")} {t("trail.imageNote")}</p>}
         </div>
-        <button ref={closeRef} type="button" aria-label="갈맷길 지도 닫기" onClick={onClose} className={`pointer-events-auto ${btn}`}>
+        <button ref={closeRef} type="button" aria-label={t("trail.closeMap")} onClick={onClose} className={`pointer-events-auto ${btn}`}>
           ✕
         </button>
       </div>
@@ -289,15 +291,15 @@ export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
       {/* 오른쪽 아래: 확대·축소·맞춤·표식 안내 */}
       <div className="absolute right-3 bottom-8 flex flex-col items-end gap-2">
         <button type="button" onClick={() => setSignsOpen(true)} className="rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] px-3 py-2 text-sm font-extrabold text-white shadow-[2px_3px_0_#4a3426] active:translate-y-0.5">
-          🪧 표식 안내
+          {t("trail.signs")}
         </button>
-        <button type="button" aria-label="확대" onClick={() => zoomCenter(1.6)} className={btn}>
+        <button type="button" aria-label={t("common.zoomIn")} onClick={() => zoomCenter(1.6)} className={btn}>
           ＋
         </button>
-        <button type="button" aria-label="축소" onClick={() => zoomCenter(1 / 1.6)} className={btn}>
+        <button type="button" aria-label={t("common.zoomOut")} onClick={() => zoomCenter(1 / 1.6)} className={btn}>
           －
         </button>
-        <button type="button" aria-label="전체 보기" title="전체 보기" onClick={fit} className={`${btn} text-xs`}>
+        <button type="button" aria-label={t("common.fitAll")} title={t("common.fitAll")} onClick={fit} className={`${btn} text-xs`}>
           {zoomPct}%
         </button>
       </div>
@@ -305,22 +307,22 @@ export default function GalmetgilViewer({ onClose }: { onClose: () => void }) {
       {seg && <GalmetgilCourseCard key={seg.course} seg={seg} onSelect={setSeg} onClose={() => setSeg(null)} />}
 
       <p className="pointer-events-none absolute bottom-1 left-2 rounded bg-white/80 px-1.5 text-[10px] text-[#3b2a1e]/80">
-        출처: 부산광역시 「부산 갈맷길 700리」 안내도
+        {t("trail.source")}
       </p>
 
       {signsOpen && (
         <div className="absolute inset-0 z-20 grid place-items-center bg-black/40 p-3" onClick={() => setSignsOpen(false)}>
           <div
             role="dialog"
-            aria-label="갈맷길을 이끄는 표식 안내"
+            aria-label={t("trail.signsAria")}
             data-scrollbar
             data-own-scroll
             onClick={(e) => e.stopPropagation()}
             className="relative max-h-[90dvh] w-[min(26rem,100%)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#00a08c] shadow-[4px_5px_0_#4a3426]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={M.signs.src} width={M.signs.width} height={M.signs.height} alt="갈맷길을 이끄는 표식 안내: 방향유도 사인, 이정표, 인증대, 종합안내판, 안내리본, 스토리텔링 안내판" className="block h-auto w-full" />
-            <button type="button" aria-label="표식 안내 닫기" onClick={() => setSignsOpen(false)} className={`absolute top-2 right-2 ${btn}`}>
+            <img src={M.signs.src} width={M.signs.width} height={M.signs.height} alt={t("trail.signsAlt")} className="block h-auto w-full" />
+            <button type="button" aria-label={t("trail.closeSigns")} onClick={() => setSignsOpen(false)} className={`absolute top-2 right-2 ${btn}`}>
               ✕
             </button>
           </div>

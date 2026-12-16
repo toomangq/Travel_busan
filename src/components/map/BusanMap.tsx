@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ATTRACTIONS } from "@/data/attractions";
+import { useI18n } from "@/i18n/I18nProvider";
+import LanguageSwitcher from "../i18n/LanguageSwitcher";
 import { GREEN_PATH, LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from "@/data/busanMapPaths";
 import { FOOT_BRIDGES, RIVER_MOUTHS, RIVERS, riverPath } from "@/data/busanRivers";
 import { ROAD_BRIDGE_PATH, ROAD_MAJOR_PATH, ROAD_MINOR_BRIDGE_PATH, ROAD_MINOR_PATH } from "@/data/busanRoads";
@@ -58,6 +59,7 @@ const SEA_RECT = { x: -2000, y: -2000, w: MAP_WIDTH + 4000, h: MAP_HEIGHT + 4000
 const riverPaths = Object.fromEntries(RIVERS.map((r) => [r.name, riverPath(r.points)]));
 
 export default function BusanMap({ title }: { title: React.ReactNode }) {
+  const { t, attractions, district, bridge } = useI18n();
   const { containerRef, stageRef, svgRef, cam, size, renderSize, stageStyle, viewBox, ready, zoom, zoomIn, zoomOut, reset, flyTo, fitTo, wasDrag, repaint, handlers } =
     useMapViewport({ width: MAP_WIDTH, height: MAP_HEIGHT });
   const [selected, setSelected] = useState<Attraction | null>(null);
@@ -202,16 +204,16 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     [viewMode, bucketOrder, bucketItems],
   );
   const shown = useMemo(
-    () => (viewMode === "bucket" ? ATTRACTIONS.filter((a) => bucketOrder.has(a.id)) : ATTRACTIONS),
-    [viewMode, bucketOrder],
+    () => (viewMode === "bucket" ? attractions.filter((a) => bucketOrder.has(a.id)) : attractions),
+    [viewMode, bucketOrder, attractions],
   );
   // 커서를 댄(터치는 탭한) 역 → 역 이름 말풍선
   const [station, setStation] = useState<{ s: SubwayStation; touch: boolean } | null>(null);
   const hoverStation = useCallback((s: SubwayStation | null, touch = false) => setStation(s ? { s, touch } : null), []);
   useEffect(() => {
     if (!station?.touch) return;
-    const t = setTimeout(() => setStation(null), 2500); // 터치로 띄운 말풍선은 잠시 뒤 닫음
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setStation(null), 2500); // 터치로 띄운 말풍선은 잠시 뒤 닫음
+    return () => clearTimeout(timer);
   }, [station]);
 
   // 모바일: 화면(일정 창·편집 화면·접기·Day·명소 카드)이 바뀔 때마다 다시 그리게 함
@@ -227,7 +229,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
   const districtOpacity = Math.min(1, Math.max(0, (u - (MARKER_U - 0.05)) / 0.15));
 
   const showBucketOnMap = () => {
-    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places];
+    const pts = [...attractions.filter((a) => bucketOrder.has(a.id)), ...places];
     if (!pts.length) return;
     setRouteId(null);
     setSelected(null);
@@ -252,7 +254,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setOriginHint(!saved && !planSettings.originId);
     setEditing(false);
     const origin = ORIGINS.find((o) => o.id === planSettings.originId);
-    const pts = [...ATTRACTIONS.filter((a) => bucketOrder.has(a.id)), ...places, ...(origin ? [origin] : [])];
+    const pts = [...attractions.filter((a) => bucketOrder.has(a.id)), ...places, ...(origin ? [origin] : [])];
     fitTo(pts, planInset());
   };
   /** 고른 날(없으면 전체)의 방문지 + 그날 출발·도착 숙소로 지도 맞추기 */
@@ -289,7 +291,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
       (!bucketItems.length || ids(bucketItems.map((b) => b.id)) === ids(s.items.map((b) => b.id))) &&
       (!checkedRoutes.size || ids([...checkedRoutes]) === ids(s.routes.checked)) &&
       (!current || [s, ...savedPlans].some((x) => key(x.plan) === key(current)));
-    if (!same && !window.confirm("지금 버킷리스트와 짜고 있던 일정이 저장 당시 것으로 바뀌어요.\n지금 일정을 남기려면 먼저 저장해 주세요.\n\n계속할까요?")) return;
+    if (!same && !window.confirm(t("saved.replaceConfirm"))) return;
     replaceBucket(s.items);
     restoreRoutes(s.routes);
     updateEdited({ ...s.plan, savedId: s.id });
@@ -308,7 +310,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     setPlanOpen(true);
     const inBucket = new Set(s.items.map((b) => b.id));
     const pts = [
-      ...ATTRACTIONS.filter((a) => inBucket.has(a.id)),
+      ...attractions.filter((a) => inBucket.has(a.id)),
       ...s.items.flatMap((b) => (b.place ? [latLngToMap(b.place.lat, b.place.lng)] : [])),
       ...ORIGINS.filter((o) => s.plan.anchors.includes(o.id)),
     ];
@@ -330,7 +332,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     // 경로선이 없는 루트는 경유 명소 전체가 보이게
     const stops = new Set(r.stops);
     fitTo(
-      r.path.length ? r.path.map(([x, y]) => ({ x, y })) : ATTRACTIONS.filter((a) => stops.has(a.id)),
+      r.path.length ? r.path.map(([x, y]) => ({ x, y })) : attractions.filter((a) => stops.has(a.id)),
       window.innerWidth < 640 ? { bottom: Math.round(size.h * 0.6) } : { left: 340 },
     );
   };
@@ -345,13 +347,13 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     const r = ROUTE_BY_ID.get(id);
     if (on && r) {
       const parts: string[] = [];
-      if (res.added.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소 ${res.added.length}곳을 버킷리스트에 담았어요`);
-      if (res.skipped.length) parts.push(`버킷리스트가 가득 차 ${res.skipped.length}곳은 못 담았어요`);
-      if (!res.added.length && !res.skipped.length) parts.push(`🧳 ${r.path.length ? "경유" : "대표"} 명소는 이미 버킷리스트에 있어요`);
-      if (res.added.length) parts.push("루트를 빼면 이때 담긴 곳은 다시 빠져요");
+      if (res.added.length) parts.push(t(r.path.length ? "route.addedVia" : "route.addedMain", { n: res.added.length }));
+      if (res.skipped.length) parts.push(t("route.skipped", { n: res.skipped.length }));
+      if (!res.added.length && !res.skipped.length) parts.push(t(r.path.length ? "route.alreadyVia" : "route.alreadyMain"));
+      if (res.added.length) parts.push(t("route.undoNote"));
       setRouteNotice({ routeId: id, text: parts.join(" · "), key: Date.now() });
     } else if (!on) {
-      setRouteNotice(res.removed.length ? { routeId: id, text: `버킷리스트에서 ${res.removed.length}곳을 뺐어요`, key: Date.now() } : null);
+      setRouteNotice(res.removed.length ? { routeId: id, text: t("route.removedCount", { n: res.removed.length }), key: Date.now() } : null);
     }
   };
 
@@ -388,9 +390,13 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
     <div className="flex h-full w-full flex-col">
     {/* 제목·검색창: 지도 밖 위쪽 띠 (확대해도 지도 북쪽을 가리지 않게) */}
     <header className="relative z-[52] flex shrink-0 flex-col items-center gap-2 bg-[#fff3d6] px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex-row sm:justify-between max-[480px]:px-2">
-      {title}
+      {/* 모바일: 제목 줄 오른쪽 끝 / 넓은 화면: 검색창 오른쪽(맨 끝)에 언어 변경 버튼 */}
+      <div className="flex w-full items-center justify-between gap-2 sm:contents">
+        {title}
+        <LanguageSwitcher className="sm:order-last" />
+      </div>
       {/* 검색 결과 목록이 띠를 늘리지 않고 지도 위로 펼쳐지게 자리만 잡아 둠 */}
-      <div className="relative h-[50px] w-full sm:w-80 max-[480px]:h-[46px]">
+      <div className="relative h-[50px] w-full sm:ml-auto sm:w-80 max-[480px]:h-[46px]">
         <AttractionSearch
           hideOnMobile={planOpen && !planCollapsed}
           onSelect={(a) => {
@@ -410,7 +416,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
         preserveAspectRatio="xMidYMid meet"
         className={`block h-full w-full touch-none select-none outline-none cursor-grab active:cursor-grabbing transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
         role="application"
-        aria-label="부산 일러스트 지도. 드래그로 이동, 휠이나 두 손가락으로 확대·축소"
+        aria-label={t("map.aria")}
         tabIndex={0}
         {...handlers}
         onClick={onMapClick}
@@ -536,7 +542,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
                     strokeLinejoin="round"
                     paintOrder="stroke"
                   >
-                    {b.name}
+                    {bridge(b.name)}
                   </text>
                 )}
               </g>
@@ -568,7 +574,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
                 strokeLinejoin="round"
                 paintOrder="stroke"
               >
-                {d.name}
+                {district(d.name)}
               </text>
             ))}
           </g>
@@ -627,9 +633,9 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
           onRemoveRoute={(id) => toggleRoute(id, false)}
           onClearRoutes={clearRoutes} />
         {[
-          { label: "확대", text: "+", onClick: zoomIn },
-          { label: "축소", text: "−", onClick: zoomOut },
-          { label: "전체 보기", text: "⟲", onClick: reset },
+          { label: t("common.zoomIn"), text: "+", onClick: zoomIn },
+          { label: t("common.zoomOut"), text: "−", onClick: zoomOut },
+          { label: t("common.fitAll"), text: "⟲", onClick: reset },
         ].map((b) => (
           <button
             key={b.label}
@@ -646,7 +652,7 @@ export default function BusanMap({ title }: { title: React.ReactNode }) {
 
       <div className={`pointer-events-none absolute left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-full border-2 border-[#4a3426] bg-[#fffaf0]/90 px-3 py-1 text-xs font-bold text-[#4a3426] sm:text-sm max-[480px]:left-2 ${aboveSheet}`}>
         x{zoom.toFixed(1)}
-        {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">확대하면 명소가 보여요</span>}
+        {u > MARKER_U && <span className="ml-1.5 font-medium opacity-70">{t("map.zoomHint")}</span>}
       </div>
 
       <RoutePanel

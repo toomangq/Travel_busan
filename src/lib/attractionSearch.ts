@@ -1,7 +1,7 @@
 import type { Attraction } from "@/types/attraction";
 
 /** 검색 결과 한 건. range는 이름에서 일치한 부분 [시작, 끝) (원래 이름 기준 글자 위치) */
-export type SearchHit = { attraction: Attraction; score: number; range: [number, number] | null };
+export type SearchHit<A extends Attraction = Attraction> = { attraction: A; score: number; range: [number, number] | null };
 
 const CHOSUNG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const HANGUL_START = 0xac00;
@@ -57,20 +57,24 @@ function matchName(name: string, q: string, chosung: boolean): { score: number; 
 /**
  * 명소 이름 검색. 띄어쓰기·대소문자·기호는 무시하고, 초성만 입력하면 초성으로 비교.
  * 점수: 이름 완전 일치 100 > 앞부분 일치 80 > 포함 60 > 주소 포함 30.
+ * 외국어 화면에서는 한국어 이름·주소로도 찾음(같은 점수, 표시할 범위는 없음).
  * 같은 점수면 주요 명소 → 짧은 이름 → 가나다 순.
  */
-export function searchAttractions(query: string, list: readonly Attraction[], limit = 8): SearchHit[] {
+export function searchAttractions<A extends Attraction & { ko?: { name: string; address?: string } }>(query: string, list: readonly A[], limit = 8, locale = "ko"): SearchHit<A>[] {
   const q = normalize(query);
   if (!q) return [];
   const chosung = isChosungOnly(q);
   if (chosung && q.length < MIN_CHOSUNG_LEN) return [];
 
-  const hits: SearchHit[] = [];
+  const hits: SearchHit<A>[] = [];
   for (const a of list) {
     const m = matchName(a.name, q, chosung);
-    if (m) {
+    const ko = a.ko && matchName(a.ko.name, q, chosung);
+    if (m && m.score >= (ko?.score ?? 0)) {
       hits.push({ attraction: a, score: m.score, range: m.range });
-    } else if (!chosung && a.address && normalize(a.address).includes(q)) {
+    } else if (ko) {
+      hits.push({ attraction: a, score: ko.score, range: m?.range ?? null });
+    } else if (!chosung && [a.address, a.ko?.address].some((x) => x && normalize(x).includes(q))) {
       hits.push({ attraction: a, score: 30, range: null });
     }
   }
@@ -80,7 +84,7 @@ export function searchAttractions(query: string, list: readonly Attraction[], li
       r.score - p.score ||
       Number(!!r.attraction.featured) - Number(!!p.attraction.featured) ||
       p.attraction.name.length - r.attraction.name.length ||
-      p.attraction.name.localeCompare(r.attraction.name, "ko"),
+      p.attraction.name.localeCompare(r.attraction.name, locale),
   );
   return hits.slice(0, limit);
 }

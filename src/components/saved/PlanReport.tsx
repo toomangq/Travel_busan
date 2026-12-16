@@ -2,29 +2,28 @@
 
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ATTRACTIONS } from "@/data/attractions";
+import { useI18n } from "@/i18n/I18nProvider";
 import { GREEN_PATH, LAND_PATH } from "@/data/busanMapPaths";
-import { CATEGORY_BY_ID } from "@/data/categories";
 import { DISTRICTS } from "@/data/districts";
 import { ROUTE_BY_ID } from "@/data/routes";
-import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Stop } from "@/lib/itinerary";
+import { entryOf, exitOf, type DayPlan, type Stop } from "@/lib/itinerary";
 import { CAR_WEEKEND_FACTOR, kakaoLegFn } from "@/lib/legTimes";
 import { closureCount, planClosures, type DayClosures } from "@/lib/planClosures";
 import { editedTrip, toStops } from "@/lib/planData";
 import type { SavedPlan } from "@/lib/savedPlans";
 import type { Place } from "@/types/place";
-import { LegRow, WalkBox, closureText, dateLabel, duration } from "../plan/PlanDay";
+import { LegRow, WalkBox } from "../plan/PlanDay";
 import PlanLayer, { dayColor, type DayEnds } from "../plan/PlanLayer";
 import A4Preview, { A4_BODY_W } from "./A4Preview";
 import { useEscape } from "./useEscape";
 
-const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 // 카카오 값은 저장할 수 없어 보고서는 항상 추정 시간 (빈 조회표 = 추정)
 const LEG = kakaoLegFn(new Map());
 const WEEKEND_LEG = kakaoLegFn(new Map(), CAR_WEEKEND_FACTOR);
 
 /** 전체 동선 지도 (움직이지 않는 그림). 방문지·숙소가 모두 들어오게 맞춤 */
 function ReportMap({ days, ends, fixedWidth }: { days: DayPlan[]; ends: DayEnds[]; fixedWidth?: number }) {
+  const { t, district } = useI18n();
   const [width] = useState(() => fixedWidth ?? Math.min(window.innerWidth - 40, 700));
   const pts = [
     ...days.flatMap((d) => d.stops.flatMap((s) => (s.walk ? s.walk.path.map(([x, y]) => ({ x, y })) : [s]))),
@@ -40,7 +39,7 @@ function ReportMap({ days, ends, fixedWidth }: { days: DayPlan[]; ends: DayEnds[
   return (
     <svg
       role="img"
-      aria-label="전체 동선 지도"
+      aria-label={t("report.mapAria")}
       viewBox={`${(x0 + x1 - w) / 2} ${(y0 + y1 - h) / 2} ${w} ${h}`}
       className="block aspect-[1.6] w-full rounded-2xl border-2 border-[#4a3426] bg-[#8fd5f2]"
     >
@@ -48,7 +47,7 @@ function ReportMap({ days, ends, fixedWidth }: { days: DayPlan[]; ends: DayEnds[
       <path d={GREEN_PATH} fill="#cdeab9" />
       {DISTRICTS.map((d) => (
         <text key={d.name} x={d.x} y={d.y} textAnchor="middle" fontSize={11 * u} fontWeight={700} fill="#4a3426" opacity={0.45}>
-          {d.name}
+          {district(d.name)}
         </text>
       ))}
       <PlanLayer days={days} ends={ends} active={null} u={u} stopsOnly />
@@ -57,21 +56,24 @@ function ReportMap({ days, ends, fixedWidth }: { days: DayPlan[]; ends: DayEnds[
 }
 
 function Photo({ src, name, credit }: { src: string; name: string; credit?: string }) {
+  const { t } = useI18n();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
     <figure className="w-full shrink-0 sm:w-44">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={name} loading="lazy" onError={() => setFailed(true)} className="aspect-[4/3] w-full rounded-xl border-2 border-[#4a3426]/60 bg-[#f3e6cc] object-cover" />
-      {credit && <figcaption className="mt-0.5 text-right text-[10px] leading-tight opacity-50">사진: {credit}</figcaption>}
+      {credit && <figcaption className="mt-0.5 text-right text-[10px] leading-tight opacity-50">{t("common.photo", { credit })}</figcaption>}
     </figure>
   );
 }
 
 /** 방문지 하나: 사진 + 소개·주소 (걷기 루트는 루트 사진·설명과 지나는 명소 묶음) */
 function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number; place?: Place; closures?: DayClosures }) {
+  const { t, byId, categories, routeById, placeType, stop, duration, closure } = useI18n();
+  const shown = stop(s);
   if (s.walk) {
-    const route = ROUTE_BY_ID.get(s.walk.routeId);
+    const route = routeById.get(s.walk.routeId);
     return (
       <>
         <WalkBox s={s} n={n} d={d} closures={closures} />
@@ -84,28 +86,28 @@ function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number;
       </>
     );
   }
-  const a = BY_ID.get(s.id);
+  const a = byId.get(s.id);
   const image = a?.image ?? place?.image;
   const address = a?.address ?? place?.address;
-  const kind = a ? CATEGORY_BY_ID[a.category].label : place?.type;
+  const kind = a ? categories[a.category].label : (place && placeType(place.type));
   const closed = closures?.stops[s.id];
   return (
     <li className="flex flex-col gap-3 rounded-2xl border-2 border-[#4a3426]/20 bg-white p-3 sm:flex-row">
-      {image && <Photo src={image} name={s.name} credit={a ? a.imageCredit : "한국관광공사"} />}
+      {image && <Photo src={image} name={shown.name} credit={a ? a.imageCredit : t("common.tourOrg")} />}
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ backgroundColor: dayColor(d) }}>
             {n}
           </span>
           <h4 className="min-w-0 flex-1 font-extrabold break-keep">
-            {s.name}
+            {shown.name}
             {kind && <span className="ml-1.5 text-xs font-semibold opacity-50">{kind}</span>}
           </h4>
           <span className="shrink-0 text-xs font-bold">{duration(s.stay)}</span>
         </div>
-        {closed && <p className={`mt-1 text-xs font-bold ${closed.level === "closed" ? "text-[#d64545]" : "text-[#b8620a]"}`}>{closureText(closed)}</p>}
+        {closed && <p className={`mt-1 text-xs font-bold ${closed.level === "closed" ? "text-[#d64545]" : "text-[#b8620a]"}`}>{closure(closed)}</p>}
         {a?.description && <p className="mt-1.5 text-sm leading-relaxed break-keep">{a.description}</p>}
-        {s.note && <p className="mt-1 text-xs opacity-60">{s.note}</p>}
+        {shown.note && <p className="mt-1 text-xs opacity-60">{shown.note}</p>}
         {address && <p className="mt-1.5 text-xs break-keep opacity-70">📍 {address}</p>}
         {a?.phone && <p className="mt-0.5 text-xs opacity-70">📞 {a.phone}</p>}
       </div>
@@ -124,6 +126,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 /** 저장한 일정 보고서 (읽기 전용, 전체 화면). 고치려면 '다시 일정 수정하기' */
 export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPlan; onEdit: () => void; onClose: () => void }) {
+  const { t, date, period: periodOf, pace, mode, district, stop, origin, duration, holiday } = useI18n();
   const [a4, setA4] = useState(false);
   useEscape(onClose, !a4);
   const { plan, items, routes } = saved;
@@ -137,32 +140,31 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
   const places = useMemo(() => new Map(items.flatMap((i) => (i.place ? [[i.id, i.place] as const] : []))), [items]);
 
   const n = days.length;
-  const sum = (f: (d: DayPlan) => number) => days.reduce((t, d) => t + f(d), 0);
+  const sum = (f: (d: DayPlan) => number) => days.reduce((acc, d) => acc + f(d), 0);
   // 밤마다 묵는 숙소 (당일이면 출발·도착 위치)
   const nights = [...new Set((n > 1 ? plan.anchors.slice(1, n) : plan.anchors).filter(Boolean))];
-  const period = n > 1 ? `${n - 1}박 ${n}일` : "당일";
-  const closedTotal = (closures ?? []).reduce((t, c) => t + closureCount(c), 0);
+  const closedTotal = (closures ?? []).reduce((acc, c) => acc + closureCount(c), 0);
 
   const facts: [string, string][] = [
-    ["기간", period],
-    ["날짜", plan.startDate ? `${plan.startDate.slice(0, 4)}년 ${dateLabel(plan.startDate, 0)}${n > 1 ? ` ~ ${dateLabel(plan.startDate, n - 1)}` : ""}` : "정하지 않음"],
-    ["여행 스타일", DAY_LIMIT[plan.intensity].label],
-    ["이동 방법", plan.mode === "car" ? "자동차" : "대중교통"],
-    [n > 1 ? "숙소 위치" : "출발·도착", nights.length ? nights.join(", ") : "정하지 않음"],
-    ["방문지", `${sum((d) => d.stops.length)}곳`],
+    [t("report.period"), periodOf(n)],
+    [t("report.dates"), plan.startDate ? t("time.year", { year: plan.startDate.slice(0, 4), date: `${date(plan.startDate, 0)}${n > 1 ? ` ~ ${date(plan.startDate, n - 1)}` : ""}` }) : t("report.undecided")],
+    [t("plan.pace"), pace(plan.intensity)],
+    [t("report.mode"), mode(plan.mode)],
+    [n > 1 ? t("plan.stay") : t("report.ends"), nights.length ? nights.map(district).join(", ") : t("report.undecided")],
+    [t("report.visits"), t("common.places", { n: sum((d) => d.stops.length) })],
   ];
 
   const editButton = (
     <button type="button" onClick={onEdit} className="shrink-0 rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1.5 text-xs font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px">
-      ✏️ 다시 일정 수정하기
+      {t("report.edit")}
     </button>
   );
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${saved.name} 보고서`} className="fixed inset-0 z-[60] flex flex-col bg-[#e9dcc0] text-[#3b2a1e]">
+    <div role="dialog" aria-modal="true" aria-label={t("report.aria", { name: saved.name })} className="fixed inset-0 z-[60] flex flex-col bg-[#e9dcc0] text-[#3b2a1e]">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b-[3px] border-[#4a3426] bg-[#fff3d6] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <button type="button" autoFocus onClick={onClose} className="rounded-full px-2 py-1.5 text-sm font-extrabold">
-          ← 닫기
+          ← {t("common.close")}
         </button>
         {editButton}
       </div>
@@ -170,7 +172,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
       <div data-scrollbar className="min-h-0 flex-1 overflow-y-auto sm:px-4 sm:py-6">
         <article className="mx-auto max-w-3xl bg-[#fffdf8] px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-lg sm:px-8 sm:py-10 sm:shadow-lg">
           <header>
-            <p className="text-xs font-extrabold tracking-wider text-[#2477c9]">부산 여행 일정 제안서</p>
+            <p className="text-xs font-extrabold tracking-wider text-[#2477c9]">{t("report.heading")}</p>
             <h2 className="mt-1 text-2xl font-extrabold break-words sm:text-3xl">{saved.name}</h2>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
               {facts.map(([label, value]) => (
@@ -181,26 +183,26 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
               <ReportMap days={days} ends={ends} />
             </div>
             <button type="button" onClick={() => setA4(true)} className="mt-3 w-full rounded-2xl border-2 border-[#4a3426] bg-white py-2.5 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px">
-              📄 A4로 미리보기 · PDF 저장
+              {t("report.a4")}
             </button>
             {missing > 0 && (
-              <p className="mt-3 rounded-xl bg-[#fff3e2] px-3 py-2 text-xs font-bold text-[#b8620a]">저장한 뒤 앱에서 없어진 {missing}곳은 빼고 보여 드려요.</p>
+              <p className="mt-3 rounded-xl bg-[#fff3e2] px-3 py-2 text-xs font-bold text-[#b8620a]">{t("report.missing", { n: missing })}</p>
             )}
             {closedTotal > 0 && (
-              <p className="mt-3 rounded-xl bg-[#fde8e8] px-3 py-2 text-xs font-bold text-[#d64545]">⚠️ 휴무일과 겹치거나 겹칠 수 있는 곳이 {closedTotal}곳 있어요. 아래 날짜별 일정에서 확인해 주세요.</p>
+              <p className="mt-3 rounded-xl bg-[#fde8e8] px-3 py-2 text-xs font-bold text-[#d64545]">{t("report.closures", { n: closedTotal })}</p>
             )}
           </header>
 
           <section className="mt-8">
-            <h3 className="border-b-2 border-[#4a3426] pb-1 text-lg font-extrabold">한눈에 보기</h3>
+            <h3 className="border-b-2 border-[#4a3426] pb-1 text-lg font-extrabold">{t("report.overview")}</h3>
             <ol>
               {days.map((day, d) => (
                 <li key={d} className="flex gap-3 border-b border-[#4a3426]/15 py-2.5 text-sm">
                   <span className="w-16 shrink-0 font-extrabold" style={{ color: dayColor(d) }}>
-                    Day {d + 1}
-                    {plan.startDate && <span className="block text-xs font-bold">{dateLabel(plan.startDate, d)}</span>}
+                    {t("plan.day", { n: d + 1 })}
+                    {plan.startDate && <span className="block text-xs font-bold">{date(plan.startDate, d)}</span>}
                   </span>
-                  <span className="min-w-0 break-keep">{day.stops.map((s) => s.name).join(" → ") || "방문지 없음"}</span>
+                  <span className="min-w-0 break-keep">{day.stops.map((s) => stop(s).name).join(" → ") || t("report.noVisits")}</span>
                 </li>
               ))}
             </ol>
@@ -213,15 +215,15 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
             return (
               <section key={d} className="mt-9">
                 <h3 className="border-b-2 pb-1 text-lg font-extrabold" style={{ color: dayColor(d), borderColor: dayColor(d) }}>
-                  Day {d + 1}
-                  {plan.startDate && <span className="ml-2 text-sm">{dateLabel(plan.startDate, d)}</span>}
-                  {c?.holiday && <span className="ml-2 text-sm text-[#d64545]">🎌 {c.holiday}</span>}
+                  {t("plan.day", { n: d + 1 })}
+                  {plan.startDate && <span className="ml-2 text-sm">{date(plan.startDate, d)}</span>}
+                  {c?.holiday && <span className="ml-2 text-sm text-[#d64545]">🎌 {holiday(c.holiday)}</span>}
                 </h3>
                 <p className="mt-1.5 text-xs font-bold opacity-60">
-                  관람 {duration(day.stayMinutes)} · 이동 약 {duration(day.travelMinutes)} · 식사 {duration(day.mealMinutes)}
+                  {t("plan.daySummaryAbout", { stay: duration(day.stayMinutes), travel: duration(day.travelMinutes), meal: duration(day.mealMinutes) })}
                 </p>
                 <ol className="mt-3">
-                  {start && <li className="py-1 text-sm font-bold">🏨 {start.name} 출발</li>}
+                  {start && <li className="py-1 text-sm font-bold">{t("plan.depart", { name: origin(start)!.name })}</li>}
                   {day.stops.map((s, i) => {
                     const leg = day.legs[i];
                     const from = i ? exitOf(day.stops[i - 1]) : start;
@@ -232,9 +234,9 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
                       </div>
                     );
                   })}
-                  {day.stops.length === 0 && <li className="py-2 text-sm opacity-60">방문지가 없는 날이에요</li>}
+                  {day.stops.length === 0 && <li className="py-2 text-sm opacity-60">{t("plan.emptyDay")}</li>}
                   {day.back && end && last && <LegRow leg={day.back} from={last} to={end} mode={plan.mode} />}
-                  {end && <li className="py-1 text-sm font-bold">🏨 {end.name} 도착</li>}
+                  {end && <li className="py-1 text-sm font-bold">{t("plan.arrive", { name: origin(end)!.name })}</li>}
                 </ol>
               </section>
             );
@@ -242,7 +244,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
 
           <footer className="mt-10 border-t-2 border-[#4a3426]/20 pt-4">
             <p className="text-xs leading-relaxed break-keep opacity-60">
-              이동시간은 직선거리로 추정한 값이고, 숙소는 구·군 중심 위치로 계산했어요. 실제 시간은 구간마다 있는 카카오맵 길찾기에서, 운영 시간과 휴무는 방문 전에 확인해 주세요.
+              {t("report.footer")}
             </p>
             <div className="mt-4 flex justify-center">{editButton}</div>
           </footer>

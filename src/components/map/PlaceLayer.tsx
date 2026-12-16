@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/I18nProvider";
 import type { Place } from "@/types/place";
 
 export type PlacedPlace = Place & { x: number; y: number };
@@ -18,6 +19,7 @@ type Props = {
 
 /** 버킷리스트에 담은 '지도에 없는 곳' 핀. 몇 곳 안 되므로 확대 단계와 상관없이 항상 보여줌 */
 export default function PlaceLayer({ places, u, selectedId, onSelect, wasDrag, showLabels, badges }: Props) {
+  const { t } = useI18n();
   return (
     <g>
       {places.map((p) => {
@@ -29,7 +31,7 @@ export default function PlaceLayer({ places, u, selectedId, onSelect, wasDrag, s
             data-marker
             role="button"
             tabIndex={0}
-            aria-label={`${p.name} (담은 곳, 대략적인 위치)`}
+            aria-label={t("card.placeMarker", { name: p.name })}
             className="cursor-pointer outline-none"
             onClick={() => {
               if (!wasDrag()) onSelect(p);

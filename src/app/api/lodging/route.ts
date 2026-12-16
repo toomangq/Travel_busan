@@ -9,9 +9,9 @@ const DISTRICTS = new Set(ORIGINS.map((o) => o.district));
  */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (q.length < 2 || q.length > 40) return Response.json({ error: "검색어는 2~40글자로 입력해 주세요" }, { status: 400 });
+  if (q.length < 2 || q.length > 40) return Response.json({ code: "error.query" }, { status: 400 });
   const key = process.env.KAKAO_REST_API_KEY;
-  if (!key) return Response.json({ error: "숙소 검색이 아직 설정되지 않았어요" }, { status: 503 });
+  if (!key) return Response.json({ code: "error.lodgingOff" }, { status: 503 });
 
   // rect: 부산 전체 (서쪽·남쪽·동쪽·북쪽). 에어비앤비처럼 아파트·오피스텔 이름도 찾도록 분류는 제한하지 않음
   const params = new URLSearchParams({ query: q, rect: "128.75,34.88,129.32,35.40", size: "15" });
@@ -38,6 +38,6 @@ export async function GET(request: NextRequest) {
     return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("숙소 검색 실패:", e instanceof Error ? e.message : e);
-    return Response.json({ error: "숙소를 찾지 못했어요. 잠시 뒤 다시 시도해 주세요" }, { status: 502 });
+    return Response.json({ code: "error.lodging" }, { status: 502 });
   }
 }

@@ -8,7 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ExcelJS from "exceljs";
-import { COLUMNS, CATEGORY_SHEET, GUIDE_SHEET, MAIN_SHEET, XLSX_PATH, ROOT, FONT } from "./schema.mjs";
+import { readLangSheet, writeLangSheet } from "./lang-sheets.mjs";
+import { COLUMNS, LANG_SHEETS, CATEGORY_SHEET, GUIDE_SHEET, MAIN_SHEET, XLSX_PATH, ROOT, FONT } from "./schema.mjs";
 
 const { ATTRACTIONS } = await import(pathToFileURL(path.join(ROOT, "src/data/attractions.ts")).href);
 const { CATEGORIES } = await import(pathToFileURL(path.join(ROOT, "src/data/categories.ts")).href);
@@ -32,6 +33,17 @@ function kakaoInfo(a) {
 
 // 예전 데이터는 지역번호 051을 뺀 번호였음 → 전체 번호로
 const fullPhone = (p) => (!p ? null : /^(0|1\d{3}-)/.test(p) ? p : `051-${p}`);
+
+// 외국어 시트는 앱 데이터에 없는 칸(이름 출처·메모·번역 기준)이 있어 지금 엑셀의 것을 그대로 옮김
+const langRows = new Map();
+if (fs.existsSync(XLSX_PATH)) {
+  const old = new ExcelJS.Workbook();
+  await old.xlsx.readFile(XLSX_PATH);
+  for (const { sheet } of LANG_SHEETS) {
+    const rows = readLangSheet(old.getWorksheet(sheet));
+    if (rows.length) langRows.set(sheet, rows);
+  }
+}
 
 const labelOf = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 const wb = new ExcelJS.Workbook();
@@ -74,6 +86,8 @@ COLUMNS.forEach((c, i) => {
   }
 });
 ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: last, column: COLUMNS.length } };
+
+for (const [sheet, rows] of langRows) writeLangSheet(wb, sheet, rows);
 
 // ── 분류 시트 (분류 칸의 드롭다운 목록) ─────────────────
 const cs = wb.addWorksheet(CATEGORY_SHEET);
@@ -125,6 +139,7 @@ line("사진 출처", "관광공사 사진: 한국관광공사 (공공누리) ·
 line("", "");
 line("새 명소 추가", "맨 아래 줄에 ID(예: p166, 겹치지 않게)·이름·분류·지도 X·지도 Y 를 반드시 넣어 주세요.");
 line("", "지도 X·Y는 지도 그림(가로 1600 × 세로 1446) 위의 위치입니다. 비슷한 곳에 있는 명소의 값을 참고하세요.");
+line("외국어 시트", "이름·주소·특징을 고치면 영어·일본어·중국어(번체)·중국어(간체) 시트도 함께 고치고, 그 줄의 '번역 기준' 칸에 고친 한국어를 넣어 주세요. 안 맞으면 가져오기가 멈추고 어느 곳인지 알려 줍니다.");
 line("삭제", "줄을 통째로 지우면 지도에서도 사라집니다.");
 
 fs.mkdirSync(path.dirname(XLSX_PATH), { recursive: true });

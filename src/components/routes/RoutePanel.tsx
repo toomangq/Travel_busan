@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ROUTE_BY_ID, ROUTE_GROUPS, ROUTES, type Route } from "@/data/routes";
+import { ROUTE_BY_ID, type Route } from "@/data/routes";
+import { useI18n } from "@/i18n/I18nProvider";
 import { blockedReason } from "@/lib/routeStorage";
 import GalmetgilViewer from "@/components/galmetgil/GalmetgilViewer";
 
@@ -22,6 +23,7 @@ type Props = {
 
 /** 메인 화면 '추천 루트' 버튼 + 분류별 루트 목록. 체크박스 = 버킷리스트에 담기·빼기, 이름 = 루트 카드 열기 (사용자 결정) */
 export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hidden, open, onOpenChange: setOpen }: Props) {
+  const { t, routes, routeGroups } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   /** 펼친 분류 id (처음에는 모두 접힘. 목록을 닫았다 열어도 유지) */
   /** 갈맷길 전체 지도(Galmetgil.pdf 1페이지) 창 — 닫으면 루트 목록으로 돌아옴 */
@@ -73,7 +75,7 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
             }`}
           >
             <span aria-hidden="true" className="text-xl leading-none">🧭</span>
-            추천 루트
+            {t("route.suggested")}
             {checked.size > 0 && (
               <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none text-[#4a3426]">{checked.size}</span>
             )}
@@ -83,12 +85,12 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
             <div
               id="route-panel"
               role="region"
-              aria-label="추천 루트"
+              aria-label={t("route.suggested")}
               data-scrollbar
               className="map-pop mt-2 max-h-[calc(100dvh-12rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-3 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426]"
             >
-              {ROUTE_GROUPS.map((g) => {
-                const list = ROUTES.filter((r) => r.group === g.id);
+              {routeGroups.map((g) => {
+                const list = routes.filter((r) => r.group === g.id);
                 const isOpen = expanded.has(g.id);
                 return (
                   <section key={g.id} className="rounded-2xl p-2 [&+&]:mt-1 [&+&]:border-t-2 [&+&]:border-dashed [&+&]:border-[#4a3426]/15">
@@ -107,7 +109,7 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                       </button>
                     </h3>
                     {!isOpen ? null : list.length === 0 ? (
-                      <p className="mt-1.5 pl-6 text-xs opacity-60">곧 추가될 예정이에요</p>
+                      <p className="mt-1.5 pl-6 text-xs opacity-60">{t("route.soon")}</p>
                     ) : (
                       <ul className="mt-1.5 space-y-1">
                         {list.map((r) => {
@@ -122,7 +124,7 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                                   type="checkbox"
                                   checked={checked.has(r.id)}
                                   onChange={(e) => onToggle(r.id, e.target.checked)}
-                                  aria-label={`${r.title} 버킷리스트에 담기`}
+                                  aria-label={t("route.addAria", { title: r.title })}
                                   aria-disabled={blocked || undefined}
                                   className={`mt-0.5 h-4 w-4 ${blocked ? "cursor-not-allowed appearance-none rounded-[3px] border border-gray-400 bg-gray-300" : "cursor-pointer"}`}
                                   style={{ accentColor: r.color }}
@@ -135,7 +137,7 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                                   setOpen(false);
                                   onOpenRoute(r);
                                 }}
-                                title="루트 설명 보기"
+                                title={t("route.details")}
                                 className="flex min-w-0 flex-1 cursor-pointer items-start gap-1 py-1.5 pr-1.5 text-left"
                               >
                                 <span className={`break-keep ${blocked ? "text-gray-400" : ""}`}>{r.title}</span>
@@ -167,7 +169,7 @@ export default function RoutePanel({ checked, onToggle, onOpenRoute, notice, hid
                       >
                         <span aria-hidden="true">🗺</span>
                         <span className="break-keep">
-                          갈맷길 전체 지도 보기 <span className="text-xs font-normal whitespace-nowrap opacity-80">(보기만 지원)</span>
+                          {t("trail.open")} <span className="text-xs font-normal whitespace-nowrap opacity-80">{t("trail.viewOnly")}</span>
                         </span>
                         <span aria-hidden="true" className="ml-auto text-xs opacity-70">
                           ↗

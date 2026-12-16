@@ -1,5 +1,7 @@
 import type { DayPlan, Stop } from "@/lib/itinerary";
 import type { Origin } from "@/lib/planData";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { Localizer } from "@/i18n/localizer";
 
 /** 빨강은 휴무 표시 색이라 쓰지 않음 */
 export const DAY_COLORS = ["#1660d4", "#1f8a4c", "#8a3fc0", "#d97706", "#0e7c86", "#b03a72", "#5a6b1f", "#7a4b2a"];
@@ -22,19 +24,19 @@ type Props = {
 };
 
 /** "1~2박, 4박" 처럼 연속한 밤을 묶음 */
-function nightLabel(nights: number[]) {
+function nightLabel(nights: number[], t: Localizer["t"]) {
   const parts: string[] = [];
   for (let i = 0; i < nights.length; ) {
     let j = i;
     while (j + 1 < nights.length && nights[j + 1] === nights[j] + 1) j++;
-    parts.push(i === j ? `${nights[i]}박` : `${nights[i]}~${nights[j]}박`);
+    parts.push(i === j ? t("plan.night", { n: nights[i] }) : t("plan.nightRange", { from: nights[i], to: nights[j] }));
     i = j + 1;
   }
   return parts.join(", ");
 }
 
 /** 지도에 그릴 숙소: 구·군마다 하나, 숙소가 여러 곳이면 이름표에 밤 범위 */
-function lodgings(ends: DayEnds[]) {
+function lodgings(ends: DayEnds[], { t, origin }: Localizer) {
   const map = new Map<string, { o: Origin; nights: number[] }>();
   const put = (o: Origin | null, night?: number) => {
     if (!o) return;
@@ -47,11 +49,12 @@ function lodgings(ends: DayEnds[]) {
     put(e.end, d < ends.length - 1 ? d + 1 : undefined); // Day d 도착 = d+1 박 (마지막 날 도착은 밤 아님)
   });
   const list = [...map.values()];
-  return list.map(({ o, nights }) => ({ o, label: list.length > 1 && nights.length ? `${o.name} · ${nightLabel(nights)}` : o.name }));
+  return list.map(({ o, nights }) => ({ o, label: list.length > 1 && nights.length ? `${origin(o)!.name} · ${nightLabel(nights, t)}` : origin(o)!.name }));
 }
 
 /** 지도 위 날짜별 동선(직선, 날마다 다른 색)과 방문 순서 번호 */
 export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly }: Props) {
+  const i18n = useI18n();
   const k = stopsOnly ? 0.65 : 1; // 숙소 아이콘 배율
   // 고른 날을 맨 위에 그림
   const order = days.map((_, d) => d).sort((a, b) => Number(a === active) - Number(b === active));
@@ -59,7 +62,7 @@ export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly 
     <g pointerEvents="none" aria-hidden="true">
       {/* 숙소는 동선 아래에 (근처 방문지 번호를 가리지 않게) */}
       {days.length > 0 &&
-        lodgings(ends).map(({ o, label }) => (
+        lodgings(ends, i18n).map(({ o, label }) => (
           <g key={o.id}>
             <circle cx={o.x} cy={o.y} r={15 * k * u} fill="#fffaf0" stroke="#4a3426" strokeWidth={3 * k * u} />
             <text x={o.x} y={o.y} dy="0.36em" textAnchor="middle" fontSize={16 * k * u}>

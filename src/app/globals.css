@@ -22,6 +22,23 @@ svg text {
   font-family: var(--font-sans);
 }
 
+/* 언어별 글꼴: 한자는 나라마다 모양이 달라 그 나라 글꼴을 먼저 씀 (html 의 lang) */
+:lang(ja) {
+  --font-sans: "Pretendard JP Variable", "Pretendard JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+}
+:lang(zh-TW) {
+  --font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+}
+:lang(zh-CN) {
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+}
+/* 일본어·중국어는 띄어쓰기가 없어 keep-all(break-keep)이면 줄이 안 바뀌고 넘침 */
+:is(:lang(ja), :lang(zh)).break-keep {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
 /* ===== 지도 애니메이션 ===== */
 @keyframes map-wave {
   0%, 100% { transform: translateX(0); opacity: 0.8; }

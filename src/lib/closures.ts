@@ -6,7 +6,10 @@
  */
 
 export type ClosureLevel = "closed" | "maybe";
-export type Closure = { level: ClosureLevel; reason: string };
+/** 이유를 다른 언어로 보여 주기 위한 값 (localizer.ts 의 closure). holiday 는 한국어 공휴일 이름 */
+export type ClosureCode = { kind: "weekly" | "monthly" | "moved" | "newYear" | "holiday" | "lunar" | "lunarMaybe"; day?: number; nth?: number; holiday?: string; partial?: true };
+/** reason 은 한국어 설명 (확인 스크립트용). 화면에는 code 로 만든 문구를 씀 */
+export type Closure = { level: ClosureLevel; reason: string; code: ClosureCode };
 
 const DAYS = "일월화수목금토";
 const NTH: Record<string, number> = { 첫째: 1, 둘째: 2, 셋째: 3, 넷째: 4, 다섯째: 5 };
@@ -82,9 +85,12 @@ export function closureOn(info: { closed?: string; category?: string }, date: st
       return rule.weekly.includes(w) || rule.monthly.some((m) => m.day === w && m.nth.includes(nth));
     };
     if (regular(date)) {
-      const reason = rule.monthly.some((m) => m.day === dow) && !rule.weekly.includes(dow) ? `매월 ${Math.ceil(ymd(date).getUTCDate() / 7)}째 ${label(dow)}` : label(dow);
-      if (rule.partial) return { level: "maybe", reason: `일부 시설 ${reason}` };
-      if (!holiday || !rule.onHoliday) return { level: "closed", reason };
+      const monthly = rule.monthly.some((m) => m.day === dow) && !rule.weekly.includes(dow);
+      const nth = Math.ceil(ymd(date).getUTCDate() / 7);
+      const reason = monthly ? `매월 ${nth}째 ${label(dow)}` : label(dow);
+      const code: ClosureCode = monthly ? { kind: "monthly", day: dow, nth } : { kind: "weekly", day: dow };
+      if (rule.partial) return { level: "maybe", reason: `일부 시설 ${reason}`, code: { ...code, partial: true } };
+      if (!holiday || !rule.onHoliday) return { level: "closed", reason, code };
       // 공휴일이면 열고(다음 날로 미룸) 또는 그냥 엶
     }
     // 바로 앞 정기 휴무일이 공휴일이라 오늘로 미뤄졌는지 (공휴일이 이어지면 그다음 평일)
@@ -92,21 +98,21 @@ export function closureOn(info: { closed?: string; category?: string }, date: st
       for (let back = 1; back <= 5; back++) {
         const prev = addDays(date, -back);
         if (!holidays[prev]) break;
-        if (regular(prev)) return { level: "closed", reason: `${label(ymd(prev).getUTCDay())}이 공휴일이라 다음 날 휴무` };
+        if (regular(prev)) return { level: "closed", reason: `${label(ymd(prev).getUTCDay())}이 공휴일이라 다음 날 휴무`, code: { kind: "moved", day: ymd(prev).getUTCDay() } };
       }
     }
-    if (rule.newYear && date.endsWith("-01-01")) return { level: "closed", reason: "1월 1일 휴무" };
-    if (rule.publicHolidays && holiday) return { level: "closed", reason: `공휴일(${holiday}) 휴무` };
+    if (rule.newYear && date.endsWith("-01-01")) return { level: "closed", reason: "1월 1일 휴무", code: { kind: "newYear" } };
+    if (rule.publicHolidays && holiday) return { level: "closed", reason: `공휴일(${holiday}) 휴무`, code: { kind: "holiday", holiday } };
     if (lunarName && rule.lunar) {
       // 연휴 몇째 날인지 (0 전날, 1 당일, 2 다음날)
       const tag = `${lunarName} 연휴`;
       let pos = 0;
       while (pos < 3 && holidays[addDays(date, -(pos + 1))]?.includes(tag)) pos++;
       if (rule.lunar === "all" || (rule.lunar === "eve" && pos <= 1) || (rule.lunar === "day" && pos === 1))
-        return { level: "closed", reason: `${lunarName} 휴무` };
+        return { level: "closed", reason: `${lunarName} 휴무`, code: { kind: "lunar", holiday: lunarName } };
     }
   }
   // 박물관·문화공간은 설·추석 연휴에 쉴 수 있음 (연중무휴라고 적힌 곳 제외)
-  if (lunarName && info.category && HOLIDAY_SENSITIVE.has(info.category) && !rule?.alwaysOpen) return { level: "maybe", reason: `${lunarName} 연휴 휴무일 수 있음` };
+  if (lunarName && info.category && HOLIDAY_SENSITIVE.has(info.category) && !rule?.alwaysOpen) return { level: "maybe", reason: `${lunarName} 연휴 휴무일 수 있음`, code: { kind: "lunarMaybe", holiday: lunarName } };
   return null;
 }

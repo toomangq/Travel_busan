@@ -1,3 +1,5 @@
+import { useI18n } from "@/i18n/I18nProvider";
+
 /**
  * 지도를 "애니메이션 풍"으로 꾸미는 장식 요소들.
  * 좌표는 모두 지도 viewBox(1600 x 1446) 기준입니다.
@@ -140,6 +142,7 @@ type BridgeProps = {
 
 /** 다리 일러스트: 양 끝점을 받아 그 사이에 다리를 그림 */
 function Bridge({ name, from, to, style, accent, size = 1 }: BridgeProps) {
+  const { bridge } = useI18n();
   const [x1, y1] = from;
   const [x2, y2] = to;
   const len = Math.hypot(x2 - x1, y2 - y1);
@@ -151,7 +154,7 @@ function Bridge({ name, from, to, style, accent, size = 1 }: BridgeProps) {
   const deck = `M${-h} 0 L${h} 0`;
   const piers = Math.max(2, Math.round(len / 28));
   return (
-    <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${angle}) scale(1 ${size})`} aria-label={name}>
+    <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${angle}) scale(1 ${size})`} aria-label={bridge(name)}>
       {/* 물에 비친 그림자 */}
       <path d={`M${-h} 5 L${h} 5`} stroke="#2d6f96" strokeWidth="5" strokeLinecap="round" opacity="0.25" />
       {/* 교각 */}

@@ -2,24 +2,25 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { DAY_LIMIT } from "@/lib/itinerary";
+import { Rich, useI18n } from "@/i18n/I18nProvider";
 import { NAME_MAX, SAVED_MAX, type SavedPlan } from "@/lib/savedPlans";
 import { useEscape } from "./useEscape";
 import { useSavedPlans } from "./useSavedPlans";
 
 /** 지도의 '내 버킷' 바로 위 버튼 */
 export function MyPlansButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
   const count = useSavedPlans().list.length;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`내 일정 열기, ${count}개 저장됨`}
-      title="내 일정"
+      aria-label={t("saved.open", { n: count })}
+      title={t("saved.title")}
       className="relative mb-1 flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-2xl border-[3px] border-[#4a3426] bg-[#fffaf0] text-[#4a3426] shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426]"
     >
       <span aria-hidden="true" className="text-2xl leading-none">📋</span>
-      <span aria-hidden="true" className="text-[11px] leading-none font-extrabold whitespace-nowrap">내 일정</span>
+      <span aria-hidden="true" className="text-[11px] leading-none font-extrabold whitespace-nowrap">{t("saved.title")}</span>
       {count > 0 && (
         <span key={count} className="badge-bump absolute -top-2.5 -right-2 grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-1 text-xs leading-none font-extrabold">
           {count}
@@ -29,14 +30,15 @@ export function MyPlansButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-const when = (t: number) => {
-  const d = new Date(t);
+const when = (time: number) => {
+  const d = new Date(time);
   return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
 };
 
 const small = "rounded-full border-2 border-[#4a3426]/50 bg-white px-2.5 py-1 text-xs font-bold";
 
 function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
+  const { t, lang, date, period, pace, mode } = useI18n();
   const { rename, remove } = useSavedPlans();
   const [draft, setDraft] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -47,11 +49,11 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
         <button type="button" onClick={onOpen} className="block w-full text-left">
           <span className="block font-extrabold break-words">{s.name}</span>
           <span className="block text-xs opacity-60">
-            {n > 1 ? `${n - 1}박 ${n}일` : "당일"} · 방문지 {s.plan.days.flat().length}곳 · {DAY_LIMIT[s.plan.intensity].label} · {s.plan.mode === "car" ? "자동차" : "대중교통"}
+            {period(n)} · {t("saved.places", { n: s.plan.days.flat().length })} · {pace(s.plan.intensity)} · {mode(s.plan.mode)}
           </span>
           <span className="block text-xs opacity-60">
-            {s.plan.startDate && `${s.plan.startDate.replaceAll("-", ".")} 출발 · `}
-            {when(s.savedAt)} 저장
+            {s.plan.startDate && `${t("saved.departs", { date: lang === "ko" ? s.plan.startDate.replaceAll("-", ".") : t("time.year", { year: s.plan.startDate.slice(0, 4), date: date(s.plan.startDate, 0) }) })} · `}
+            {t("saved.savedAt", { date: when(s.savedAt) })}
           </span>
         </button>
       ) : (
@@ -72,34 +74,34 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
               e.stopPropagation();
               setDraft(null); // 이름 바꾸기만 취소
             }}
-            aria-label="새 이름"
+            aria-label={t("saved.newName")}
             value={draft}
             maxLength={NAME_MAX}
             onChange={(e) => setDraft(e.target.value)}
             className="min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] bg-white px-2 py-1 text-base font-bold"
           />
-          <button type="submit" className={small}>확인</button>
-          <button type="button" onClick={() => setDraft(null)} className={small}>취소</button>
+          <button type="submit" className={small}>{t("saved.ok")}</button>
+          <button type="button" onClick={() => setDraft(null)} className={small}>{t("saved.cancel")}</button>
         </form>
       )}
-      {failed && <p role="alert" className="mt-1 text-xs font-bold text-[#d64545]">브라우저 저장 공간이 막혀 바꾸지 못했어요.</p>}
+      {failed && <p role="alert" className="mt-1 text-xs font-bold text-[#d64545]">{t("saved.renameBlocked")}</p>}
       {draft === null && (
         <div className="mt-2 flex gap-1.5">
           <button type="button" onClick={onOpen} className="rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1 text-xs font-extrabold">
-            📋 보고서 보기
+            {t("saved.view")}
           </button>
-          <button type="button" onClick={() => setDraft(s.name)} aria-label={`${s.name} 이름 바꾸기`} className={small}>
-            이름 바꾸기
+          <button type="button" onClick={() => setDraft(s.name)} aria-label={t("saved.renameAria", { name: s.name })} className={small}>
+            {t("saved.rename")}
           </button>
           <button
             type="button"
-            aria-label={`${s.name} 삭제`}
+            aria-label={t("saved.deleteAria", { name: s.name })}
             onClick={() => {
-              if (window.confirm(`'${s.name}' 일정을 삭제할까요? 되돌릴 수 없어요.`)) setFailed(!remove(s.id));
+              if (window.confirm(t("saved.deleteConfirm", { name: s.name }))) setFailed(!remove(s.id));
             }}
             className={small}
           >
-            삭제
+            {t("saved.delete")}
           </button>
         </div>
       )}
@@ -109,27 +111,28 @@ function Row({ s, onOpen }: { s: SavedPlan; onOpen: () => void }) {
 
 /** 내 일정: 저장한 일정 목록 (최근에 저장한 것이 위로). covered 면 보고서가 위에 떠 있음 */
 export default function MyPlansPanel({ covered, onOpen, onClose }: { covered: boolean; onOpen: (id: string) => void; onClose: () => void }) {
+  const { t } = useI18n();
   const { list } = useSavedPlans();
   useEscape(onClose, !covered);
   return createPortal(
     <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={onClose}>
       <section
         role="dialog"
-        aria-label="내 일정"
+        aria-label={t("saved.title")}
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[80dvh] w-full flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold">
-            📋 내 일정 <span className="text-sm font-semibold opacity-60">{list.length}/{SAVED_MAX}</span>
+            📋 {t("saved.title")} <span className="text-sm font-semibold opacity-60">{list.length}/{SAVED_MAX}</span>
           </h2>
-          <button type="button" onClick={onClose} aria-label="닫기" className="grid h-8 w-8 place-items-center rounded-full text-lg font-bold hover:bg-[#4a3426]/10">
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid h-8 w-8 place-items-center rounded-full text-lg font-bold hover:bg-[#4a3426]/10">
             ✕
           </button>
         </div>
         {list.length === 0 ? (
           <p className="mt-6 mb-4 text-center text-sm break-keep opacity-70">
-            아직 저장한 일정이 없어요. 버킷리스트에서 일정을 만든 뒤 <b>일정 저장</b> 버튼을 눌러 보세요.
+            <Rich text={t("saved.empty")} />
           </p>
         ) : (
           <ul data-scrollbar className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
@@ -138,7 +141,7 @@ export default function MyPlansPanel({ covered, onOpen, onClose }: { covered: bo
             ))}
           </ul>
         )}
-        <p className="mt-3 text-[11px] break-keep opacity-60">이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 사라져요.</p>
+        <p className="mt-3 text-[11px] break-keep opacity-60">{t("saved.localOnly")}</p>
       </section>
     </div>,
     document.body,

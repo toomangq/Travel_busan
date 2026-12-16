@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { HUB_ART_MAX_ZOOM, TRANSPORT_HUBS, type HubKind } from "@/data/transportHubs";
 
 const INK = "#4a3426";
@@ -97,6 +98,7 @@ type Props = { u: number; zoom: number };
  * 축소 상태(x5 미만): 일러스트 + 이름표 / 확대(x5 이상): 그림은 사라지고 다른 명소처럼 점 + 이름표
  */
 function TransportHubLayer({ u, zoom }: Props) {
+  const { hub } = useI18n();
   const artOpacity = Math.min(1, Math.max(0, (HUB_ART_MAX_ZOOM - zoom) / 0.5));
   const placeOpacity = 1 - artOpacity;
   const s = (ART_PX * u) / ART_W;
@@ -127,7 +129,7 @@ function TransportHubLayer({ u, zoom }: Props) {
                   strokeLinejoin="round"
                   paintOrder="stroke"
                 >
-                  {h.name}
+                  {hub(h.id, h.name)}
                 </text>
               </g>
             )}
@@ -149,7 +151,7 @@ function TransportHubLayer({ u, zoom }: Props) {
                   strokeLinejoin="round"
                   paintOrder="stroke"
                 >
-                  {h.name}
+                  {hub(h.id, h.name)}
                 </text>
               </g>
             )}

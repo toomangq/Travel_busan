@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { DAY_LIMIT, type DayPlan, type Intensity, type Stop, type TravelMode } from "@/lib/itinerary";
+import { useI18n } from "@/i18n/I18nProvider";
 import { ORIGINS } from "@/lib/planData";
 import LodgingSearch from "./LodgingSearch";
 import type { EditedPlan } from "@/lib/planEdit";
@@ -43,71 +44,72 @@ type Props = {
   onToggleCollapse: () => void;
 };
 
-const LABEL = "w-16 shrink-0 text-xs font-extrabold opacity-70";
+const LABEL = "w-16 in-[:lang(en)]:w-20 shrink-0 text-xs font-extrabold opacity-70";
 
 
 /** 일정 만들기 패널: 모바일은 아래쪽, 넓은 화면은 왼쪽 */
 export default function PlanPanel({ settings, locked, originHint, onOriginHintDone, onChange, days, ends, edited, unplaced, skipped, kakao, active, onActive, onClose, onEdit, onSave, onReset, collapsed, onToggleCollapse }: Props) {
+  const { t, pace, mode: modeName, district, stop, period, skipped: localSkipped } = useI18n();
   const intensity = edited?.intensity ?? settings.intensity;
   const mode = edited?.mode ?? settings.mode;
   const closures = planClosures(days, edited?.startDate);
   const showOriginHint = originHint && !edited && !settings.originId;
   useEffect(() => {
     if (!showOriginHint) return;
-    const t = setTimeout(onOriginHintDone, 3500); // globals.css 의 hint-bubble 길이와 같게
-    return () => clearTimeout(t);
+    const timer = setTimeout(onOriginHintDone, 3500); // globals.css 의 hint-bubble 길이와 같게
+    return () => clearTimeout(timer);
   }, [showOriginHint, onOriginHintDone]);
   return (
     <section
       role="dialog"
-      aria-label="여행 일정"
+      aria-label={t("plan.title")}
       className={sheetClass(collapsed)}
     >
       <SheetHandle collapsed={collapsed} onToggle={onToggleCollapse} />
       <div className="flex shrink-0 items-center justify-between">
         <h2 className="min-w-0 flex-1 text-base font-extrabold max-sm:cursor-pointer" onClick={onToggleCollapse}>
-          🗓️ 여행 일정
+          🗓️ {t("plan.title")}
         </h2>
-        <button type="button" onClick={onClose} aria-label="일정 닫기" className="grid h-8 w-8 place-items-center rounded-full font-bold">
+        <button type="button" onClick={onClose} aria-label={t("plan.close")} className="grid h-8 w-8 place-items-center rounded-full font-bold">
           ✕
         </button>
       </div>
 
       {edited ? (
         <p className="mt-1 rounded-2xl border-2 border-dashed border-[#4a3426]/40 bg-[#fff3d6] px-3 py-1.5 text-xs font-bold">
-          ✏️ 자세히 편집하기에서 고친 일정이에요 ({DAY_LIMIT[edited.intensity].label} · {edited.mode === "car" ? "자동차" : "대중교통"}). 자동으로 짠 일정으로 돌아가려면 초기화를 눌러 주세요.
+          {t("plan.editedNote", { pace: pace(edited.intensity), mode: modeName(edited.mode) })}
         </p>
       ) : (
         <>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className={LABEL}>여행 스타일</span>
+          <span className={LABEL}>{t("plan.pace")}</span>
           {(Object.keys(DAY_LIMIT) as Intensity[]).map((k) => (
             <button key={k} type="button" aria-pressed={settings.intensity === k} onClick={() => onChange({ ...settings, intensity: k })} disabled={locked} className={styleChip(settings.intensity === k, locked)}>
-              {DAY_LIMIT[k].label}
+              {pace(k)}
             </button>
           ))}
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span className={LABEL}>여행 방법</span>
+          <span className={LABEL}>{t("plan.mode")}</span>
           {(["transit", "car"] as const).map((k) => (
             <button key={k} type="button" aria-pressed={settings.mode === k} onClick={() => onChange({ ...settings, mode: k })} disabled={locked} className={styleChip(settings.mode === k, locked)}>
-              {k === "car" ? "자동차" : "대중교통"}
+              {modeName(k)}
             </button>
           ))}
         </div>
         {locked && <StyleLockNote />}
         <div className="relative">
           <label className="mt-1.5 flex items-center gap-1.5 text-xs font-bold">
-            <span className={LABEL}>숙소 위치</span>
+            <span className={LABEL}>{t("plan.stay")}</span>
             <select
               value={settings.originId}
               onChange={(e) => onChange({ ...settings, originId: e.target.value })}
               className={`min-w-0 flex-1 rounded-xl border-2 border-[#4a3426] px-2 py-1 ${settings.originId ? "bg-white" : "bg-[#fde8e8]"}`}
             >
-              <option value="">지정 안 함</option>
+              <option value="">{t("plan.notSet")}</option>
               {ORIGINS.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.district}
+                  {district(o.district)}
                 </option>
               ))}
             </select>
@@ -116,7 +118,7 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
             // 숙소 고르기 칸 바로 아래 말풍선 (누르기를 막지 않고 잠시 뒤 사라짐)
             <p role="status" className="hint-bubble pointer-events-none absolute top-full left-[4.375rem] z-10 mt-2 w-max max-w-[calc(100%-4.375rem)] rounded-2xl border-2 border-[#4a3426] bg-[#fff3c4] px-3 py-1 text-[11px] font-extrabold break-keep shadow-[2px_2px_0_#4a3426]">
               <span aria-hidden="true" className="absolute -top-[6px] left-4 h-2.5 w-2.5 rotate-45 border-t-2 border-l-2 border-[#4a3426] bg-[#fff3c4]" />
-              💡 숙소 위치를 지정하면 더 정확해져요
+              {t("plan.stayHint")}
             </p>
           )}
         </div>
@@ -126,38 +128,38 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
 
       {days.length === 0 ? (
         <div className="my-6 text-center">
-          <p className="text-sm opacity-70">일정에 넣을 곳이 없어요. 버킷리스트에 방문할 곳을 담아 주세요.</p>
+          <p className="text-sm opacity-70">{t("plan.nothing")}</p>
           {edited && (
             <button
               type="button"
               onClick={() => {
-                if (window.confirm("편집한 일정을 지우고 자동으로 짠 일정으로 돌아갈까요?")) onReset();
+                if (window.confirm(t("plan.resetConfirm"))) onReset();
               }}
               className="mt-2 rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold">
-              ↺ 초기화
+              {t("plan.reset")}
             </button>
           )}
         </div>
       ) : (
         <>
           <p className="mt-2 shrink-0 rounded-2xl bg-[#ffd166]/50 px-3 py-1.5 text-sm font-extrabold">
-            {edited ? "여행 기간" : "추천 여행 기간"}: {days.length}일
-            {days.length > 1 && <span className="ml-1 text-xs font-semibold opacity-70">({days.length - 1}박 {days.length}일)</span>}
+            {t(edited ? "plan.length" : "plan.suggestedLength")}: {t("time.days", { days: days.length })}
+            {days.length > 1 && <span className="ml-1 text-xs font-semibold opacity-70">({period(days.length)})</span>}
           </p>
           <div className="mt-1.5 flex shrink-0 flex-wrap gap-1.5">
             <button type="button" onClick={onEdit} className="rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold shadow-[2px_2px_0_#4a3426]">
-              ✏️ 자세히 편집하기
+              {t("plan.edit")}
             </button>
             {days.some((d) => d.stops.length > 0) && <SaveButton onClick={onSave} disabled={kakao.loading} />}
             {edited && (
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm("편집한 일정을 지우고 자동으로 짠 일정으로 돌아갈까요?")) onReset();
+                  if (window.confirm(t("plan.resetConfirm"))) onReset();
                 }}
                 className="rounded-full border-2 border-[#4a3426] bg-white px-3 py-1 text-xs font-extrabold shadow-[2px_2px_0_#4a3426]"
               >
-                ↺ 초기화
+                {t("plan.reset")}
               </button>
             )}
           </div>
@@ -167,8 +169,8 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
               onClick={onEdit}
               className="mt-1.5 w-full shrink-0 rounded-xl border-2 border-[#2f8fd8] bg-[#e8f4fd] px-2 py-1 text-left text-xs font-bold break-keep text-[#1f6fae]"
             >
-              📍 일정에 아직 안 넣은 곳이 {unplaced.length}곳 있어요 · 편집에서 넣기
-              <span className="block truncate font-semibold opacity-80">{unplaced.map((s) => s.name).join(", ")}</span>
+              {t("plan.unplaced", { n: unplaced.length })}
+              <span className="block truncate font-semibold opacity-80">{unplaced.map((s) => stop(s).name).join(", ")}</span>
             </button>
           )}
           <ClosureAlert closures={closures} onDay={onActive} />
@@ -184,12 +186,12 @@ export default function PlanPanel({ settings, locked, originHint, onOriginHintDo
                 intensity={intensity}
                 closures={closures?.[d]}
                 badge={<DayBadge startDate={edited?.startDate} d={d} start={ends[d]?.start ?? null} end={ends[d]?.end ?? null} />}
-                empty={<li className="my-1 rounded-2xl border-2 border-dashed border-[#4a3426]/30 px-2 py-2 text-xs opacity-70">방문지가 없는 날이에요</li>}
+                empty={<li className="my-1 rounded-2xl border-2 border-dashed border-[#4a3426]/30 px-2 py-2 text-xs opacity-70">{t("plan.emptyDay")}</li>}
                 active={active === d}
                 onToggle={() => onActive(active === d ? null : d)}
               />
             ))}
-            {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">숙소·면세점은 일정에서 뺐어요: {skipped.join(", ")}</p>}
+            {skipped.length > 0 && <p className="mt-2 text-xs opacity-60">{t("plan.skipped", { names: localSkipped(skipped).join(", ") })}</p>}
           </div>
           <KakaoButton {...kakao} />
         </>

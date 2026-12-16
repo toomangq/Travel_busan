@@ -48,13 +48,13 @@ export function checkRoute(
 /**
  * 함께 담을 수 없는 조합이면 안내 문구, 담을 수 있으면 null (사용자 결정)
  * 명소 루트(must-see)는 단독으로만: 담겨 있으면 다른 루트를 모두 막고, 걷는 루트가 담겨 있으면 명소 루트를 막음. 걷는 루트끼리는 여럿 가능.
- * 이미 담은 루트는 언제든 뺄 수 있음
+ * 이미 담은 루트는 언제든 뺄 수 있음. 막힌 이유는 화면 문구 키(src/i18n/messages)로 돌려줌
  */
-export function blockedReason(checked: ReadonlySet<string>, routeId: string, routes: ReadonlyMap<string, { group: string }>): string | null {
+export function blockedReason(checked: ReadonlySet<string>, routeId: string, routes: ReadonlyMap<string, { group: string }>): "route.blockedMustSee" | "route.blockedMixed" | null {
   if (checked.has(routeId)) return null;
   const groups = [...checked].map((id) => routes.get(id)?.group);
-  if (groups.includes("must-see")) return "명소 루트는 한 번에 하나만 담을 수 있어요. 담은 명소 루트를 먼저 빼 주세요";
-  if (groups.length && routes.get(routeId)?.group === "must-see") return "명소 루트는 다른 루트와 함께 담을 수 없어요. 담은 걷는 루트를 먼저 빼 주세요";
+  if (groups.includes("must-see")) return "route.blockedMustSee";
+  if (groups.length && routes.get(routeId)?.group === "must-see") return "route.blockedMixed";
   return null;
 }
 

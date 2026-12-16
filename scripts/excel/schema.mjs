@@ -83,6 +83,29 @@ export const COLUMNS = [
   },
 ];
 
+/**
+ * 외국어 시트 (언어마다 하나). 한국어를 고치면 이 시트들도 함께 고칠 것.
+ * '번역 기준 …' 칸은 번역할 때의 한국어 — 지금 한국어와 다르면 번역이 옛 글이라는 뜻이라 가져오기가 멈춤
+ */
+export const LANG_SHEETS = [
+  { lang: "en", sheet: "영어" },
+  { lang: "ja", sheet: "일본어" },
+  { lang: "zh-TW", sheet: "중국어(번체)" },
+  { lang: "zh-CN", sheet: "중국어(간체)" },
+];
+export const LANG_COLUMNS = [
+  { key: "id", header: "ID", width: 8 },
+  { key: "name", header: "이름", width: 34 },
+  { key: "address", header: "주소", width: 40 },
+  { key: "description", header: "특징", width: 70 },
+  { key: "nameSource", header: "이름 출처", width: 12 },
+  { key: "note", header: "메모", width: 40 },
+  { key: "koName", header: "번역 기준 이름", width: 24 },
+  { key: "koAddress", header: "번역 기준 주소", width: 34 },
+  { key: "koDescription", header: "번역 기준 특징", width: 60 },
+];
+export const langOut = (lang) => path.join(ROOT, `src/data/i18n/attractions.${lang}.ts`);
+
 /** 명소 사진 폴더: 사진 칸이 비어 있으면 이 폴더의 "<명소 이름>.jpg|jpeg|png|webp" 를 자동으로 씀 */
 export const PHOTO_DIR = path.join(ROOT, "public/images/attractions");
 export const PHOTO_URL = "/images/attractions";

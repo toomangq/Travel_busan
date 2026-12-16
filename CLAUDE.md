@@ -26,11 +26,27 @@
 - 오른쪽 아래 버킷리스트 버튼(이름표 "내 버킷", 담은 수 배지)과 왼쪽 위 추천 루트 버튼은 핵심 기능이라 크고 파랗게(`#2477c9`) 강조함. 강조에 붉은색은 쓰지 않음(붉은색은 빼기 상태의 색, 사용자 결정)
 - 세로로 스크롤되는 창에는 `data-scrollbar`를 붙임 → 모바일에서 내용이 넘치면 오른쪽에 위치 막대를 그림(`src/components/ScrollBars.tsx`, 보여 주기 전용, 지도는 제외)
 
+## 다국어 (한국어·영어·일본어·중국어 번체·간체 동시 서비스)
+- **한국어를 고치거나 새로 넣으면 반드시 나머지 4개 언어(en·ja·zh-TW·zh-CN)도 같은 작업에서 함께 고칠 것** (사용자 결정). 화면 문구, 명소 이름·주소·특징, 루트, 휴무 안내, 알림창, aria-label 모두 해당. 컴포넌트에 글자를 직접 쓰지 말고 `useI18n()`의 `t("키")`를 쓸 것
+- 고치는 곳
+  - 화면 문구: `src/i18n/messages/ko.ts`(원본) + `en.ts`·`ja.ts`·`zh-TW.ts`·`zh-CN.ts`. `{n}`은 값 자리, `{n|place|places}`는 영어 단수·복수, `**글자**`는 굵게(`Rich`)
+  - 명소 이름·주소·특징: 엑셀 `data/attractions.xlsx`의 '명소' 시트 + 언어 시트 4개. 한국어를 고치면 그 줄의 '번역 기준' 칸도 고친 한국어로 바꿔야 `data:import`가 통과함. 여러 곳은 `node scripts/excel/set-translations.mjs <언어> <파일.json>`. `src/data/i18n/attractions.*.ts`는 자동 생성이라 직접 고치지 말 것
+  - 루트·분류·구·역·노선·교통 거점·다리·갈맷길 지점·공휴일·머무는 시간 메모·사진 출처: 원본 데이터 + `src/i18n/names/<언어>.ts`
+- 다 고치면 `npm run i18n:baseline`(지금 한국어를 번역 기준으로 기록) → `npm run check:i18n`(빠짐·한글 남음·번체/간체 섞임·옛 번역·컴포넌트에 직접 쓴 한국어 확인, 빌드 전에도 자동 실행. 일부러 둔 한국어는 스크립트의 `ALLOWED`에). 번역을 안 고치고 baseline만 돌리지 말 것
+- 번역 말투: 직역하지 말고 여행 가이드 앱처럼 자연스럽게, 원문에 없는 사실은 넣지 않음. 용어는 이미 쓴 것과 같게(예: 버킷리스트 = Bucket List·バケットリスト·口袋名單·心愿单). zh-TW는 대만 표현, zh-CN은 중국 표현
+- 명소 이름은 부산관광공사 외국어 관광지도 PDF 색인 기준(엑셀 '이름 출처': pdf 그대로 / pdf-fixed 어색해서 고침, 이유는 '메모' / official 색인에 없어 공식·통용 표기). 부평깡통야시장은 PDF 이름 그대로 둠(사용자 결정)
+- 주소: `/ko` `/en` `/ja` `/zh-TW` `/zh-CN`(`src/app/[lang]`). `/`는 처음이면 언어 고르는 화면(`src/app/(select)`), 고른 뒤에는 쿠키 `tb-lang`(1년)을 보고 `src/proxy.ts`가 그 언어 지도로 보냄. 언어 변경 버튼은 오른쪽 위(`components/i18n/LanguageSwitcher.tsx`)
+- 계산·저장값(구 이름, 장소 종류, 휴무 글자, id)은 한국어·id 그대로 두고 보여 줄 때만 번역함(`src/i18n/localizer.ts`). 그래서 언어를 바꿔도 버킷·일정이 그대로임. 저장한 일정 이름과 '더 찾아보기'로 담은 곳 이름은 담을 때의 언어 그대로
+- 외국어 명소 카드에는 한국어 이름·주소를 함께 보여 주고(택시용), 카카오맵 + 구글 지도 링크를 둘 다 둠(구글은 주소 형식 링크라 API 키 없음, 사용자 결정). 카카오맵에는 한국어 이름을 넘김
+- '더 찾아보기'는 관광공사 외국어 서비스(Eng·Jpn·Cht·ChsService2)를 먼저 찾고, 안 되거나 결과가 없으면 한국어 결과에 안내를 붙임. 외국어 서비스는 공공데이터포털에서 따로 활용 신청해야 함(키는 `TOURAPI_KEY` 그대로, 2026-12-16 4개 모두 승인·접속 확인). 외국어 결과의 사후면세점 매장은 맨 아래로 보냄(`TAX_REFUND`, 사용자 결정)
+- 갈맷길 지도·코스 그림 안의 글자는 한국어 그대로(그림이라 번역 안 함, 창에 안내)
+- 글꼴: 한국어·영어 Pretendard, 일본어 Pretendard JP, 중국어는 기기 글꼴(`globals.css`의 `:lang`). 일본어·중국어는 `break-keep`을 풀어 둠
+
 ## 지도
 - 지도 API를 사용하지 않음. `2025_BUSANMAP.pdf` 1페이지(부산관광지도)에서 해안선·녹지를 추출해 일러스트 풍 SVG로 다시 그림
 - 좌표계: viewBox `0 0 1600 1446` (PDF 1페이지 좌표 pt 기준 x-290, y-28). 명소·구 이름도 같은 좌표계
 - 데이터: `src/data/busanMapPaths.ts`(해안선·녹지), `attractions.ts`(PDF 색인 목록 165곳 + 갈맷길용으로 추가한 칠암항·대변항·오랑대 p166~p168 + 7번 루트용 흰여울전망대 p169 = 169곳에서, 문을 닫았거나 곧 닫는 p013 금강식물원·p054 수영만요트경기장·p085 롯데백화점 센텀시티점·p161 신세계면세점 부산점을 뺀 165곳, 2026-12-15 사용자 결정. 뺀 id는 다시 쓰지 말 것), `districts.ts`(15구 1군), `categories.ts`(색인 분류 13개·색)
-- 명소 데이터의 원본은 엑셀 `data/attractions.xlsx`(시트: 명소·분류·사용법). `src/data/attractions.ts`는 `npm run data:import`(`scripts/excel/import.mjs`)가 만드는 자동 생성 파일이라 직접 고치지 말 것 — 좌표 수정도 엑셀에서. `predev`/`prebuild`에서 자동 실행됨. 엑셀 열 구성은 `scripts/excel/schema.mjs`. 코드로 고친 내용을 엑셀에 되돌릴 때만 `npm run data:export -- --force`
+- 명소 데이터의 원본은 엑셀 `data/attractions.xlsx`(시트: 명소·영어·일본어·중국어(번체)·중국어(간체)·분류·사용법). `src/data/attractions.ts`는 `npm run data:import`(`scripts/excel/import.mjs`)가 만드는 자동 생성 파일이라 직접 고치지 말 것 — 좌표 수정도 엑셀에서. `predev`/`prebuild`에서 자동 실행됨. 엑셀 열 구성은 `scripts/excel/schema.mjs`. 코드로 고친 내용을 엑셀에 되돌릴 때만 `npm run data:export -- --force`
 - 카드(AttractionPopup) 순서: 분류 → 제목 → 정사각형 사진(+사진 출처) → 특징 → 주소·전화 → 카카오맵 링크(위도·경도). 주소·위경도 초기값은 카카오 장소 검색 결과. 원본 지도 격자(구역)는 엑셀에만 두고 카드에는 표시하지 않음
 - 카드 특징(설명): 엑셀 특징 칸. 125곳은 한국관광공사 TourAPI 소개글(`detailCommon2` overview)을 2~3문장(80~120자)으로 줄인 것(2026-12-13, 소개글에 없는 사실은 넣지 않음). 소개글이 없거나 엉뚱하던 43곳도 2026-12-15에 채워 모두 있음(관광공사 다른 이름 항목·비짓부산·공식 홈페이지·기사로 확인한 사실만). 문을 닫는 곳이 생기는지 때때로 확인할 것. 추천도는 쓰지 않음(사용자 결정, 엑셀 칸만 남아 있고 카드에 안 나옴)
 - 명소 사진: `public/images/attractions/<명소 이름>.jpg|jpeg|png|webp`. 엑셀 '사진' 칸이 비어 있으면 `data:import`가 이 파일을 자동으로 찾음(파일 이름 규칙은 `scripts/excel/schema.mjs`의 `photoBase`). 사진만 같은 이름으로 바꿔 넣으면 카드 사진이 바뀜
@@ -54,7 +70,7 @@
 - 해안선 수작업 보정: 부산역 동쪽에서 원본 PDF의 "KORAIL 부산역" 글자 때문에 바다가 육지 쪽으로 가늘게 파고든 갈고리 모양이 생겨, `busanMapPaths.ts`의 `LAND_PATH`에서 그 구간(x 703~735, y 1014~1032) 4개 곡선을 직선에 가까운 곡선 하나로 직접 바꿈. `seg.cjs`→`build.cjs`로 해안선을 다시 만들면 이 보정이 사라지니 다시 적용할 것. 같은 이유로 `busanRoads.ts`의 일반 도로도 이 구간(부산역~중앙대로, x 676~737·y 979~1100)을 `roads.mjs` 재생성 결과에 예전 선을 덧붙여 보정함(재생성만 하면 이 구간 도로가 끊김 → 재생성 뒤 예전 선과 비교해 다시 붙일 것)
 
 ## 검색
-- 명소 이름 검색은 앱 안 명소(165곳)만 대상(카카오 장소 검색 안 씀). 로직은 `src/lib/attractionSearch.ts`(순수 함수: 띄어쓰기·대소문자·기호 무시, 초성 2글자부터, 점수 = 완전 100 > 앞부분 80 > 포함 60 > 주소 30, 최대 8개), 화면은 `src/components/search/AttractionSearch.tsx`(combobox, BusanMap 안 — 데스크톱 오른쪽 위, 모바일 제목 아래). 결과를 고르면 마커 클릭과 같은 `select()`를 부름
+- 명소 이름 검색은 앱 안 명소(165곳)만 대상(카카오 장소 검색 안 씀). 로직은 `src/lib/attractionSearch.ts`(순수 함수: 띄어쓰기·대소문자·기호 무시, 초성 2글자부터, 점수 = 완전 100 > 앞부분 80 > 포함 60 > 주소 30, 최대 8개), 화면은 `src/components/search/AttractionSearch.tsx`(combobox, BusanMap 안 — 데스크톱 오른쪽 위(언어 버튼 왼쪽), 모바일 제목 아래). 외국어 화면에서는 그 언어 이름과 한국어 이름 둘 다로 찾음. 결과를 고르면 마커 클릭과 같은 `select()`를 부름
 - 검색 로직 확인: `npm run check:search` (`scripts/check-search.mjs`, Node의 TS 실행으로 실제 데이터에 돌림). 지도 휠·드래그 핸들러는 `<svg>`에만 붙어 있어 검색창 위 조작은 지도로 넘어가지 않음
 
 - 지도에 없는 곳: 검색창의 `더 찾아보기` → `src/app/api/places/route.ts`(한국관광공사 TourAPI `searchKeyword2`, 부산만, 키는 `.env.local`의 `TOURAPI_KEY` — 배포 환경에도 필요). 결과는 `PlaceResults.tsx`, 담으면 버킷 항목의 `place`에 저장. 지도에는 `PlaceLayer.tsx`가 📍 핀으로 표시(`src/lib/mapProjection.ts`가 가까운 명소 10곳 기준으로 위도·경도 → 지도 좌표 환산, 대략적인 위치). 카카오 로컬 검색 결과는 약관상 ID·URL만 저장 가능해서 쓰지 않음(카카오맵은 링크로만)

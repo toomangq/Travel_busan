@@ -1,6 +1,8 @@
 "use client";
 
 import type { Route } from "@/data/routes";
+import { useI18n } from "@/i18n/I18nProvider";
+import { textWidth } from "@/lib/textWidth";
 
 type Props = {
   routes: Route[];
@@ -13,9 +15,11 @@ type Props = {
 
 /** 체크한 추천 루트를 지도 위에 경로선 + 출발·도착 표시로 그림 */
 export default function RouteLayer({ routes, u, activeId, onSelect, wasDrag }: Props) {
+  const { t, routeById } = useI18n();
   return (
-    <g aria-label="추천 루트 경로">
-      {routes.map((r) => {
+    <g aria-label={t("route.paths")}>
+      {routes.map((original) => {
+        const r = routeById.get(original.id) ?? original;
         const d = `M${r.path.map(([x, y]) => `${x} ${y}`).join(" L")}`;
         const active = r.id === activeId;
         const [sx, sy] = r.path[0];
@@ -27,7 +31,7 @@ export default function RouteLayer({ routes, u, activeId, onSelect, wasDrag }: P
             data-marker
             role="button"
             tabIndex={0}
-            aria-label={`${r.title} 경로, 루트 정보 열기`}
+            aria-label={t("route.pathAria", { title: r.title })}
             className="cursor-pointer outline-none"
             onClick={open}
             onKeyDown={(e) => {
@@ -64,8 +68,8 @@ export default function RouteLayer({ routes, u, activeId, onSelect, wasDrag }: P
               strokeDasharray={`${9 * u} ${6 * u}`}
             />
             {[
-              { x: sx, y: sy, text: "출발" },
-              { x: ex, y: ey, text: "도착" },
+              { x: sx, y: sy, text: t("route.start") },
+              { x: ex, y: ey, text: t("route.end") },
             ].map((p) => (
               <g key={p.text} transform={`translate(${p.x} ${p.y})`}>
                 <circle r={7 * u} fill={r.color} stroke="#fffaf0" strokeWidth={2.5 * u} />
@@ -87,7 +91,7 @@ export default function RouteLayer({ routes, u, activeId, onSelect, wasDrag }: P
             {r.sections?.map((s) => {
               if (!s.label) return null; // 이름표 없이 띠만
               const [lx, ly] = s.labelPos ?? (s.labelAt != null ? r.path[s.labelAt] : sectionMid(r.path, s));
-              const w = (s.label.length * 11 + 14) * u;
+              const w = (textWidth(s.label, 11.5) + 16) * u;
               const h = 20 * u;
               const x0 = lx + 10 * u;
               return (

@@ -2,13 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ATTRACTIONS } from "@/data/attractions";
-import { CATEGORY_BY_ID } from "@/data/categories";
-import { ROUTE_BY_ID } from "@/data/routes";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { Localizer } from "@/i18n/localizer";
 import type { DayPlan, Leg, Stop, TravelMode } from "@/lib/itinerary";
 import type { DayClosures } from "@/lib/planClosures";
 import type { Place } from "@/types/place";
-import { closureText, dateLabel, duration } from "../plan/PlanDay";
 import { dayColor, type DayEnds } from "../plan/PlanLayer";
 import { useEscape } from "./useEscape";
 
@@ -21,7 +19,6 @@ const FOOT_H = 52;
 const BODY_H = PAGE_H - PAD_TOP - FOOT_H;
 export const A4_BODY_W = PAGE_W - PAD_X * 2;
 
-const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 페이지를 나누는 단위. keep 이면 다음 조각과 같은 페이지에 둠 (Day 제목·이동 줄이 혼자 남지 않게) */
 type Block = { key: string; node: ReactNode; keep?: boolean };
@@ -51,24 +48,26 @@ function Thumb({ src }: { src?: string }) {
   return <div className="h-[84px] w-[112px] shrink-0 rounded-lg bg-[#f3e6cc] bg-cover bg-center" style={{ backgroundImage: `url("${src}")` }} />;
 }
 
-function legBlock(key: string, leg: Leg, mode: TravelMode): Block {
+function legBlock(key: string, leg: Leg, mode: TravelMode, { t, mode: modeName, duration }: Localizer): Block {
   return {
     key,
     keep: true,
     node: (
       <p className="py-1 pl-10 text-[11px] text-[#3b2a1e]/55">
-        ↓ {leg.walk ? "도보" : mode === "car" ? "자동차" : "대중교통"} 약 {duration(leg.minutes)}
+        ↓ {t("plan.legShort", { mode: modeName(leg.walk ? "walk" : mode), time: duration(leg.minutes) })}
       </p>
     ),
   };
 }
 
-function stopBlock(s: Stop, n: number, d: number, place?: Place, closures?: DayClosures): Block {
+function stopBlock(raw: Stop, n: number, d: number, i18n: Localizer, place?: Place, closures?: DayClosures): Block {
+  const { t, byId, categories, routeById, placeType, duration, closure } = i18n;
+  const s = i18n.stop(raw);
   const w = s.walk;
-  const route = w && ROUTE_BY_ID.get(w.routeId);
-  const a = w ? undefined : BY_ID.get(s.id);
+  const route = w && routeById.get(w.routeId);
+  const a = w ? undefined : byId.get(s.id);
   const address = a?.address ?? place?.address;
-  const kind = w ? "걷기 루트" : a ? CATEGORY_BY_ID[a.category].label : place?.type;
+  const kind = w ? t("route.walkKind") : a ? categories[a.category].label : (place && placeType(place.type));
   const names = w ? [w.start.name, ...w.members.map((m) => m.name), w.end.name] : [];
   if (w?.reversed) names.reverse();
   const closed = (w ? w.members.map((m) => m.id) : [s.id]).flatMap((id) => {
@@ -92,7 +91,7 @@ function stopBlock(s: Stop, n: number, d: number, place?: Place, closures?: DayC
           {closed.map(({ id, c, name }) => (
             <p key={id} className={`text-[11px] font-bold ${c.level === "closed" ? "text-[#d64545]" : "text-[#b8620a]"}`}>
               {name && `${name}: `}
-              {closureText(c)}
+              {closure(c)}
             </p>
           ))}
           {w && <p className="mt-1 text-[11px] font-bold break-keep text-[#1f6fae]">{names.join(" → ")}</p>}
@@ -121,13 +120,14 @@ type Props = {
   onClose: () => void;
 };
 
-function buildBlocks({ name, facts, map, days, ends, closures, places, startDate, mode }: Props): Block[] {
+function buildBlocks({ name, facts, map, days, ends, closures, places, startDate, mode }: Props, i18n: Localizer): Block[] {
+  const { t, date, stop, origin, duration, holiday } = i18n;
   const blocks: Block[] = [
     {
       key: "head",
       node: (
         <header>
-          <p className="text-[11px] font-extrabold tracking-wider text-[#2477c9]">부산 여행 일정 제안서</p>
+          <p className="text-[11px] font-extrabold tracking-wider text-[#2477c9]">{t("report.heading")}</p>
           <h1 className="mt-1 text-[26px] leading-tight font-extrabold break-words">{name}</h1>
           <dl className="mt-4 grid grid-cols-3 gap-x-4 border-t-2 border-[#4a3426]">
             {facts.map(([label, value]) => (
@@ -138,7 +138,7 @@ function buildBlocks({ name, facts, map, days, ends, closures, places, startDate
             ))}
           </dl>
           <div className="mt-4">{map}</div>
-          <h2 className="mt-6 border-b-2 border-[#4a3426] pb-1.5 text-[15px] font-extrabold">한눈에 보기</h2>
+          <h2 className="mt-6 border-b-2 border-[#4a3426] pb-1.5 text-[15px] font-extrabold">{t("report.overview")}</h2>
         </header>
       ),
     },
@@ -147,9 +147,9 @@ function buildBlocks({ name, facts, map, days, ends, closures, places, startDate
       node: (
         <div className="flex gap-3 border-b border-[#4a3426]/15 py-2 text-[12px]">
           <span className="w-24 shrink-0 font-extrabold" style={{ color: dayColor(d) }}>
-            Day {d + 1} {startDate && dateLabel(startDate, d)}
+            {t("plan.day", { n: d + 1 })} {startDate && date(startDate, d)}
           </span>
-          <span className="min-w-0 break-keep">{day.stops.map((s) => s.name).join(" → ") || "방문지 없음"}</span>
+          <span className="min-w-0 break-keep">{day.stops.map((s) => stop(s).name).join(" → ") || t("report.noVisits")}</span>
         </div>
       ),
     })),
@@ -164,37 +164,37 @@ function buildBlocks({ name, facts, map, days, ends, closures, places, startDate
         <div className="pt-7 pb-1">
           <h3 className="flex items-baseline justify-between gap-3 border-b-2 pb-1.5" style={{ borderColor: dayColor(d) }}>
             <span className="text-[16px] font-extrabold" style={{ color: dayColor(d) }}>
-              Day {d + 1}
-              {startDate && <span className="ml-2 text-[12px]">{dateLabel(startDate, d)}</span>}
-              {c?.holiday && <span className="ml-2 text-[12px] text-[#d64545]">{c.holiday}</span>}
+              {t("plan.day", { n: d + 1 })}
+              {startDate && <span className="ml-2 text-[12px]">{date(startDate, d)}</span>}
+              {c?.holiday && <span className="ml-2 text-[12px] text-[#d64545]">{holiday(c.holiday)}</span>}
             </span>
             <span className="text-[10.5px] font-bold text-[#3b2a1e]/60">
-              관람 {duration(day.stayMinutes)} · 이동 약 {duration(day.travelMinutes)} · 식사 {duration(day.mealMinutes)}
+              {t("plan.daySummaryAbout", { stay: duration(day.stayMinutes), travel: duration(day.travelMinutes), meal: duration(day.mealMinutes) })}
             </span>
           </h3>
         </div>
       ),
     });
-    if (start) blocks.push({ key: `d${d}-start`, keep: true, node: <p className="py-1.5 text-[11.5px] font-bold">🏨 {start.name} 출발</p> });
+    if (start) blocks.push({ key: `d${d}-start`, keep: true, node: <p className="py-1.5 text-[11.5px] font-bold">{t("plan.depart", { name: origin(start)!.name })}</p> });
     day.stops.forEach((s, i) => {
       const leg = day.legs[i];
-      if (leg && (i || start)) blocks.push(legBlock(`d${d}-l${i}`, leg, mode));
+      if (leg && (i || start)) blocks.push(legBlock(`d${d}-l${i}`, leg, mode, i18n));
       else if (i) blocks.push({ key: `d${d}-gap${i}`, keep: true, node: <div className="h-2" /> });
-      blocks.push(stopBlock(s, i + 1, d, places.get(s.id), c));
+      blocks.push(stopBlock(s, i + 1, d, i18n, places.get(s.id), c));
     });
-    if (!day.stops.length) blocks.push({ key: `d${d}-empty`, node: <p className="py-2 text-[11.5px] text-[#3b2a1e]/60">방문지가 없는 날이에요</p> });
+    if (!day.stops.length) blocks.push({ key: `d${d}-empty`, node: <p className="py-2 text-[11.5px] text-[#3b2a1e]/60">{t("plan.emptyDay")}</p> });
     if (end) {
       // 도착 줄이 혼자 다음 장으로 넘어가지 않게 마지막 방문지와 묶음
       blocks[blocks.length - 1].keep = true;
-      if (day.back && day.stops.length) blocks.push(legBlock(`d${d}-back`, day.back, mode));
-      blocks.push({ key: `d${d}-end`, node: <p className="py-1.5 text-[11.5px] font-bold">🏨 {end.name} 도착</p> });
+      if (day.back && day.stops.length) blocks.push(legBlock(`d${d}-back`, day.back, mode, i18n));
+      blocks.push({ key: `d${d}-end`, node: <p className="py-1.5 text-[11.5px] font-bold">{t("plan.arrive", { name: origin(end)!.name })}</p> });
     }
   });
   blocks.push({
     key: "note",
     node: (
       <p className="pt-7 text-[10px] leading-relaxed break-keep text-[#3b2a1e]/55">
-        이동시간은 직선거리로 추정한 값이고, 숙소는 구·군 중심 위치로 계산했어요. 운영 시간과 휴무는 방문 전에 확인해 주세요.
+        {t("report.footerA4")}
       </p>
     ),
   });
@@ -221,9 +221,11 @@ async function savePdf(root: HTMLElement, name: string) {
 
 /** 보고서를 A4 장 단위로 미리 보고 PDF 로 저장 (링크 없는 인쇄용 모양) */
 export default function A4Preview(props: Props) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const { name, onClose } = props;
   useEscape(onClose);
-  const blocks = buildBlocks(props);
+  const blocks = buildBlocks(props, i18n);
   const measure = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<number[][] | null>(null);
@@ -241,7 +243,7 @@ export default function A4Preview(props: Props) {
   useLayoutEffect(() => {
     const els = measure.current?.children;
     if (!els) return;
-    setPages(paginate(Array.from(els, (el) => el.getBoundingClientRect().height), buildBlocks(props)));
+    setPages(paginate(Array.from(els, (el) => el.getBoundingClientRect().height), buildBlocks(props, i18n)));
   }, [props.days, fontsReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
@@ -257,17 +259,17 @@ export default function A4Preview(props: Props) {
   };
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="A4 미리보기" className="fixed inset-0 z-[65] flex flex-col bg-[#8d8478] text-[#3b2a1e]">
+    <div role="dialog" aria-modal="true" aria-label={t("report.a4Aria")} className="fixed inset-0 z-[65] flex flex-col bg-[#8d8478] text-[#3b2a1e]">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b-[3px] border-[#4a3426] bg-[#fff3d6] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <button type="button" autoFocus onClick={onClose} className="rounded-full px-2 py-1.5 text-sm font-extrabold">
-          ← 보고서로
+          {t("report.back")}
         </button>
         <button type="button" onClick={save} disabled={!pages || state === "saving"} className="shrink-0 rounded-full border-2 border-[#4a3426] bg-[#2477c9] px-3 py-1.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#4a3426] active:translate-y-px disabled:opacity-50">
-          {state === "saving" ? "⏳ PDF 만드는 중…" : "⬇️ PDF로 저장"}
+          {state === "saving" ? t("report.pdfSaving") : t("report.pdfSave")}
         </button>
       </div>
       {state === "failed" && (
-        <p role="alert" className="bg-[#fde8e8] px-3 py-2 text-center text-xs font-bold text-[#d64545]">PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>
+        <p role="alert" className="bg-[#fde8e8] px-3 py-2 text-center text-xs font-bold text-[#d64545]">{t("report.pdfFailed")}</p>
       )}
       <div data-scrollbar className="min-h-0 flex-1 overflow-auto px-3 py-4">
         {/* 높이 재는 용도 (보이지 않음) */}

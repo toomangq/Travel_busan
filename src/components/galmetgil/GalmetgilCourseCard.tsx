@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { GALMETGIL_MAP as M } from "@/data/galmetgilMap";
 import { COURSE_BOX, COURSE_GRID, GALMETGIL_COURSES, GALMETGIL_SEGMENTS, segmentBox, type GalmetgilSegment } from "@/data/galmetgilCourses";
 
@@ -16,6 +17,7 @@ type Props = {
  * 확대·축소: ＋/－, 두 손가락, 터치패드 핀치(Ctrl+휠). 1(전체) ~ 칸 수 × 2
  */
 export default function GalmetgilCourseCard({ seg, onSelect, onClose }: Props) {
+  const { t, trailPlace } = useI18n();
   const course = GALMETGIL_COURSES.find((c) => c.course === seg.course)!;
   const cols = Math.max(...course.parts.map((p) => p.cols.length));
   const W = cols * COURSE_GRID.col * COURSE_GRID.scale;
@@ -136,17 +138,17 @@ export default function GalmetgilCourseCard({ seg, onSelect, onClose }: Props) {
 
   return (
     <section
-      aria-label={`갈맷길 ${seg.course}코스 안내`}
+      aria-label={t("trail.courseAria", { n: seg.course })}
       data-own-scroll
       className="map-pop absolute z-10 flex flex-col overflow-hidden rounded-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] max-sm:inset-x-2 max-sm:bottom-2 max-sm:max-h-[62dvh] sm:top-[4.75rem] sm:max-h-[calc(100%-6.75rem)] sm:left-3 sm:w-[min(28rem,calc(100%-5.5rem))]"
     >
       <header className="flex items-start gap-2 border-b-2 border-dashed border-[#4a3426]/15 px-3 pt-2.5 pb-2">
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-extrabold">
-            갈맷길 {seg.course}코스 · <span className="text-[#2477c9]">{seg.id}구간</span>
+            {t("trail.course", { n: seg.course })} · <span className="text-[#2477c9]">{t("trail.segment", { id: seg.id })}</span>
           </h3>
           <p className="truncate text-xs opacity-70">
-            {seg.from} → {seg.to}
+            {trailPlace(seg.from)} → {trailPlace(seg.to)}
           </p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             {segs.map((s) => (
@@ -166,10 +168,10 @@ export default function GalmetgilCourseCard({ seg, onSelect, onClose }: Props) {
               </button>
             ))}
             <span className="ml-auto flex items-center gap-1">
-              <button type="button" aria-label="코스 안내 축소" disabled={z <= 1} onClick={() => zoom(1 / 1.5)} className={zoomBtn}>
+              <button type="button" aria-label={t("trail.courseZoomOut")} disabled={z <= 1} onClick={() => zoom(1 / 1.5)} className={zoomBtn}>
                 －
               </button>
-              <button type="button" aria-label="코스 안내 확대" disabled={z >= maxZ} onClick={() => zoom(1.5)} className={zoomBtn}>
+              <button type="button" aria-label={t("trail.courseZoomIn")} disabled={z >= maxZ} onClick={() => zoom(1.5)} className={zoomBtn}>
                 ＋
               </button>
               <button
@@ -185,14 +187,14 @@ export default function GalmetgilCourseCard({ seg, onSelect, onClose }: Props) {
                 }}
                 className="rounded-full border border-[#4a3426]/15 bg-[#4a3426]/5 px-2 py-0.5 text-xs font-semibold text-[#3b2a1e]/70 hover:bg-[#4a3426]/10"
               >
-                {z > 1 ? "🗺 코스 전체 보기" : "🔍 구간 크게 보기"}
+                {z > 1 ? t("trail.courseAll") : t("trail.segmentLarge")}
               </button>
             </span>
           </div>
         </div>
         <button
           type="button"
-          aria-label="코스 안내 닫기"
+          aria-label={t("trail.closeCourse")}
           onClick={onClose}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-[#4a3426] bg-white text-base font-extrabold text-[#4a3426]"
         >
@@ -214,7 +216,7 @@ export default function GalmetgilCourseCard({ seg, onSelect, onClose }: Props) {
             src={`${M.courseBase}/${seg.course}.webp`}
             width={Math.round(W)}
             height={Math.round(H)}
-            alt={`갈맷길 ${seg.course}코스 안내 (${segs.map((s) => `${s.id}구간 ${s.from}→${s.to}`).join(", ")})`}
+            alt={`${t("trail.courseAria", { n: seg.course })} (${segs.map((s) => `${t("trail.segment", { id: s.id })} ${trailPlace(s.from)}→${trailPlace(s.to)}`).join(", ")})`}
             className="block h-auto w-full"
             draggable={false}
           />

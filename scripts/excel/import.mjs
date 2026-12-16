@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ExcelJS from "exceljs";
-import { COLUMNS, MAIN_SHEET, OUT_TS, PHOTO_DIR, PHOTO_EXTS, PHOTO_URL, ROOT, XLSX_PATH, photoBase } from "./schema.mjs";
+import { COLUMNS, LANG_COLUMNS, LANG_SHEETS, MAIN_SHEET, OUT_TS, PHOTO_DIR, PHOTO_EXTS, PHOTO_URL, ROOT, XLSX_PATH, langOut, photoBase } from "./schema.mjs";
 
 const rel = (p) => path.relative(ROOT, p);
 if (!fs.existsSync(XLSX_PATH)) {
@@ -128,6 +128,48 @@ for (let r = 2; r <= ws.rowCount; r++) {
   rows.push(a);
 }
 
+// 외국어 시트: 빠진 곳·옛 한국어를 번역한 곳이 있으면 멈춤 (한국어와 4개 언어를 늘 함께 고치도록)
+const langTexts = LANG_SHEETS.map(({ lang, sheet }) => {
+  const ls = wb.getWorksheet(sheet);
+  const texts = {};
+  if (!ls) {
+    errors.push(`'${sheet}' 시트가 없습니다.`);
+    return { lang, texts };
+  }
+  const at = {};
+  ls.getRow(1).eachCell((cell, n) => {
+    const c = LANG_COLUMNS.find((c) => c.header === cellText(cell.value).trim());
+    if (c) at[c.key] = n;
+  });
+  const lost = LANG_COLUMNS.filter((c) => !at[c.key]).map((c) => c.header);
+  if (lost.length) {
+    errors.push(`'${sheet}' 시트 첫 줄에 이 머리글이 없습니다: ${lost.join(", ")}`);
+    return { lang, texts };
+  }
+  const found = new Map();
+  for (let r = 2; r <= ls.rowCount; r++) {
+    const t = Object.fromEntries(LANG_COLUMNS.map((c) => [c.key, cellText(ls.getRow(r).getCell(at[c.key]).value).trim()]));
+    if (!t.id) continue;
+    if (found.has(t.id)) errors.push(`'${sheet}' 시트 ${r}번째 줄: ID 가 겹칩니다 (${t.id})`);
+    found.set(t.id, t);
+  }
+  for (const a of rows) {
+    const t = found.get(a.id);
+    const who = `'${sheet}' 시트 ${a.id} ${a.name}`;
+    if (!t) {
+      errors.push(`${who}: 번역이 없습니다.`);
+      continue;
+    }
+    for (const [key, ko, label] of [["name", "koName", "이름"], ["address", "koAddress", "주소"], ["description", "koDescription", "특징"]]) {
+      if (!!a[key] !== !!t[key]) errors.push(`${who}: ${label} ${a[key] ? "번역이 비어 있습니다." : "번역만 있고 한국어가 없습니다."}`);
+      else if ((a[key] ?? "") !== t[ko]) errors.push(`${who}: 한국어 ${label}이(가) 바뀌었습니다. 번역을 고치고 '번역 기준 ${label}' 칸에 지금 한국어를 넣으세요.`);
+    }
+    texts[a.id] = { name: t.name, ...(t.address && { address: t.address }), ...(t.description && { description: t.description }) };
+  }
+  for (const id of found.keys()) if (!seen.has(id)) warnings.push(`'${sheet}' 시트 ${id}: '${MAIN_SHEET}' 시트에 없는 ID 입니다.`);
+  return { lang, texts };
+});
+
 for (const w of warnings) console.warn(`주의: ${w}`);
 if (errors.length) {
   console.error(`\n${rel(XLSX_PATH)} 에 고칠 곳이 ${errors.length}개 있어 앱 데이터를 바꾸지 않았습니다.`);
@@ -161,4 +203,19 @@ if (prev === out) {
     `엑셀 명소 ${rows.length}곳을 ${rel(OUT_TS)} 에 반영했습니다. ` +
       `(주소 ${filled("address")} · 특징 ${filled("description")} · 추천도 ${filled("rating")} · 사진 ${filled("image")})`,
   );
+}
+
+for (const { lang, texts } of langTexts) {
+  const file = langOut(lang);
+  const body = `import type { AttractionText } from "@/i18n/localizer";
+
+// ⚠ 자동 생성 파일입니다. 직접 고치지 말고 data/attractions.xlsx 의 언어 시트를 고친 뒤 npm run data:import 를 실행하세요.
+export const TEXTS: Record<string, AttractionText> = {
+${Object.entries(texts).map(([id, t]) => `  ${id}: ${JSON.stringify(t)},`).join("\n")}
+};
+`;
+  if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === body) continue;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, body);
+  console.log(`${lang} 번역 ${Object.keys(texts).length}곳을 ${rel(file)} 에 반영했습니다.`);
 }

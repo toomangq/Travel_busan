@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ATTRACTIONS } from "@/data/attractions";
-import { CATEGORY_BY_ID } from "@/data/categories";
+import { Rich, useI18n } from "@/i18n/I18nProvider";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import type { Attraction } from "@/types/attraction";
 import { useBucket } from "./BucketContext";
-import { ROUTE_BY_ID, ROUTE_GROUPS } from "@/data/routes";
 import { useRouteSelection } from "../routes/useRouteSelection";
 
 type Props = {
@@ -27,7 +25,6 @@ type Props = {
   onClearRoutes: () => void;
 };
 
-const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
 
 /** 루트 묶음 상자 색: 걷기 루트는 파랑, 놓칠 수 없는 명소 루트는 초록 (사용자 결정) */
 const BOX_COLORS = {
@@ -37,6 +34,7 @@ const BOX_COLORS = {
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
 export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute, onClearRoutes }: Props) {
+  const { t, byId, categories, routeById, routeGroups } = useI18n();
   const { items, ready, remove, clear } = useBucket();
   const { owned } = useRouteSelection();
   const [open, setOpen] = useState(false);
@@ -54,10 +52,10 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
       [...items]
         .sort((x, y) => y.addedAt - x.addedAt)
         .flatMap((i) => {
-          const a = BY_ID.get(i.id);
+          const a = byId.get(i.id);
           return a || i.place ? [{ id: i.id, a, place: i.place }] : [];
         }),
-    [items],
+    [items, byId],
   );
 
   // 걷기 루트 등으로 함께 담긴 곳은 루트별 상자 하나로 (가장 최근에 담긴 자리에). 나머지는 한 줄씩
@@ -73,16 +71,16 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
         out.push({ kind: "item", item });
       } else if (!done.has(routeId)) {
         done.add(routeId);
-        out.push({ kind: "route", routeId, stops: (owned.get(routeId) ?? []).flatMap((id) => BY_ID.get(id) ?? []) });
+        out.push({ kind: "route", routeId, stops: (owned.get(routeId) ?? []).flatMap((id) => byId.get(id) ?? []) });
       }
     }
     return out;
-  }, [list, owned]);
+  }, [list, owned, byId]);
 
   const count = ready ? items.length : 0;
 
   const clearAll = () => {
-    if (!window.confirm("버킷리스트를 모두 비울까요?")) return;
+    if (!window.confirm(t("bucket.clearConfirm"))) return;
     clear();
     onClearRoutes();
     if (viewMode === "bucket") onExitView(); // 모아 보던 중이면 빈 지도가 남지 않게
@@ -90,7 +88,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
 
   /** 앱 명소 한 줄. removable=false 면 ✕ 없음 (루트 상자 안: 함께 움직임) */
   const attractionRow = (a: Attraction, removable: boolean) => {
-    const cat = CATEGORY_BY_ID[a.category];
+    const cat = categories[a.category];
     return (
       <li key={a.id} className="flex items-center gap-2 rounded-2xl border-2 border-[#4a3426]/30 bg-white/60 p-2">
         <button
@@ -118,7 +116,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
           <button
             type="button"
             onClick={() => remove(a.id)}
-            aria-label={`${a.name} 빼기`}
+            aria-label={t("bucket.removeItem", { name: a.name })}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
           >
             ✕
@@ -135,14 +133,14 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={`내 버킷리스트 열기, ${count}곳`}
-          title="내 버킷리스트"
+          aria-label={t("bucket.open", { n: count })}
+          title={t("bucket.title")}
           className={`relative flex h-16 w-14 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] border-[#4a3426] bg-[#2477c9] text-white shadow-[3px_4px_0_#4a3426] transition active:translate-y-0.5 active:shadow-[2px_2px_0_#4a3426] ${
             viewMode === "bucket" ? "ring-4 ring-[#ffd166]" : "ring-2 ring-[#fffaf0]"
           }`}
         >
           <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#fffaf0] text-2xl leading-none">🧳</span>
-          <span aria-hidden="true" className="text-[11px] leading-none font-extrabold whitespace-nowrap">내 버킷</span>
+          <span aria-hidden="true" className="text-[11px] leading-none font-extrabold whitespace-nowrap">{t("bucket.short")}</span>
           {/* key 가 바뀌면 다시 그려져, 담은 수가 달라질 때마다 한 번 튐 */}
           <span
             key={count}
@@ -157,7 +155,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
             onClick={onExitView}
             className="absolute top-1/2 right-full z-30 mr-2 -translate-y-1/2 rounded-full border-2 border-[#4a3426] bg-[#fffaf0] px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#4a3426] shadow-[2px_2px_0_#4a3426] active:translate-y-px"
           >
-            ✕ 전체 보기
+            {t("bucket.exitView")}
           </button>
         )}
       </div>
@@ -166,8 +164,8 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
         <button
           type="button"
           onClick={clearAll}
-          aria-label="버킷리스트 전체 비우기"
-          title="전체 비우기"
+          aria-label={t("bucket.clearAria")}
+          title={t("bucket.clear")}
           className="mr-1.5 mb-1 grid h-8 w-8 place-items-center rounded-full border-2 border-[#4a3426] bg-[#fffaf0] text-[#4a3426] shadow-[2px_2px_0_#4a3426] transition active:translate-y-px max-[480px]:mr-1"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -180,13 +178,13 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
         <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={() => setOpen(false)}>
           <section
             role="dialog"
-            aria-label="내 버킷리스트"
+            aria-label={t("bucket.title")}
             onClick={(e) => e.stopPropagation()}
             className="flex max-h-[80dvh] w-full flex-col rounded-t-3xl border-[3px] border-[#4a3426] bg-[#fffaf0] p-4 text-[#3b2a1e] shadow-[4px_5px_0_#4a3426] sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-r-3xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-extrabold">
-                🧳 내 버킷리스트{" "}
+                🧳 {t("bucket.title")}{" "}
                 <span className="text-sm font-semibold opacity-60">
                   {list.length}/{BUCKET_MAX}
                 </span>
@@ -194,7 +192,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="닫기"
+                aria-label={t("common.close")}
                 className="grid h-8 w-8 place-items-center rounded-full text-lg font-bold hover:bg-[#4a3426]/10"
               >
                 ✕
@@ -203,32 +201,32 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
 
             {list.length === 0 ? (
               <p className="mt-6 mb-4 text-center text-sm break-keep opacity-70">
-                아직 담은 곳이 없어요. 지도에서 명소를 눌러 카드의 <b>담기</b> 버튼을 눌러 보세요.
+                <Rich text={t("bucket.empty")} />
               </p>
             ) : (
               <ul data-scrollbar className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
                 {rows.map((row) => {
                   if (row.kind === "route") {
-                    const route = ROUTE_BY_ID.get(row.routeId);
-                    const group = ROUTE_GROUPS.find((g) => g.id === route?.group);
-                    const title = route?.title ?? "추천 루트";
+                    const route = routeById.get(row.routeId);
+                    const group = routeGroups.find((g) => g.id === route?.group);
+                    const title = route?.title ?? t("route.suggested");
                     const color = BOX_COLORS[route?.group ?? "walking"];
                     return (
                       <li key={`route:${row.routeId}`}>
                         {/* 루트로 함께 담긴 곳: 점선 상자로 묶음 (함께 움직임 — 루트 체크를 풀면 같이 빠짐) */}
-                        <section aria-label={`${title}로 함께 담긴 곳`} className={`rounded-3xl border-[2.5px] border-dashed p-2 ${color.box}`}>
+                        <section aria-label={t("bucket.routeBox", { title })} className={`rounded-3xl border-[2.5px] border-dashed p-2 ${color.box}`}>
                           <div className="flex items-start gap-2 px-1 pb-1.5">
                             <div className="min-w-0 flex-1">
                               <p className={`truncate text-xs font-extrabold ${color.text}`}>
                                 <span aria-hidden="true">{group?.icon ?? "🧭"}</span> {title}
                               </p>
-                              <p className={`text-[11px] leading-snug ${color.sub}`}>🔗 함께 움직여요 · 루트를 빼면 같이 빠져요</p>
+                              <p className={`text-[11px] leading-snug ${color.sub}`}>{t("bucket.routeBoxNote")}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => onRemoveRoute(row.routeId)}
-                              aria-label={`${title} 루트째 빼기`}
-                              title="루트째 빼기"
+                              aria-label={t("bucket.removeRoute", { title })}
+                              title={t("bucket.removeRouteShort")}
                               className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm ${color.close}`}
                             >
                               ✕
@@ -267,7 +265,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                         <button
                           type="button"
                           onClick={() => remove(id)}
-                          aria-label={`${place!.name} 빼기`}
+                          aria-label={t("bucket.removeItem", { name: place!.name })}
                           className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm hover:bg-[#e85d5d]/15"
                         >
                           ✕
@@ -290,7 +288,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                   }}
                   className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#2477c9] px-4 py-2 text-sm font-extrabold text-white shadow-[2px_2px_0_#4a3426] active:translate-y-px"
                 >
-                  🗓️ 일정 만들기
+                  {t("bucket.plan")}
                 </button>
                 <button
                   type="button"
@@ -300,14 +298,14 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                   }}
                   className="mt-3 w-full rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-4 py-2 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px"
                 >
-                  🗺️ 지도에서 모아보기
+                  {t("bucket.showOnMap")}
                 </button>
                 <button
                   type="button"
                   onClick={clearAll}
                   className="mt-3 self-end text-xs underline decoration-dotted underline-offset-2 opacity-60 hover:opacity-100"
                 >
-                  전체 비우기
+                  {t("bucket.clear")}
                 </button>
               </>
             )}

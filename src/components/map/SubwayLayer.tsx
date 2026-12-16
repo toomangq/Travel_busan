@@ -1,4 +1,6 @@
 import { memo } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { textWidth } from "@/lib/textWidth";
 import type { Camera } from "./useMapViewport";
 import { SUBWAY_LINES, SUBWAY_STATIONS, type SubwayLineId, type SubwayStation } from "@/data/busanSubway";
 
@@ -105,18 +107,12 @@ function SubwayStations({ u, onHover }: { u: number; onHover: HoverFn }) {
 
 export default memo(SubwayStations);
 
-/** 글자 폭 대략 계산 (한글 1em, 영문·숫자 0.6em) */
-function textWidth(str: string, px: number) {
-  let w = 0;
-  for (const ch of str) w += /[가-힣]/.test(ch) ? px : ch === " " || ch === "·" ? px * 0.35 : px * 0.6;
-  return w;
-}
-
 /** 역 이름 말풍선 (명소 마커보다 위에 그림). 화면 밖으로 나가지 않게 위치를 맞춤 */
 export function StationTooltip({ s, cam, size }: { s: SubwayStation; cam: Camera; size: { w: number; h: number } }) {
   const u = cam.u;
-  const title = s.name.endsWith("역") ? s.name : `${s.name}역`;
-  const lines = s.lines.map((id) => ({ id, name: SUBWAY_LINES.find((l) => l.id === id)!.name }));
+  const { station, line } = useI18n();
+  const title = station(s.name);
+  const lines = s.lines.map((id) => ({ id, name: line(id, SUBWAY_LINES.find((l) => l.id === id)!.name) }));
   const TITLE = 13;
   const SUB = 10.5;
   const GAP = 6; // 노선 이름 사이

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { ROUTE_BY_ID } from "@/data/routes";
+import { useI18n } from "@/i18n/I18nProvider";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import {
   EMPTY_SELECTION,
@@ -55,6 +56,7 @@ export type RouteToggleResult = { added: string[]; removed: string[]; skipped: s
 
 /** 추천 루트 체크 상태 (새로고침해도 유지) + 체크·해제 때 경유 명소를 버킷리스트에 자동으로 담기·빼기 */
 export function useRouteSelection() {
+  const { t, lang, routeById } = useI18n();
   const sel = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY_SELECTION);
   const { ids, items, ready, addMany, removeMany } = useBucket();
   const checked = useMemo(() => new Set(sel.checked), [sel.checked]);
@@ -113,16 +115,14 @@ export function useRouteSelection() {
     (itemId: string, name: string): "free" | "removed" | "kept" => {
       const routeIds = locking(itemId);
       if (!routeIds.length) return "free";
-      const names = routeIds.map((id) => `「${ROUTE_BY_ID.get(id)?.title}」`).join(", ");
-      const kind = routeIds.every((id) => ROUTE_BY_ID.get(id)?.group === "walking") ? "걷기" : "추천";
-      const ok = window.confirm(
-        `'${name}'은(는) ${kind} 루트로 담은 곳이라 하나만 뺄 수 없어요.\n삭제하면 ${names} 루트가 전체 삭제돼요.\n\n루트를 전체 삭제할까요?`,
-      );
+      const routes = routeIds.map((id) => (lang === "en" || lang === "zh-CN" ? `“${routeById.get(id)?.title}”` : `「${routeById.get(id)?.title}」`)).join(", ");
+      const walking = routeIds.every((id) => ROUTE_BY_ID.get(id)?.group === "walking");
+      const ok = window.confirm(t(walking ? "route.unlockWalking" : "route.unlockSuggested", { name, routes }));
       if (!ok) return "kept";
       removeRoutes(routeIds);
       return "removed";
     },
-    [locking, removeRoutes],
+    [locking, removeRoutes, routeById, t, lang],
   );
 
   return { selection: sel, checked, owned, toggle, reset, restore, confirmUnlock };

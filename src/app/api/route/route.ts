@@ -12,10 +12,10 @@ export async function GET(request: NextRequest) {
   const mode = q.get("mode");
   const [sy, sx, ey, ex] = ["sy", "sx", "ey", "ex"].map((k) => Number(q.get(k)));
   if ((mode !== "transit" && mode !== "car") || !inBusan(sy, sx) || !inBusan(ey, ex)) {
-    return Response.json({ error: "잘못된 요청이에요" }, { status: 400 });
+    return Response.json({ code: "bad-request" }, { status: 400 });
   }
   const key = process.env.KAKAO_REST_API_KEY;
-  if (!key) return Response.json({ error: "경로 검색이 아직 설정되지 않았어요" }, { status: 503 });
+  if (!key) return Response.json({ code: "off" }, { status: 503 });
 
   const url =
     mode === "car"
@@ -30,10 +30,10 @@ export async function GET(request: NextRequest) {
       mode === "car"
         ? data.routes?.[0]?.summary?.duration
         : data.routes?.[0]?.properties?.totalTime;
-    if (typeof seconds !== "number") return Response.json({ error: "경로를 찾지 못했어요" }, { status: 404 });
+    if (typeof seconds !== "number") return Response.json({ code: "not-found" }, { status: 404 });
     return Response.json({ seconds }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("경로 검색 실패:", e instanceof Error ? e.message : e);
-    return Response.json({ error: "경로를 불러오지 못했어요" }, { status: 502 });
+    return Response.json({ code: "failed" }, { status: 502 });
   }
 }

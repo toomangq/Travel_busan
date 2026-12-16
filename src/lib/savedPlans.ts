@@ -27,9 +27,9 @@ function uniqueName(base: string, taken: readonly string[]): string {
   return name;
 }
 
-/** "부산 2박 3일" */
-export const defaultName = (dayCount: number, taken: readonly string[]): string =>
-  uniqueName(dayCount > 1 ? `부산 ${dayCount - 1}박 ${dayCount}일` : "부산 당일 여행", taken);
+/** "부산 2박 3일". base: 다른 언어 화면에서 쓸 이름 */
+export const defaultName = (dayCount: number, taken: readonly string[], base?: string): string =>
+  uniqueName(base ? base.slice(0, NAME_MAX) : dayCount > 1 ? `부산 ${dayCount - 1}박 ${dayCount}일` : "부산 당일 여행", taken);
 
 const cleanName = (name: string, fallback: string) => name.trim().slice(0, NAME_MAX) || fallback;
 

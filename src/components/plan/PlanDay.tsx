@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
-import type { Closure } from "@/lib/closures";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
+import type { Origin } from "@/lib/planData";
 import { dayColor } from "./PlanLayer";
 
 /**
@@ -18,11 +19,12 @@ export const sheetClass = (collapsed: boolean) =>
 
 /** 모바일 시트 손잡이: 눌러서 접기·펼치기 (지도를 눌러도 같은 동작) */
 export function SheetHandle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={collapsed ? "일정 펼치기" : "일정 접어서 지도 보기"}
+      aria-label={collapsed ? t("plan.expand") : t("plan.collapse")}
       aria-expanded={!collapsed}
       className="-mx-3 flex shrink-0 justify-center pt-2 pb-1 sm:hidden"
     >
@@ -31,23 +33,21 @@ export function SheetHandle({ collapsed, onToggle }: { collapsed: boolean; onTog
   );
 }
 
-export const duration =(m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
-
-/** 확실한 휴무는 "월요일 휴무예요", 아닐 수도 있으면 "설날 연휴 휴무일 수 있어요" */
-export const closureText = (c: Closure) => (c.level === "closed" ? `🔴 ${c.reason}예요` : `🟠 ${c.reason.replace(/일 수 있음$/, "")}일 수 있어요`);
-
 export type Named = Point & { name: string };
 
+/** from·to 는 번역 전(한국어) 이름: 카카오맵 길찾기에 그대로 넘김 */
 export function LegRow({ leg, from, to, mode }: { leg: Leg; from: Named; to: Named; mode: TravelMode }) {
+  const { t, duration, mode: modeName } = useI18n();
   const at = (p: Named) => `${encodeURIComponent(p.name.replace(/[,/]/g, " "))},${p.lat},${p.lng}`;
   const by = leg.walk ? "walk" : mode === "car" ? "car" : "traffic";
   return (
     <li className="flex items-center justify-between gap-2 py-1 pl-8 text-xs opacity-70">
       <span>
-        {leg.walk ? "🚶 도보" : mode === "car" ? "🚗 자동차" : "🚌 대중교통"} 약 {duration(leg.minutes)} ({leg.kakao ? "카카오" : "추정"})
+        {leg.walk ? "🚶" : mode === "car" ? "🚗" : "🚌"}{" "}
+        {t("plan.leg", { mode: modeName(leg.walk ? "walk" : mode), time: duration(leg.minutes), source: t(leg.kakao ? "plan.sourceKakao" : "plan.sourceEstimate") })}
       </span>
       <a href={`https://map.kakao.com/link/by/${by}/${at(from)}/${at(to)}`} target="_blank" rel="noreferrer" className="shrink-0 underline">
-        카카오맵 길찾기 ↗
+        {t("plan.directions")}
       </a>
     </li>
   );
@@ -56,8 +56,8 @@ export function LegRow({ leg, from, to, mode }: { leg: Leg; from: Named; to: Nam
 type Props = {
   d: number;
   day: DayPlan;
-  start: Named | null;
-  end: Named | null;
+  start: Origin | null;
+  end: Origin | null;
   mode: TravelMode;
   intensity: Intensity;
   active: boolean;
@@ -74,6 +74,7 @@ type Props = {
 
 /** Day 하나: 제목(관람·이동·식사) + 숙소 출발 → 방문지 → 숙소 도착 */
 export default function PlanDay({ d, day, start, end, mode, intensity, active, onToggle, badge, stopActions, empty, closures }: Props) {
+  const { t, duration, holiday, closure, stop, origin } = useI18n();
   const travel = day.travelMinutes;
   const lastFrom = day.stops.length ? exitOf(day.stops[day.stops.length - 1]) : start;
   return (
@@ -85,19 +86,19 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
         className={`block w-full rounded-xl px-1 text-left text-sm font-extrabold ${active ? "bg-[#ffd166]/40" : ""}`}
         style={{ color: dayColor(d) }}
       >
-        Day {d + 1}
+        {t("plan.day", { n: d + 1 })}
         {badge}
-        {closures?.holiday && <span className="ml-1 text-xs text-[#d64545]">🎌 {closures.holiday}</span>}
+        {closures?.holiday && <span className="ml-1 text-xs text-[#d64545]">🎌 {holiday(closures.holiday)}</span>}
         {closureCount(closures) > 0 && (
-          <span className="ml-1 rounded-full bg-[#d64545] px-1.5 py-0.5 text-[10px] text-white">휴무 {closureCount(closures)}곳</span>
+          <span className="ml-1 rounded-full bg-[#d64545] px-1.5 py-0.5 text-[10px] whitespace-nowrap text-white">{t("plan.closedCount", { n: closureCount(closures) })}</span>
         )}
         <span className="ml-2 text-xs font-semibold text-[#3b2a1e]/60">
-          관람 {duration(day.stayMinutes)} · 이동 {duration(travel)} · 식사 {duration(day.mealMinutes)}
+          {t("plan.daySummary", { stay: duration(day.stayMinutes), travel: duration(travel), meal: duration(day.mealMinutes) })}
         </span>
       </button>
-      {day.stayMinutes + travel + day.mealMinutes > DAY_LIMIT[intensity].minutes && <p className="text-xs text-[#d64545]">하루 기준 시간을 넘는 날이에요</p>}
+      {day.stayMinutes + travel + day.mealMinutes > DAY_LIMIT[intensity].minutes && <p className="text-xs text-[#d64545]">{t("plan.overLimit")}</p>}
       <ol className="mt-1">
-        {start && <li className="py-1 pl-2 text-xs font-bold">🏨 {start.name} 출발</li>}
+        {start && <li className="py-1 pl-2 text-xs font-bold">{t("plan.depart", { name: origin(start)!.name })}</li>}
         {day.stops.map((s, i) => {
           const leg = day.legs[i];
           // 걷기 루트는 종착점에서 나가고 시작점으로 들어옴
@@ -111,6 +112,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
             );
           }
           const closed = closures?.stops[s.id];
+          const shown = stop(s);
           const box = !closed
             ? "border-2 border-[#4a3426]/30 bg-white/60"
             : closed.level === "closed"
@@ -124,11 +126,11 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold">{s.name}</span>
-                  {s.note && <span className="block text-[11px] opacity-60">{s.note}</span>}
+                  <span className="line-clamp-2 text-sm font-bold break-words">{shown.name}</span>
+                  {shown.note && <span className="block text-[11px] opacity-60">{shown.note}</span>}
                   {closed && (
                     <span className={`block text-[11px] font-bold ${closed.level === "closed" ? "text-[#d64545]" : "text-[#b8620a]"}`}>
-                      {closureText(closed)} · 일정을 옮겨 주세요
+                      {t("plan.moveClosed", { closure: closure(closed) })}
                     </span>
                   )}
                 </span>
@@ -140,7 +142,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
         })}
         {day.stops.length === 0 && empty}
         {day.back && end && lastFrom && <LegRow leg={day.back} from={lastFrom} to={end} mode={mode} />}
-        {end && <li className="py-1 pl-2 text-xs font-bold">🏨 {end.name} 도착</li>}
+        {end && <li className="py-1 pl-2 text-xs font-bold">{t("plan.arrive", { name: origin(end)!.name })}</li>}
       </ol>
     </div>
   );
@@ -151,7 +153,8 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
  * 안에는 걷는 방향대로 시작점 → 지나는 명소 → 종착점 (휴무인 명소는 그 줄에 표시)
  */
 export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode }) {
-  const w = s.walk!;
+  const { t, duration, closure, stop } = useI18n();
+  const w = stop(s).walk!;
   const members = w.reversed ? [...w.members].reverse() : w.members;
   const [from, to] = w.reversed ? [w.end, w.start] : [w.start, w.end];
   return (
@@ -163,7 +166,7 @@ export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d:
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">🥾 {w.title}</span>
           <span className="block text-[11px] font-bold text-[#1f6fae]">
-            🔗 함께 움직여요
+            {t("plan.together")}
           </span>
         </span>
         <span className="shrink-0 text-right text-xs">
@@ -174,17 +177,17 @@ export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d:
       {/* 편집 버튼은 제목 줄을 좁히지 않게 아래 줄에 (박스째 옮기기·순서 바꾸기) */}
       {actions && <div className="mt-1 flex items-center justify-end gap-1">{actions}</div>}
       <ol className="mt-1.5 space-y-0.5 pl-8 text-xs">
-        <li className="font-bold text-[#1f6fae]">출발 · {from.name}</li>
+        <li className="font-bold text-[#1f6fae]">{t("plan.walkStart", { name: from.name })}</li>
         {members.map((m) => {
           const closed = closures?.stops[m.id];
           return (
             <li key={m.id} className={closed ? (closed.level === "closed" ? "font-bold text-[#d64545]" : "font-bold text-[#b8620a]") : ""}>
               · {m.name}
-              {closed && ` — ${closureText(closed)}`}
+              {closed && ` — ${closure(closed)}`}
             </li>
           );
         })}
-        <li className="font-bold text-[#1f6fae]">도착 · {to.name}</li>
+        <li className="font-bold text-[#1f6fae]">{t("plan.walkEnd", { name: to.name })}</li>
       </ol>
     </li>
   );
@@ -193,6 +196,7 @@ export function WalkBox({ s, n, d, closures, actions }: { s: Stop; n: number; d:
 /** 일정 패널 맨 아래: 누를 때만 카카오 이동시간을 조회 (쿼터 절약) */
 export type KakaoState = { loading: boolean; pending: boolean; failed: boolean; apply: () => void };
 export function KakaoButton({ loading, pending, failed, apply }: KakaoState) {
+  const { t } = useI18n();
   if (!pending && !loading) return null;
   return (
     <button
@@ -201,42 +205,36 @@ export function KakaoButton({ loading, pending, failed, apply }: KakaoState) {
       disabled={loading}
       className="mt-2 w-full shrink-0 rounded-2xl border-2 border-[#4a3426] bg-[#ffd166] py-2 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] disabled:opacity-60"
     >
-      {loading ? "⏳ 카카오에서 확인하는 중…" : failed ? "🔄 일부 구간을 못 불러왔어요 · 다시 시도" : "🔄 카카오 이동시간 반영"}
+      {loading ? t("plan.kakaoLoading") : failed ? t("plan.kakaoRetry") : t("plan.kakaoApply")}
     </button>
   );
 }
 
 /** 일정 저장 (여행 일정·자세히 편집하기 공통). 카카오 조회 중에는 잠금: 순서가 바뀔 수 있고, 저장하면 조회가 중단됨 */
 export function SaveButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  const { t } = useI18n();
   return (
     <button type="button" onClick={onClick} disabled={disabled} className="shrink-0 rounded-full border-2 border-[#4a3426] bg-[#2477c9] px-3 py-1 text-xs font-extrabold text-white shadow-[2px_2px_0_#4a3426] disabled:opacity-40">
-      💾 일정 저장
+      {t("plan.save")}
     </button>
   );
 }
 
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
-/** "2027-03-01" + d → "3/2(화)" */
-export function dateLabel(start: string | undefined, d: number) {
-  if (!start) return "";
-  const [y, m, day] = start.split("-").map(Number);
-  const t = new Date(y, m - 1, day + d);
-  return `${t.getMonth() + 1}/${t.getDate()}(${WEEK[t.getDay()]})`;
-}
-
 /** Day 제목 옆: 날짜(시작 날짜를 넣었을 때), 숙소 옮기는 날 */
 export function DayBadge({ startDate, d, start, end }: { startDate?: string; d: number; start: Named | null; end: Named | null }) {
+  const { t, date } = useI18n();
   const moving = start && end && (start.lat !== end.lat || start.lng !== end.lng);
   return (
     <>
-      {startDate && <span className="ml-1 text-xs">{dateLabel(startDate, d)}</span>}
-      {moving && <span className="ml-1 rounded-full bg-[#4a3426] px-1.5 py-0.5 text-[10px] text-white">🧳 숙소 옮기는 날</span>}
+      {startDate && <span className="ml-1 text-xs">{date(startDate, d)}</span>}
+      {moving && <span className="ml-1 rounded-full bg-[#4a3426] px-1.5 py-0.5 text-[10px] whitespace-nowrap text-white">{t("plan.changeStay")}</span>}
     </>
   );
 }
 
 /** 패널 위 작은 알림: 휴무와 겹친 곳 수, 누르면 첫 그날로 */
 export function ClosureAlert({ closures, onDay }: { closures: DayClosures[] | null; onDay: (d: number) => void }) {
+  const { t } = useI18n();
   if (!closures) return null;
   const total = closures.reduce((n, c) => n + closureCount(c), 0);
   if (!total) return null;
@@ -247,7 +245,7 @@ export function ClosureAlert({ closures, onDay }: { closures: DayClosures[] | nu
       onClick={() => onDay(first)}
       className="mb-1 w-full rounded-xl border-2 border-[#d64545] bg-[#fde8e8] px-2 py-1 text-left text-xs font-bold text-[#d64545]"
     >
-      ⚠️ 휴무일과 겹친 곳이 {total}곳 있어요 · Day {first + 1} 보기
+      {t("plan.closureAlert", { n: total, day: first + 1 })}
     </button>
   );
 }
@@ -261,5 +259,6 @@ export const styleChip = (on: boolean, locked = false) =>
   }`;
 
 export function StyleLockNote() {
-  return <p className="mt-1 text-[11px] break-keep text-gray-500">🔒 ‘놓칠 수 없는 명소 루트’를 담아 여행 스타일·방법이 고정돼요</p>;
+  const { t } = useI18n();
+  return <p className="mt-1 text-[11px] break-keep text-gray-500">{t("plan.locked")}</p>;
 }
