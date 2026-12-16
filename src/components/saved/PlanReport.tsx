@@ -50,7 +50,7 @@ function ReportMap({ days, ends }: { days: DayPlan[]; ends: DayEnds[] }) {
           {d.name}
         </text>
       ))}
-      <PlanLayer days={days} ends={ends} active={null} u={u} />
+      <PlanLayer days={days} ends={ends} active={null} u={u} stopsOnly />
     </svg>
   );
 }

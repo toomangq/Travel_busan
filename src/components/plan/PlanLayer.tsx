@@ -17,6 +17,8 @@ type Props = {
   u: number;
   /** 시작 날짜 기준 휴무(일 수 있는) 방문지 id → 번호 원에 빨간 고리 */
   closedIds?: Set<string>;
+  /** 보고서: 동선을 그날 방문지끼리만 잇고(숙소 출발·복귀 선 없음) 숙소 아이콘은 작게 */
+  stopsOnly?: boolean;
 };
 
 /** "1~2박, 4박" 처럼 연속한 밤을 묶음 */
@@ -49,7 +51,8 @@ function lodgings(ends: DayEnds[]) {
 }
 
 /** 지도 위 날짜별 동선(직선, 날마다 다른 색)과 방문 순서 번호 */
-export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
+export default function PlanLayer({ days, ends, active, u, closedIds, stopsOnly }: Props) {
+  const k = stopsOnly ? 0.65 : 1; // 숙소 아이콘 배율
   // 고른 날을 맨 위에 그림
   const order = days.map((_, d) => d).sort((a, b) => Number(a === active) - Number(b === active));
   return (
@@ -58,13 +61,13 @@ export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
       {days.length > 0 &&
         lodgings(ends).map(({ o, label }) => (
           <g key={o.id}>
-            <circle cx={o.x} cy={o.y} r={15 * u} fill="#fffaf0" stroke="#4a3426" strokeWidth={3 * u} />
-            <text x={o.x} y={o.y} dy="0.36em" textAnchor="middle" fontSize={16 * u}>
+            <circle cx={o.x} cy={o.y} r={15 * k * u} fill="#fffaf0" stroke="#4a3426" strokeWidth={3 * k * u} />
+            <text x={o.x} y={o.y} dy="0.36em" textAnchor="middle" fontSize={16 * k * u}>
               🏨
             </text>
             <text
               x={o.x}
-              y={o.y - 22 * u}
+              y={o.y - (15 * k + 7) * u}
               textAnchor="middle"
               fontSize={12 * u}
               fontWeight={800}
@@ -86,7 +89,7 @@ export default function PlanLayer({ days, ends, active, u, closedIds }: Props) {
           const pts = s.walk!.path.map(([x, y]) => ({ x, y }));
           return s.walk!.reversed ? pts.reverse() : pts;
         };
-        const path = [...(start ? [start] : []), ...day.stops.flatMap((s) => (s.walk ? walkPts(s) : [s])), ...(end ? [end] : [])];
+        const path = [...(start && !stopsOnly ? [start] : []), ...day.stops.flatMap((s) => (s.walk ? walkPts(s) : [s])), ...(end && !stopsOnly ? [end] : [])];
         return (
           <g key={d} opacity={active === null || active === d ? 1 : 0.3}>
             {path.length > 1 && (
