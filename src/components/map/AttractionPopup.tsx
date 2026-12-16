@@ -8,6 +8,7 @@ import { useBucket } from "../bucket/BucketContext";
 import { useRouteSelection } from "@/components/routes/useRouteSelection";
 import { BUCKET_MAX } from "@/lib/bucketStorage";
 import { FEATURED_COLOR } from "./AttractionLayer";
+import NearbyFood from "./NearbyFood";
 
 type Props = {
   attraction: LocalAttraction;
@@ -170,6 +171,8 @@ export default function AttractionPopup({ attraction: a, onClose }: Props) {
         </a>
       )}
       {a.approximate && <p className="mt-2 text-xs opacity-60">{t("card.approximate")}</p>}
+
+      {a.lat != null && a.lng != null && <NearbyFood lat={a.lat} lng={a.lng} />}
 
       <div className="pointer-events-none sticky -bottom-4 z-10 mt-2 flex items-center justify-end gap-2 max-[480px]:-bottom-3.5">
         {/* 화면 읽기 프로그램이 읽도록 자리는 항상 둠 */}

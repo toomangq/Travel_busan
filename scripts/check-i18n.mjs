@@ -58,7 +58,7 @@ else {
 
 // ── 컴포넌트에 직접 쓴 한국어 ──────────────────────────
 // 화면 글자는 t("키")로 써야 함. 일부러 둔 한국어만 파일별로 허용
-const ALLOWED = { "AttractionPopup.tsx": ["한국어"], "SubwayLayer.tsx": ["월내"], "MapDecorations.tsx": Object.keys(source.bridges), "AttractionSearch.tsx": ["[구군]"], "PlaceResults.tsx": ["^부산광역시", "(부산|"] };
+const ALLOWED = { "AttractionPopup.tsx": ["한국어"], "NearbyFood.tsx": ["한국어"],"SubwayLayer.tsx": ["월내"], "MapDecorations.tsx": Object.keys(source.bridges), "AttractionSearch.tsx": ["[구군]"], "PlaceResults.tsx": ["^부산광역시", "(부산|"] };
 for (const dir of ["src/components", "src/app"])
   for (const f of fs.readdirSync(path.join(ROOT, dir), { recursive: true })) {
     if (!f.endsWith(".tsx")) continue;

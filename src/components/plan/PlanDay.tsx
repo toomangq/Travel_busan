@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { DAY_LIMIT, entryOf, exitOf, type DayPlan, type Intensity, type Leg, type Point, type Stop, type TravelMode } from "@/lib/itinerary";
 import { closureCount, type DayClosures } from "@/lib/planClosures";
 import type { Origin } from "@/lib/planData";
+import { PlanFood } from "../map/NearbyFood";
 import { dayColor } from "./PlanLayer";
 
 /**
@@ -137,6 +138,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
                 <span className="shrink-0 text-xs opacity-60">{duration(s.stay)}</span>
                 {stopActions?.(s, i)}
               </li>
+              <PlanFood id={s.id} lat={s.lat} lng={s.lng} />
             </div>
           );
         })}

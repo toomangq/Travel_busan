@@ -13,6 +13,8 @@ import AttractionLayer, { MARKER_U } from "./AttractionLayer";
 import AttractionPopup from "./AttractionPopup";
 import PlaceLayer, { type PlacedPlace } from "./PlaceLayer";
 import PlacePopup from "./PlacePopup";
+import FoodLayer, { useBucketFood, type FoodAnchor, type PlacedFood } from "./FoodLayer";
+import { FoodPopup } from "./NearbyFood";
 import PlanLayer from "../plan/PlanLayer";
 import PlanPanel, { type PlanSettings } from "../plan/PlanPanel";
 import { planTrip, type DayPlan, type LegFn, type Stop, type TravelMode } from "@/lib/itinerary";
@@ -76,6 +78,15 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     [bucketItems],
   );
   const openPlace = places.find((p) => p.id === placeId) ?? null;
+  // 담은 곳 주위 500m 맛집 마커. 누르면 작은 카드 (그곳을 버킷에서 빼면 마커와 함께 사라짐)
+  const foodAnchors = useMemo<FoodAnchor[]>(
+    () => [...attractions.filter((a) => bucketOrder.has(a.id)), ...places],
+    [attractions, bucketOrder, places],
+  );
+  const foods = useBucketFood(foodAnchors);
+  const [foodId, setFoodId] = useState<number | null>(null);
+  const openFood = foods.find((f) => f.id === foodId) ?? null;
+  const closeFood = useCallback(() => setFoodId(null), []);
   // 모아보기 중에 버킷리스트가 비면 빈 지도가 남지 않게 전체 지도로
   if (viewMode === "bucket" && bucketItems.length === 0) setViewMode("all");
   /** 추천 루트: 체크한 루트는 지도에 경로선(새로고침해도 유지), routeId 는 카드가 열린 루트 */
@@ -142,7 +153,8 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   /** 지도 빈 곳을 누르면 열린 카드(명소·장소·루트)를 닫음. 열린 카드가 없고 일정이 열려 있으면 시트 접기·펼치기(모바일만, 두 번 탭 확대는 제외) */
   const onMapClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (wasDrag() || (e.target as Element).closest("[data-marker]")) return;
-    if (selected || openPlace || (openRoute && !planOpen)) {
+    if (selected || openPlace || openFood || (openRoute && !planOpen)) {
+      setFoodId(null);
       setSelected(null);
       setPlaceId(null);
       setRouteId(null);
@@ -232,7 +244,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   // 모바일: 화면(일정 창·편집 화면·접기·Day·명소 카드)이 바뀔 때마다 다시 그리게 함
   useEffect(() => {
     if (window.innerWidth < 640) repaint();
-  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, routeId, checkedRoutes, kakao.loading, plan.days]);
+  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, foodId, routeId, checkedRoutes, kakao.loading, plan.days]);
 
   const u = cam.u;
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환
@@ -247,6 +259,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     setRouteId(null);
     setSelected(null);
     setPlaceId(null);
+    setFoodId(null);
     setViewMode("bucket");
     fitTo(pts);
   };
@@ -256,6 +269,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     setRouteId(null);
     setSelected(null);
     setPlaceId(null);
+    setFoodId(null);
     setPlanDay(null);
     setViewMode("bucket");
     setPlanOpen(true);
@@ -315,6 +329,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     setRouteNotice(null);
     setSelected(null);
     setPlaceId(null);
+    setFoodId(null);
     setPlanDay(null);
     setViewMode("bucket");
     setPlanCollapsed(false);
@@ -333,6 +348,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     setRouteId(null);
     setSelected(null);
     setPlaceId(null);
+    setFoodId(null);
     setViewMode("all");
   };
 
@@ -341,6 +357,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     if (planOpen) return;
     setSelected(null);
     setPlaceId(null);
+    setFoodId(null);
     setRouteId(r.id);
     // 경로선이 없는 루트는 경유 명소 전체가 보이게
     const stops = new Set(r.stops);
@@ -385,7 +402,16 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     flyTo(x - (left / 2) * nu, y, nu);
   };
 
+  const selectFood = (f: PlacedFood) => {
+    setRouteId(null);
+    setSelected(null);
+    setPlaceId(null);
+    setFoodId(f.id);
+    if (planOpen) setPlanCollapsed(true);
+  };
+
   const selectPlace = (p: PlacedPlace) => {
+    setFoodId(null);
     setRouteId(null);
     setSelected(null);
     setPlaceId(p.id);
@@ -393,6 +419,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   };
 
   const select = (a: Attraction) => {
+    setFoodId(null);
     setRouteId(null);
     setPlaceId(null);
     setSelected(a);
@@ -603,6 +630,9 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
 
         <SkyDecorations />
 
+        {/* 담은 곳 주위 맛집. 명소 마커를 가리지 않게 그 아래에 그림 */}
+        <FoodLayer foods={foods} u={u} selectedId={foodId} onSelect={selectFood} wasDrag={wasDrag} />
+
         <AttractionLayer
           attractions={shown}
           alwaysShow={viewMode === "bucket"}
@@ -801,6 +831,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
           onClose={() => setSaving(null)}
         />
       )}
+      {openFood && <FoodPopup key={openFood.id} food={openFood} onClose={closeFood} />}
       {openPlace && (
         <PlacePopup
           key={openPlace.id}

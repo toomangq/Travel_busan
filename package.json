@@ -18,6 +18,7 @@
     "check:plan-edit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-plan-edit.mjs",
     "check:saved-plans": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-saved-plans.mjs",
     "check:leg-times": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-leg-times.mjs",
+    "data:food": "node --env-file=.env.local scripts/food/build.mjs",
     "data:holidays": "node scripts/holidays/build-holidays.mjs",
     "data:galmetgil": "node scripts/galmetgil/build.mjs",
     "check:closures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-closures.mjs",
