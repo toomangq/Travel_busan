@@ -15,6 +15,7 @@ import type { SavedPlan } from "@/lib/savedPlans";
 import type { Place } from "@/types/place";
 import { LegRow, WalkBox, closureText, dateLabel, duration } from "../plan/PlanDay";
 import PlanLayer, { dayColor, type DayEnds } from "../plan/PlanLayer";
+import A4Preview, { A4_BODY_W } from "./A4Preview";
 import { useEscape } from "./useEscape";
 
 const BY_ID = new Map(ATTRACTIONS.map((a) => [a.id, a]));
@@ -23,8 +24,8 @@ const LEG = kakaoLegFn(new Map());
 const WEEKEND_LEG = kakaoLegFn(new Map(), CAR_WEEKEND_FACTOR);
 
 /** 전체 동선 지도 (움직이지 않는 그림). 방문지·숙소가 모두 들어오게 맞춤 */
-function ReportMap({ days, ends }: { days: DayPlan[]; ends: DayEnds[] }) {
-  const [width] = useState(() => Math.min(window.innerWidth - 40, 700));
+function ReportMap({ days, ends, fixedWidth }: { days: DayPlan[]; ends: DayEnds[]; fixedWidth?: number }) {
+  const [width] = useState(() => fixedWidth ?? Math.min(window.innerWidth - 40, 700));
   const pts = [
     ...days.flatMap((d) => d.stops.flatMap((s) => (s.walk ? s.walk.path.map(([x, y]) => ({ x, y })) : [s]))),
     ...ends.flatMap((e) => [e.start, e.end].filter((o) => o !== null)),
@@ -123,7 +124,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 /** 저장한 일정 보고서 (읽기 전용, 전체 화면). 고치려면 '다시 일정 수정하기' */
 export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPlan; onEdit: () => void; onClose: () => void }) {
-  useEscape(onClose);
+  const [a4, setA4] = useState(false);
+  useEscape(onClose, !a4);
   const { plan, items, routes } = saved;
   const { days, ends, closures, missing } = useMemo(() => {
     const walks = routes.checked.flatMap((id) => ROUTE_BY_ID.get(id) ?? []).filter((r) => r.group === "walking");
@@ -140,6 +142,15 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
   const nights = [...new Set((n > 1 ? plan.anchors.slice(1, n) : plan.anchors).filter(Boolean))];
   const period = n > 1 ? `${n - 1}박 ${n}일` : "당일";
   const closedTotal = (closures ?? []).reduce((t, c) => t + closureCount(c), 0);
+
+  const facts: [string, string][] = [
+    ["기간", period],
+    ["날짜", plan.startDate ? `${plan.startDate.slice(0, 4)}년 ${dateLabel(plan.startDate, 0)}${n > 1 ? ` ~ ${dateLabel(plan.startDate, n - 1)}` : ""}` : "정하지 않음"],
+    ["여행 스타일", DAY_LIMIT[plan.intensity].label],
+    ["이동 방법", plan.mode === "car" ? "자동차" : "대중교통"],
+    [n > 1 ? "숙소 위치" : "출발·도착", nights.length ? nights.join(", ") : "정하지 않음"],
+    ["방문지", `${sum((d) => d.stops.length)}곳`],
+  ];
 
   const editButton = (
     <button type="button" onClick={onEdit} className="shrink-0 rounded-full border-2 border-[#4a3426] bg-[#ffd166] px-3 py-1.5 text-xs font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px">
@@ -162,16 +173,16 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
             <p className="text-xs font-extrabold tracking-wider text-[#2477c9]">부산 여행 일정 제안서</p>
             <h2 className="mt-1 text-2xl font-extrabold break-words sm:text-3xl">{saved.name}</h2>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
-              <Fact label="기간" value={period} />
-              <Fact label="날짜" value={plan.startDate ? `${plan.startDate.slice(0, 4)}년 ${dateLabel(plan.startDate, 0)}${n > 1 ? ` ~ ${dateLabel(plan.startDate, n - 1)}` : ""}` : "정하지 않음"} />
-              <Fact label="여행 스타일" value={DAY_LIMIT[plan.intensity].label} />
-              <Fact label="이동 방법" value={plan.mode === "car" ? "자동차" : "대중교통"} />
-              <Fact label={n > 1 ? "숙소 위치" : "출발·도착"} value={nights.length ? nights.join(", ") : "정하지 않음"} />
-              <Fact label="방문지" value={`${sum((d) => d.stops.length)}곳`} />
+              {facts.map(([label, value]) => (
+                <Fact key={label} label={label} value={value} />
+              ))}
             </dl>
             <div className="mt-3">
               <ReportMap days={days} ends={ends} />
             </div>
+            <button type="button" onClick={() => setA4(true)} className="mt-3 w-full rounded-2xl border-2 border-[#4a3426] bg-white py-2.5 text-sm font-extrabold shadow-[2px_2px_0_#4a3426] active:translate-y-px">
+              📄 A4로 미리보기 · PDF 저장
+            </button>
             {missing > 0 && (
               <p className="mt-3 rounded-xl bg-[#fff3e2] px-3 py-2 text-xs font-bold text-[#b8620a]">저장한 뒤 앱에서 없어진 {missing}곳은 빼고 보여 드려요.</p>
             )}
@@ -237,6 +248,20 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
           </footer>
         </article>
       </div>
+      {a4 && (
+        <A4Preview
+          name={saved.name}
+          facts={facts}
+          map={<ReportMap days={days} ends={ends} fixedWidth={A4_BODY_W} />}
+          days={days}
+          ends={ends}
+          closures={closures}
+          places={places}
+          startDate={plan.startDate}
+          mode={plan.mode}
+          onClose={() => setA4(false)}
+        />
+      )}
     </div>,
     document.body,
   );
