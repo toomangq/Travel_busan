@@ -245,10 +245,11 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   useEffect(() => {
     if (window.innerWidth < 640) repaint();
   }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, checkedRoutes, kakao.loading, plan.days]);
-  // 카드(명소·장소·맛집·루트)만 열고 닫을 때는 투명도를 건드리지 않는 가벼운 방식으로 (전체가 깜빡이지 않게)
+  // 카드(명소·장소·맛집·루트)는 열 때만, 투명도를 건드리지 않는 가벼운 방식으로 다시 그림 (닫을 때는 안 함: 전체가 깜빡이지 않게)
+  const cardOpen = selected !== null || placeId !== null || foodId !== null || routeId !== null;
   useEffect(() => {
-    if (window.innerWidth < 640) repaint(true);
-  }, [repaint, selected, placeId, foodId, routeId]);
+    if (cardOpen && window.innerWidth < 640) repaint(true);
+  }, [repaint, cardOpen, selected, placeId, foodId, routeId]);
 
   const u = cam.u;
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환
