@@ -21,6 +21,10 @@ export type Food = {
   hours: string;
   menu: string;
   image: string;
+  /** 카카오맵 리뷰 순위 (public/data/food/rank.json). 로드할 때 붙임 */
+  rank: number;
+  reviews: number;
+  score: number;
 };
 
 export const MAX_KM = 0.5;
@@ -31,14 +35,36 @@ export const CAT_STYLE = {
 } as const;
 
 // 언어마다 한 번만 받음. 실패하면 지워서 다음에 카드를 열 때 다시 시도
+// 순위표(rank.json)에 있는 가게만 남김: 카카오맵 리뷰 수 많은 순, 평점 3.0 이상 (사용자 결정)
+// 근처 맛집·일정·보고서·지도 마커가 모두 이 함수를 거치므로 여기서 한 번만 거름
+type RankFile = { ranked: Record<string, [number, number, number]> };
 const cache = new Map<Lang, Promise<Food[]>>();
+let rankCache: Promise<RankFile> | undefined;
+function loadRank() {
+  if (!rankCache) {
+    rankCache = fetch("/data/food/rank.json").then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json() as Promise<RankFile>;
+    });
+    rankCache.catch(() => (rankCache = undefined));
+  }
+  return rankCache;
+}
 export function loadFood(lang: Lang) {
   let p = cache.get(lang);
   if (!p) {
-    p = fetch(`/data/food/${lang}.json`).then((r) => {
-      if (!r.ok) throw new Error(String(r.status));
-      return r.json() as Promise<Food[]>;
-    });
+    p = Promise.all([
+      fetch(`/data/food/${lang}.json`).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json() as Promise<Omit<Food, "rank" | "reviews" | "score">[]>;
+      }),
+      loadRank(),
+    ]).then(([all, { ranked }]) =>
+      all.flatMap((f) => {
+        const r = ranked[f.id];
+        return r ? [{ ...f, rank: r[0], reviews: r[1], score: r[2] }] : [];
+      }),
+    );
     p.catch(() => cache.delete(lang));
     cache.set(lang, p);
   }
