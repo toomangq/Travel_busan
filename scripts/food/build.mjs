@@ -20,6 +20,34 @@ const OVERRIDES = {
   1815: "cafe", // 칙투칙
 };
 
+// 대표 메뉴에 섞인 가격(￦·원·KRW·ウォン·韩元·시가 등)은 쓰지 않기로 해서 메뉴 이름만 남김 (사용자 결정)
+const PRICE = [
+  /\s*[（(][^()（）]{0,6}?\s*(?:[￦₩]\s*(?:\d{1,3}(?:,\d{3})+|\d+)|(?:\d{1,3}(?:,\d{3})+|\d+)\s*(?:원|ウォン|韩元|韓元))\s*[)）]/g,
+  /[￦₩]\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\s*[-~/]\s*(?:\d{1,3}(?:,\d{3})+|\d+))*/g,
+  /(?:각\s*)?(?:[小中大]\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\s*원(?:\s*(?:부터|~|이상))?/g,
+  /\s시가(?![가-힣])|시가\s*$/g,
+  /(?:KRW|[Ww]on)\s*(?:\d{1,3}(?:,\d{3})+|\d+)|(?:\d{1,3}(?:,\d{3})+|\d+)\s*(?:KRW|[Ww]on\b)/g,
+  /\s*[(（]\s*market price\s*[)）]|\s*market price\b/gi,
+  /(?:各\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\s*(?:ウォン|韩元|韓元|韓圜)/g,
+  /\s*[(（]\s*(?:時価|时价|時價)\s*[)）]/g,
+];
+function stripPrice(menu) {
+  const out = [];
+  for (const line of menu.split("\n")) {
+    let n = line;
+    for (const p of PRICE) n = n.replace(p, "");
+    if (n !== line) {
+      n = n.replace(/\s*\/\s*(?=[,/、，]|$)/g, "").replace(/\s*[,/]\s*(?=[,/])/g, "");
+      n = n.replace(/^[\s,/、，]+|[\s,/、，]+$/g, "").replace(/[:：]?\s*小\s*\/\s*中\s*\/\s*大/g, "");
+      n = n.replace(/\s*\+\s*$|各\s*(?=[,、，]|$)/g, "").replace(/\s+([,、，])/g, "$1");
+      n = n.replace(/([,、，])\s*(?=[,、，]|$)/g, "").replace(/[\s:：]+$/, "").replace(/[ \t]{2,}/g, " ").trim();
+      if (!n || n.includes("콜키지") || /^[-\s]*(국밥류.*추가|.*주문 시.*추가)$/.test(n)) continue;
+    }
+    out.push(n);
+  }
+  return out.join("\n");
+}
+
 // 폴더를 인자로 주면 API 대신 그 안의 food-<Kr|En|…>.json (응답의 item 배열)로 만듦
 const from = process.argv[2];
 let key = process.env.TOURAPI_KEY?.trim();
@@ -73,7 +101,7 @@ for (const [lang, items] of Object.entries(raw)) {
       ...(lang !== "ko" && { koName, koAddress: clean(ko.ADDR1) }),
       phone: clean(ko.CNTCT_TEL),
       hours: pick("USAGE_DAY_WEEK_AND_TIME"),
-      menu: pick("RPRSNTV_MENU"),
+      menu: stripPrice(pick("RPRSNTV_MENU")),
       image: clean(ko.MAIN_IMG_THUMB),
     };
   });
