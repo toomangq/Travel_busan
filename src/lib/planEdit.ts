@@ -84,7 +84,7 @@ function reorder(plan: EditedPlan, dayIdx: Iterable<number>, { stops, anchorOf, 
  */
 export function setAnchor(plan: EditedPlan, k: number, id: string, ctx: Ctx): EditedPlan {
   const n = plan.days.length;
-  if (k < 0 || k > n) return plan;
+  if (k < 0 || k > n || plan.anchors[k] === id) return plan;
   const anchors = [...plan.anchors];
   const old = anchors[k];
   anchors[k] = id;
@@ -140,13 +140,15 @@ export function removeDay(plan: EditedPlan, d: number, ctx: Ctx): EditedPlan {
 /** 여행 Style·방법 바꾸기: 날짜 배정은 그대로, 모든 날 순서를 다시 짬. stops 는 새 Style 기준 toStops 결과 */
 export function setStyle(plan: EditedPlan, change: { intensity?: Intensity; mode?: TravelMode }, ctx: Ctx): EditedPlan {
   const next = { ...plan, ...change };
+  if (next.intensity === plan.intensity && next.mode === plan.mode) return plan; // 이미 고른 값: ▲▼로 정한 순서를 지킴
   return reorder(next, next.days.keys(), ctx);
 }
 
-/** 가장 많이 묵은 숙소의 구·군 id (없으면 "") */
+/** 가장 많이 묵은 숙소의 구·군 id (없으면 ""). 첫날 출발·마지막 날 도착은 묵은 곳이 아니라서, 밤 숙소가 없을 때만 봄 */
 export function mainAnchor(plan: EditedPlan): string {
+  const nights = plan.anchors.slice(1, -1).filter(Boolean);
   const count = new Map<string, number>();
-  plan.anchors.forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
+  (nights.length ? nights : plan.anchors).forEach((id) => id && count.set(id, (count.get(id) ?? 0) + 1));
   return [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
 }
 
@@ -166,7 +168,8 @@ export function parsePlan(raw: unknown, isAnchor: (id: string) => boolean = () =
   if (!p || p.v !== 1 || !isIntensity(p.intensity) || (p.mode !== "transit" && p.mode !== "car")) return null;
   if (!Array.isArray(p.days) || !p.days.length || !p.days.every(isStrings)) return null;
   if (!isStrings(p.anchors) || p.anchors.length !== p.days.length + 1) return null;
-  if (p.startDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(p.startDate)) return null;
+  // 날짜만 이상하면 날짜만 버림 (일정까지 잃지 않게)
+  const startDate = typeof p.startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.startDate) ? p.startDate : undefined;
   const seen = new Set<string>();
   const days = p.days.map((d) => d.filter((id) => !seen.has(id) && !!seen.add(id)));
   return {
@@ -175,7 +178,7 @@ export function parsePlan(raw: unknown, isAnchor: (id: string) => boolean = () =
     mode: p.mode,
     days,
     anchors: p.anchors.map((a) => (a && isAnchor(a) ? a : "")),
-    ...(p.startDate ? { startDate: p.startDate } : {}),
+    ...(startDate ? { startDate } : {}),
     ...(typeof p.savedId === "string" && p.savedId ? { savedId: p.savedId } : {}),
     createdAt: typeof p.createdAt === "number" ? p.createdAt : 0,
   };

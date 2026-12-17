@@ -78,6 +78,8 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     [bucketItems],
   );
   const openPlace = places.find((p) => p.id === placeId) ?? null;
+  // 버킷에서 빠져 카드가 사라졌으면 id 도 지움 (나중에 다시 담을 때 카드가 저절로 열리지 않게)
+  if (placeId !== null && !openPlace) setPlaceId(null);
   // 담은 곳 주위 500m 맛집 마커. 누르면 작은 카드 (그곳을 버킷에서 빼면 마커와 함께 사라짐)
   const foodAnchors = useMemo<FoodAnchor[]>(
     () => [...attractions.filter((a) => bucketOrder.has(a.id)), ...places],
@@ -86,6 +88,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   const foods = useBucketFood(foodAnchors);
   const [foodId, setFoodId] = useState<number | null>(null);
   const openFood = foods.find((f) => f.id === foodId) ?? null;
+  if (foodId !== null && !openFood) setFoodId(null);
   const closeFood = useCallback(() => setFoodId(null), []);
   // 모아보기 중에 버킷리스트가 비면 빈 지도가 남지 않게 전체 지도로
   if (viewMode === "bucket" && bucketItems.length === 0) setViewMode("all");
@@ -198,13 +201,15 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     [plan.days, plan.edited?.startDate],
   );
   // 버킷과 맞춘 결과(빠진 곳 제거)를 저장해 둠: 뺐다가 다시 담은 곳은 원래 날이 아니라 "아직 안 넣은 곳"으로
+  // 명소 루트가 고정한 Style·방법(plan.edited 에 들어 있음)은 저장하지 않음: 루트를 풀면 원래 고른 값과 순서로
+  const editedSynced = plan.edited && edited ? syncWithBucket(edited, plan.stops).plan : null;
   useEffect(() => {
     // 다른 탭이 편집 일정을 바꿨으면 덮어쓰지 않음 (아래 storage 이벤트로 곧 그 일정을 불러옴)
-    if (plan.edited && plan.edited !== edited && loadPlanRaw() === planRaw.current) {
-      savePlan(plan.edited);
-      planRaw.current = loadPlanRaw();
-    }
-  }, [plan.edited, edited]);
+    if (!editedSynced || editedSynced === edited || loadPlanRaw() !== planRaw.current) return;
+    savePlan(editedSynced);
+    planRaw.current = loadPlanRaw();
+    setEdited(editedSynced);
+  }, [editedSynced, edited]);
   // 다른 탭에서 편집 일정이 바뀌면(저장한 일정 다시 수정하기 등) 이 탭도 그 일정으로
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -217,6 +222,10 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+  const editedNow = useRef(edited);
+  useEffect(() => {
+    editedNow.current = edited;
+  }, [edited]);
   const updateEdited = (p: EditedPlan | null) => {
     setEdited(p);
     savePlan(p);
@@ -252,6 +261,8 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   }, [repaint, cardOpen, selected, placeId, foodId, routeId]);
 
   const u = cam.u;
+  // 역 번호가 사라질 만큼 축소하면 말풍선도 지움 (다시 확대했을 때 엉뚱한 곳에 남지 않게)
+  if (station && u >= STATION_LABEL_U) setStation(null);
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환
   /** 축소 상태 기준 굵기(지도 단위)와, 확대했을 때 화면에서의 최대 굵기(px) 중 작은 값 */
   const px = (base: number, maxPx: number) => Math.min(base, maxPx * u);
@@ -318,7 +329,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   const editSaved = (s: SavedPlan) => {
     const key = (p: EditedPlan) => JSON.stringify([p.intensity, p.mode, p.days, p.anchors, p.startDate ?? ""]);
     const ids = (list: string[]) => [...list].sort().join();
-    const current = edited ?? loadPlan();
+    const current = plan.edited ?? edited ?? loadPlan();
     const same =
       (!bucketItems.length || ids(bucketItems.map((b) => b.id)) === ids(s.items.map((b) => b.id))) &&
       (!checkedRoutes.size || ids([...checkedRoutes]) === ids(s.routes.checked)) &&
@@ -375,7 +386,7 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   const toggleRoute = (id: string, on: boolean) => {
     const blocked = on ? blockedReason(checkedRoutes, id, ROUTE_BY_ID) : null;
     if (blocked) {
-      setRouteNotice({ routeId: id, text: blocked, key: Date.now(), warn: true });
+      setRouteNotice({ routeId: id, text: t(blocked), key: Date.now(), warn: true });
       return;
     }
     const res = toggleRouteSelection(id, on);
@@ -392,11 +403,15 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
     }
   };
 
-  /** 버킷리스트 전체 비우기: 루트 체크를 모두 풀고 루트 카드도 닫음 */
+  /** 버킷리스트 전체 비우기: 루트 체크를 모두 풀고 루트 카드도 닫음. 편집하던 일정도 지움 (사용자 결정, 저장한 일정은 남음) */
   const clearRoutes = () => {
     resetRoutes();
     setRouteNotice(null);
     setRouteId(null);
+    updateEdited(null);
+    setAutoSavedId(null);
+    setEditing(false);
+    setPlanDay(null);
   };
 
   /** 카드를 연 곳으로 이동. 일정이 열려 있으면 모바일은 시트를 접고, 넓은 화면은 일정 패널·카드 오른쪽에 보이게 */
@@ -451,7 +466,8 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
         />
       </div>
     </header>
-    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} data-plan-open={planOpen || undefined} className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#7cc8ec]">
+    {/* overflow-clip: hidden 은 화면 밖 마커에 초점이 가면(Tab) 브라우저가 이 상자를 스크롤해 버튼·카드까지 밀려남 */}
+    <div ref={containerRef} data-sheet-up={(planOpen && !planCollapsed) || undefined} data-plan-open={planOpen || undefined} className="relative min-h-0 w-full flex-1 overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#7cc8ec]">
       {/* 그림판: 화면보다 넓게 그려 두고, 움직이는 동안에는 이 div만 CSS transform으로 밀고 늘림 (useMapViewport) */}
       {/* 모바일에서는 항상 떠 있는 큰 레이어를 만들지 않음: 지도 조각이 일정 시트 위에 덮여 그려지는 문제 */}
       <div ref={stageRef} data-stage className="absolute origin-center sm:will-change-transform" style={stageStyle}>
@@ -716,6 +732,12 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
         onOpenChange={(open) => {
           setRoutePanelOpen(open);
           setRouteNotice(null);
+          if (!open) return;
+          // 목록과 카드는 같은 자리라 겹치지 않게
+          setSelected(null);
+          setPlaceId(null);
+          setFoodId(null);
+          setRouteId(null);
         }}
       />
       {openRoute && !planOpen && (
@@ -822,8 +844,12 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
           snapshot={saving}
           onSaved={(id) => {
             // 고친 일정이면 저장본과 이어 둠 (다음 저장 때 덮어쓰기를 고를 수 있게). 자동 일정은 그대로 자동 화면에 남음
-            if (plan.edited) updateEdited({ ...plan.edited, savedId: id });
-            else setAutoSavedId(id);
+            // 저장하는 동안 더 고쳤을 수 있으므로 저장을 누른 때가 아니라 지금 일정에 붙임
+            const now = editedNow.current;
+            if (now) {
+              // 그 사이 다른 일정을 열었으면 잇지 않음
+              if (now.createdAt === saving.plan.createdAt) updateEdited({ ...now, savedId: id });
+            } else setAutoSavedId(id);
           }}
           onOpenReport={(id) => {
             setSaving(null);

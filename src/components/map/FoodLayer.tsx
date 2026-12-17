@@ -18,6 +18,7 @@ export function useBucketFood(anchors: FoodAnchor[]): PlacedFood[] {
   const { lang } = useI18n();
   const [all, setAll] = useState<Food[] | null>(null);
   const need = anchors.length > 0; // 담은 곳이 없으면 데이터도 받지 않음
+  const retry = all ? null : anchors; // 못 받았으면 담은 곳이 바뀔 때 다시 시도
   useEffect(() => {
     if (!need) return;
     let alive = true;
@@ -28,7 +29,7 @@ export function useBucketFood(anchors: FoodAnchor[]): PlacedFood[] {
     return () => {
       alive = false;
     };
-  }, [lang, need]);
+  }, [lang, need, retry]);
 
   return useMemo(() => {
     const out = new Map<number, { food: PlacedFood; km: number }>();

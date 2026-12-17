@@ -25,6 +25,8 @@ type Rule = {
   /** 설·추석: eve = 전날+당일, day = 당일, all = 연휴 3일 */
   lunar?: "eve" | "day" | "all";
   publicHolidays: boolean;
+  /** 법정공휴일 휴무지만 여는 날 (예: "단, 3·1절과 광복절은 개관") */
+  openHolidays: string[];
   /** 시설 일부만 휴무 (예: 공원은 무휴, 케이블카만 월요일) → maybe */
   partial: boolean;
   alwaysOpen: boolean;
@@ -43,7 +45,10 @@ export function parseClosed(text: string): Rule {
   const hit = parseCache.get(text);
   if (hit) return hit;
   const t = text.replace(/\s+/g, " ");
-  const rule: Rule = { weekly: [], monthly: [], newYear: /1월\s*1일/.test(t), publicHolidays: /법정\s*공휴일/.test(t), partial: false, alwaysOpen: false };
+  // 괄호 안의 "월요일이 법정공휴일이면 다음 날"은 공휴일마다 쉰다는 뜻이 아님
+  const outside = t.replace(/\([^)]*\)/g, "");
+  const exception = t.match(/단,? ([^)]*)[은는] 개관/)?.[1] ?? "";
+  const rule: Rule = { weekly: [], monthly: [], newYear: /1월\s*1일/.test(t), publicHolidays: /법정\s*공휴일/.test(outside), openHolidays: [/3·1절|삼일절/.test(exception) && "삼일절", /광복절/.test(exception) && "광복절"].filter((x) => x !== false), partial: false, alwaysOpen: false };
   // 매주 월요일~목요일 / 매주 토요일, 일요일 / 매주 월요일
   for (const m of t.matchAll(/매주 ([월화수목금토일]요일(?:\s*[~,·]\s*[월화수목금토일]요일)*)/g)) {
     const range = m[1].match(/([월화수목금토일])요일\s*~\s*([월화수목금토일])요일/);
@@ -60,9 +65,10 @@ export function parseClosed(text: string): Rule {
   }
   if (/공휴일/.test(t) && /다음\s*(날|평일)/.test(t)) rule.onHoliday = "next";
   else if (/공휴일인 경우 정상/.test(t)) rule.onHoliday = "open";
-  if (/명절/.test(t) || /(설|추석)[^/]*연휴/.test(t)) rule.lunar = "all";
-  else if (/전날/.test(t) && /(설|추석)/.test(t)) rule.lunar = "eve";
-  else if (/(설|추석)/.test(t)) rule.lunar = "day";
+  // (?<!시)설: "시설별 상이"를 설날로 읽지 않게
+  if (/명절/.test(t) || /((?<!시)설|추석)[^/]*연휴/.test(t)) rule.lunar = "all";
+  else if (/전날/.test(t) && /((?<!시)설|추석)/.test(t)) rule.lunar = "eve";
+  else if (/((?<!시)설|추석)/.test(t)) rule.lunar = "day";
   // "연중무휴※ … 매주 월요일 휴무", "- 공원 : 연중무휴- 케이블카 : 매주 월요일" → 일부 시설만
   rule.alwaysOpen = /연중무휴/.test(t);
   rule.partial = rule.alwaysOpen && (rule.weekly.length > 0 || rule.monthly.length > 0);
@@ -102,7 +108,7 @@ export function closureOn(info: { closed?: string; category?: string }, date: st
       }
     }
     if (rule.newYear && date.endsWith("-01-01")) return { level: "closed", reason: "1월 1일 휴무", code: { kind: "newYear" } };
-    if (rule.publicHolidays && holiday) return { level: "closed", reason: `공휴일(${holiday}) 휴무`, code: { kind: "holiday", holiday } };
+    if (rule.publicHolidays && holiday && !rule.openHolidays.includes(holiday)) return { level: "closed", reason: `공휴일(${holiday}) 휴무`, code: { kind: "holiday", holiday } };
     if (lunarName && rule.lunar) {
       // 연휴 몇째 날인지 (0 전날, 1 당일, 2 다음날)
       const tag = `${lunarName} 연휴`;

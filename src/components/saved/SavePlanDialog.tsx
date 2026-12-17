@@ -7,7 +7,7 @@ import type { MessageKey } from "@/i18n/messages/ko";
 import { NAME_MAX, SAVED_MAX, defaultName, type PlanSnapshot } from "@/lib/savedPlans";
 import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
-import { useSavedPlans } from "./useSavedPlans";
+import { newPlanId, useSavedPlans } from "./useSavedPlans";
 
 type Props = {
   snapshot: PlanSnapshot;
@@ -31,7 +31,12 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
     const base = n > 1 ? t("saved.defaultName", { nights: n - 1, days: n }) : t("saved.defaultDayTrip");
     return defaultName(n, list.map((s) => s.name), base);
   };
-  const [name, setName] = useState(() => existing?.name ?? suggested());
+  // 직접 고치기 전에는 목록이 늦게 와도 맞는 이름이 나오게
+  const [typed, setTyped] = useState<string | null>(null);
+  const name = typed ?? existing?.name ?? suggested();
+  const [newId] = useState(newPlanId);
+  /** 계정의 일정을 불러오는 중: 덮어쓸 일정이 있는지 아직 모름 */
+  const waiting = busy || status === "loading";
   const [error, setError] = useState<MessageKey | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const full = list.length >= SAVED_MAX;
@@ -39,9 +44,9 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
   useBackClose(onClose);
 
   const submit = async (overwriteId?: string) => {
-    if (busy) return;
+    if (waiting) return;
     setBusy(true);
-    const r = await save(name.trim() || existing?.name || suggested(), snapshot, overwriteId);
+    const r = await save(name.trim() || existing?.name || suggested(), snapshot, newId, overwriteId);
     setBusy(false);
     if (!r.ok) {
       setError(`save.${r.reason}`);
@@ -95,7 +100,7 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
               <input
                 value={name}
                 maxLength={NAME_MAX}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setTyped(e.target.value)}
                 className="mt-1 w-full rounded-xl border-2 border-[#4a3426] bg-white px-3 py-2 text-base font-bold"
               />
             </label>
@@ -106,13 +111,13 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
               </p>
             )}
             {existing && (
-              <button type="submit" disabled={busy} className={`${button} bg-[#2477c9] text-white`}>
+              <button type="submit" disabled={waiting} className={`${button} bg-[#2477c9] text-white`}>
                 {t("save.overwrite")}
               </button>
             )}
             <button
               type={existing ? "button" : "submit"}
-              disabled={full || busy}
+              disabled={full || waiting}
               onClick={existing ? () => void submit() : undefined}
               className={`${button} ${existing ? "bg-white" : "bg-[#2477c9] text-white"}`}
             >

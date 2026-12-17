@@ -6,7 +6,7 @@ import { ATTRACTIONS } from "../src/data/attractions.ts";
 import { VISIT_DURATIONS } from "../src/data/visitDurations.ts";
 import { DAY_LIMIT, buildDay, planTrip, routeDay } from "../src/lib/itinerary.ts";
 import {
-  addDay, fromAuto, moveStop, parsePlan, removeDay, removeStop, setAnchor, setStyle, shiftStop, syncWithBucket, toEditedDays,
+  addDay, fromAuto, mainAnchor, moveStop, parsePlan, removeDay, removeStop, setAnchor, setStyle, shiftStop, syncWithBucket, toEditedDays,
 } from "../src/lib/planEdit.ts";
 import { DISTRICT_CENTERS, districtOf, zoneOf } from "../src/lib/zones.ts";
 
@@ -168,6 +168,19 @@ test("버킷 맞추기·옮기기·빼기·순서 바꾸기·Style 바꾸기", (
   assert.ok(DAY_LIMIT[styled.intensity]);
 });
 
+test("이미 고른 Style·숙소를 다시 눌러도 ▲▼ 순서 유지", () => {
+  const stops = ["p038", "p049", "p067", "p041"].map((id) => stopOf(POOL.find((a) => a.id === id)));
+  const plan = { v: 1, intensity: "normal", mode: "car", days: [["p041", "p038", "p067", "p049"]], anchors: ["", ""], createdAt: 1 };
+  assert.deepEqual(setStyle(plan, { intensity: "normal" }, { stops, anchorOf }), plan);
+  assert.deepEqual(setAnchor(plan, 0, "", { stops, anchorOf }), plan);
+});
+
+test("가장 많이 묵은 숙소: 첫날 출발·마지막 날 도착은 세지 않음", () => {
+  const plan = { v: 1, intensity: "normal", mode: "car", days: [[], []], anchors: ["동구", "해운대구", "동구"], createdAt: 1 };
+  assert.equal(mainAnchor(plan), "해운대구");
+  assert.equal(mainAnchor({ ...plan, days: [[]], anchors: ["동구", "동구"] }), "동구");
+});
+
 test("저장값 검사: 모양이 다르면 버림", () => {
   const ok = { v: 1, intensity: "normal", mode: "car", days: [["p001"], []], anchors: ["중구", "", "중구"], createdAt: 5 };
   assert.deepEqual(parsePlan(JSON.parse(JSON.stringify(ok))), ok);
@@ -176,7 +189,8 @@ test("저장값 검사: 모양이 다르면 버림", () => {
   assert.equal(parsePlan({ ...ok, days: [] }), null);
   assert.equal(parsePlan({ ...ok, days: [[1]] }), null);
   assert.equal(parsePlan({ ...ok, intensity: "x" }), null);
-  assert.equal(parsePlan({ ...ok, startDate: "내일" }), null);
+  // 날짜만 이상하면 날짜만 버림 (크롬은 연도를 6자리까지 받음)
+  assert.deepEqual(parsePlan({ ...ok, startDate: "20261-03-01" }), ok);
   assert.equal(parsePlan({ ...ok, startDate: "2027-03-01" })?.startDate, "2027-03-01");
   assert.equal(parsePlan(null), null);
   // 같은 방문지 두 번 → 처음 것만, 모르는 숙소 → ""

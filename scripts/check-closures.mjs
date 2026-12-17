@@ -44,6 +44,16 @@ test("일부 시설·연중무휴·법정공휴일", () => {
   assert.equal(on("- 공원 : 연중무휴- 케이블카 : 매주 월요일", "2027-03-08")?.level, "maybe");
   assert.equal(on("연중무휴", "2027-03-08"), null);
   assert.equal(on("매주 월요일 / 법정공휴일 / 개교기념일", "2027-08-16")?.level, "closed");
+  // 괄호 안의 "월요일이 법정공휴일이면"은 공휴일마다 쉰다는 뜻이 아님
+  const moved = "매주 월요일(단, 월요일이 법정공휴일인 경우 다음날 휴관) / 1월 1일";
+  assert.equal(on(moved, "2026-12-25"), null);
+  assert.equal(on(moved, "2026-10-05"), null);
+  assert.equal(on(moved, "2026-10-06")?.level, "closed");
+  const except = "매주 월요일 / 설·추석 연휴 / 법정공휴일 (단, 3·1절과 광복절은 개관)";
+  assert.equal(on(except, "2026-12-25")?.level, "closed");
+  assert.equal(on(except, "2027-08-15"), null);
+  assert.equal(on(except, "2026-03-01"), null);
+  assert.equal(on("※ 시설별 상이하므로 홈페이지 참고", "2027-02-07"), null);
 });
 
 test("실제 데이터: 요일 규칙 40곳 안팎을 읽고, 오류 없이 2026~2030 모든 날 계산", () => {

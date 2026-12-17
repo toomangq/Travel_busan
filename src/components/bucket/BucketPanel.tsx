@@ -34,7 +34,7 @@ const BOX_COLORS = {
 
 /** 내 버킷리스트: 열기 버튼 + 담은 명소만 모아 보는 패널 */
 export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode, onShowOnMap, onExitView, onRemoveRoute, onClearRoutes }: Props) {
-  const { t, byId, categories, routeById, routeGroups } = useI18n();
+  const { t, placeType, byId, categories, routeById, routeGroups } = useI18n();
   const { items, ready, remove, clear } = useBucket();
   const { owned } = useRouteSelection();
   const [open, setOpen] = useState(false);
@@ -259,7 +259,7 @@ export default function BucketPanel({ onSelect, onSelectPlace, onPlan, viewMode,
                           )}
                           <span className="min-w-0">
                             <span className="block truncate font-bold">{place!.name}</span>
-                            <span className="block truncate text-xs opacity-60">{place!.type}</span>
+                            <span className="block truncate text-xs opacity-60">{placeType(place!.type)}</span>
                           </span>
                         </button>
                         <button

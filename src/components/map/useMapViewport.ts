@@ -351,14 +351,34 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   const moved = useRef(0);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
 
+  /** 닿아 있는 손가락이 둘이면 그 둘로 확대 기준을 새로 잡음 */
+  const startGesture = () => {
+    const [a, b] = [...pointers.current.values()];
+    gesture.current = pointers.current.size === 2 ? { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 } : null;
+  };
+
+  // 드래그로 판단되기 전에 지도 밖에서 손을 떼면 svg 는 pointerup 을 받지 못함 → 여기서 정리 (안 하면 지도가 커서에 붙어 다님)
+  useEffect(() => {
+    const onUp = (e: PointerEvent) => {
+      if (!pointers.current.delete(e.pointerId)) return; // svg 가 이미 처리함
+      gesture.current = null;
+      if (!pointers.current.size && anim.current === null) settle();
+    };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [settle]);
+
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     stopAnim();
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 1) moved.current = 0;
     if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      gesture.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      startGesture();
       moved.current = Infinity; // 두 손가락 제스처 뒤에는 클릭으로 처리하지 않음
     }
   };
@@ -366,6 +386,11 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const prev = pointers.current.get(e.pointerId);
     if (!prev) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      pointers.current.delete(e.pointerId); // 브라우저 창 밖에서 버튼을 뗌
+      settle();
+      return;
+    }
     const cur = { x: e.clientX, y: e.clientY };
     pointers.current.set(e.pointerId, cur);
 
@@ -399,7 +424,7 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
 
   const endPointer = (e: React.PointerEvent<SVGSVGElement>) => {
     const had = pointers.current.delete(e.pointerId);
-    if (pointers.current.size < 2) gesture.current = null;
+    startGesture();
     if (!had || pointers.current.size > 0) return;
     // 모든 손가락을 뗐으면 최종 위치로 다시 그림
     if (anim.current === null) settle();

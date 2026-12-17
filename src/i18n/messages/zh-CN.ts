@@ -44,7 +44,7 @@ export const zhCN: Messages = {
   "bucket.exitView": "✕ 查看全部",
   "bucket.clear": "全部清空",
   "bucket.clearAria": "清空整个心愿单",
-  "bucket.clearConfirm": "要清空心愿单吗？",
+  "bucket.clearConfirm": "要清空心愿单吗？\n正在编辑的行程也会一并删除，已保存在“我的行程”中的行程会保留。",
   "bucket.empty": "心愿单还是空的。点击地图上的景点，再点卡片中的**加入**按钮试试吧。",
   "bucket.removeItem": "移除{name}",
   "bucket.addItem": "加入{name}",

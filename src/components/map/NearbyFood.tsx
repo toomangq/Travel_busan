@@ -71,6 +71,9 @@ export function loadFood(lang: Lang) {
   return p;
 }
 
+/** 전화 링크: "대표전화 051-…\\n안심번호 …"처럼 글자가 섞여 있어도 첫 번호만 */
+const telOf = (phone: string) => `tel:${phone.match(/\+?\d[\d -]*\d/)?.[0] ?? phone}`;
+
 /** 현재 언어의 맛집 목록 (받는 동안·실패하면 null) */
 export function useFoodData() {
   const { lang } = useI18n();
@@ -280,7 +283,7 @@ export default function NearbyFood({ lat, lng }: { lat: number; lng: number }) {
                     {f.hours && <Row label={t("food.hours")}>{f.hours}</Row>}
                     {f.phone && (
                       <Row label={t("card.phone")}>
-                        <a href={`tel:${f.phone.split(/[,~/\n]/)[0].trim()}`} className="underline decoration-dotted underline-offset-2">
+                        <a href={telOf(f.phone)} className="underline decoration-dotted underline-offset-2">
                           {f.phone}
                         </a>
                       </Row>
@@ -351,11 +354,12 @@ export function FoodPopup({ food: f, onClose }: { food: Food; onClose: () => voi
         {f.hours && <Row label={t("food.hours")}>{f.hours}</Row>}
         {f.phone && (
           <Row label={t("card.phone")}>
-            <a href={`tel:${f.phone.split(/[,~/\n]/)[0].trim()}`} className="underline decoration-dotted underline-offset-2">
+            <a href={telOf(f.phone)} className="underline decoration-dotted underline-offset-2">
               {f.phone}
             </a>
           </Row>
         )}
+        <Row label={t("card.address")}>{f.address}</Row>
         {f.koName && (
           <div lang="ko">
             <dt className="font-semibold opacity-60">한국어</dt>

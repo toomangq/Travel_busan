@@ -68,6 +68,8 @@ export function useBackClose(onClose: () => void) {
     if (!listening) {
       window.addEventListener("popstate", onPop);
       listening = true;
+      // 창을 연 채 새로고침하면 항목에 깊이가 남아 첫 뒤로 가기가 먹지 않음 → 지금 항목을 바닥으로
+      if (history.state?.[KEY]) history.replaceState({ ...history.state, [KEY]: 0 }, "");
     }
     const layer: Layer = { close: () => ref.current() };
     stack.push(layer);

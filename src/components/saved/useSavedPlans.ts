@@ -124,6 +124,8 @@ function subscribe(cb: () => void) {
   listeners.add(cb);
   if (!started) {
     started = true;
+    // 로그인하고 돌아옴: 그 사이 다른 탭이 (아직 로그인 전이라) 표시를 지웠을 수 있음
+    if (new URLSearchParams(window.location.search).has("plans")) mark(true);
     if (marked()) {
       account = { ...OUT, status: "loading" };
       void refresh();
@@ -196,10 +198,12 @@ async function onServer(body: object): Promise<Reply> {
 const REASONS = ["full", "missing", "login"] as const;
 export type SaveResult = { ok: true; id: string } | { ok: false; reason: "full" | "missing" | "blocked" | "login" | "server" };
 
-/** 새로 저장(overwriteId 없음) 또는 덮어쓰기. 다른 탭·기기에서 바뀌었을 수 있어 항상 지금 저장값 기준으로 */
-async function save(name: string, snap: PlanSnapshot, overwriteId?: string): Promise<SaveResult> {
+export const newPlanId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+/** newId 는 저장 창마다 하나: 서버에는 저장됐는데 답만 끊겨 다시 눌러도 같은 일정이 두 개가 되지 않게. 새로 저장(overwriteId 없음) 또는 덮어쓰기. 다른 탭·기기에서 바뀌었을 수 있어 항상 지금 저장값 기준으로 */
+async function save(name: string, snap: PlanSnapshot, newId: string, overwriteId?: string): Promise<SaveResult> {
   await loading;
-  const id = overwriteId ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const id = overwriteId ?? newId;
   if (onAccount()) {
     const r = await onServer({ op: "save", id, name, snap, overwrite: !!overwriteId });
     if (r.ok) return { ok: true, id };

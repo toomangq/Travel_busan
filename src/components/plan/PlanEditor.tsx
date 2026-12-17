@@ -147,6 +147,7 @@ export default function PlanEditor({ plan, locked, days, unplaced, skipped, kaka
           <span className={LABEL}>{t("edit.startDate")}</span>
           <input
             type="date"
+            max="9999-12-31" // 없으면 크롬에서 연도를 6자리까지 칠 수 있음
             value={plan.startDate ?? ""}
             onChange={(e) => {
               const next: EditedPlan = { ...plan, startDate: e.target.value };

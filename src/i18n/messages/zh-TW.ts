@@ -44,7 +44,7 @@ export const zhTW: Messages = {
   "bucket.exitView": "✕ 顯示全部",
   "bucket.clear": "全部清空",
   "bucket.clearAria": "清空口袋名單",
-  "bucket.clearConfirm": "要清空整份口袋名單嗎？",
+  "bucket.clearConfirm": "要清空整份口袋名單嗎？\n編輯中的行程也會一併刪除，已儲存在「我的行程」的行程會保留。",
   "bucket.empty": "還沒有加入任何地點。點選地圖上的景點，再按卡片上的**加入**按鈕試試看。",
   "bucket.removeItem": "移除{name}",
   "bucket.addItem": "加入{name}",

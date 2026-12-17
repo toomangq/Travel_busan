@@ -44,7 +44,7 @@ export const ko = {
   "bucket.exitView": "✕ 전체 보기",
   "bucket.clear": "전체 비우기",
   "bucket.clearAria": "버킷리스트 전체 비우기",
-  "bucket.clearConfirm": "버킷리스트를 모두 비울까요?",
+  "bucket.clearConfirm": "버킷리스트를 모두 비울까요?\n편집하던 일정도 함께 지워져요. ‘내 일정’에 저장한 일정은 그대로 남아요.",
   "bucket.empty": "아직 담은 곳이 없어요. 지도에서 명소를 눌러 카드의 **담기** 버튼을 눌러 보세요.",
   "bucket.removeItem": "{name} 빼기",
   "bucket.addItem": "{name} 담기",

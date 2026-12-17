@@ -44,7 +44,7 @@ export const ja: Messages = {
   "bucket.exitView": "✕ 全体表示",
   "bucket.clear": "すべて削除",
   "bucket.clearAria": "バケットリストを空にする",
-  "bucket.clearConfirm": "バケットリストの場所をすべて削除しますか?",
+  "bucket.clearConfirm": "バケットリストの場所をすべて削除しますか?\n編集中の旅程も一緒に削除されます。「マイプラン」に保存した旅程はそのまま残ります。",
   "bucket.empty": "まだ追加した場所がありません。地図で名所をタップし、カードの**追加**ボタンを押してみてください。",
   "bucket.removeItem": "{name}を外す",
   "bucket.addItem": "{name}を追加",

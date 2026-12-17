@@ -58,8 +58,9 @@ export async function POST(req: NextRequest) {
         moved = [];
         let next = list;
         for (const s of mine) {
-          const has = next.some((x) => x.id === s.id); // 전에 옮기다 끊긴 것: 두 번 넣지 않음
-          const added: SavedPlan[] | null = has ? next : addSaved(next, s.id, s.name, s, s.savedAt);
+          // 이미 있는 것(전에 옮기거나 저장하다 답이 끊김): 두 번 넣지 않고, 그 뒤 기기에서 더 고쳤으면 그 내용으로
+          const has = next.find((x) => x.id === s.id);
+          const added: SavedPlan[] | null = !has ? addSaved(next, s.id, s.name, s, s.savedAt) : s.savedAt > has.savedAt ? overwriteSaved(next, s.id, s.name, s, s.savedAt) : next;
           if (!added) break;
           next = added;
           moved.push(s.id);

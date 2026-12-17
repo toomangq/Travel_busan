@@ -44,7 +44,7 @@ export const en: Messages = {
   "bucket.exitView": "✕ View all",
   "bucket.clear": "Clear all",
   "bucket.clearAria": "Clear the entire Bucket List",
-  "bucket.clearConfirm": "Remove everything from your Bucket List?",
+  "bucket.clearConfirm": "Remove everything from your Bucket List?\nThe plan you're editing will be deleted too. Plans saved in My Plans will stay.",
   "bucket.empty": "Nothing here yet. Tap a sight on the map, then tap **Add** on its card.",
   "bucket.removeItem": "Remove {name}",
   "bucket.addItem": "Add {name}",
