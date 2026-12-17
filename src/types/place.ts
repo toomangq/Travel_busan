@@ -9,4 +9,6 @@ export type Place = {
   lat: number;
   lng: number;
   image?: string;
+  /** 이름·종류·주소가 적힌 언어 (저장한 뒤 다른 언어로 볼 때 알려 주려고) */
+  lang?: "ko" | "en" | "ja" | "zh-TW" | "zh-CN";
 };

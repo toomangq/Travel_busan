@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { LANG_NAMES } from "@/i18n/config";
 import { useI18n } from "@/i18n/I18nProvider";
 import { GREEN_PATH, LAND_PATH } from "@/data/busanMapPaths";
 import { DISTRICTS } from "@/data/districts";
@@ -16,6 +17,7 @@ import { LegRow, WalkBox } from "../plan/PlanDay";
 import StopFlow from "./StopFlow";
 import PlanLayer, { dayColor, type DayEnds } from "../plan/PlanLayer";
 import A4Preview, { A4_BODY_W } from "./A4Preview";
+import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
 
 // 카카오 값은 저장할 수 없어 보고서는 항상 추정 시간 (빈 조회표 = 추정)
@@ -71,7 +73,7 @@ function Photo({ src, name, credit }: { src: string; name: string; credit?: stri
 
 /** 방문지 하나: 사진 + 소개·주소 (걷기 루트는 루트 사진·설명과 지나는 명소 묶음) */
 function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number; place?: Place; closures?: DayClosures }) {
-  const { t, byId, categories, routeById, placeType, stop, duration, closure } = useI18n();
+  const { t, lang, byId, categories, routeById, placeType, stop, duration, closure } = useI18n();
   const shown = stop(s);
   if (s.walk) {
     const route = routeById.get(s.walk.routeId);
@@ -103,6 +105,11 @@ function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number;
           <h4 className="min-w-0 flex-1 font-extrabold break-keep">
             {shown.name}
             {kind && <span className="ml-1.5 text-xs font-semibold opacity-50">{kind}</span>}
+            {!a && place?.lang && place.lang !== lang && (
+              <span lang={place.lang} title={LANG_NAMES[place.lang]} className="ml-1.5 rounded-full border border-[#4a3426]/30 px-1.5 text-[10px] font-bold opacity-60">
+                🌐 {LANG_NAMES[place.lang]}
+              </span>
+            )}
           </h4>
           <span className="shrink-0 text-xs font-bold">{duration(s.stay)}</span>
         </div>
@@ -130,6 +137,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
   const { t, date, period: periodOf, pace, mode, district, stop, origin, duration, holiday } = useI18n();
   const [a4, setA4] = useState(false);
   useEscape(onClose, !a4);
+  useBackClose(onClose);
   const { plan, items, routes } = saved;
   const { days, ends, closures, missing } = useMemo(() => {
     const walks = routes.checked.flatMap((id) => ROUTE_BY_ID.get(id) ?? []).filter((r) => r.group === "walking");

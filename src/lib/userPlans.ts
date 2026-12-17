@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { MongoClient } from "mongodb";
+import { isLang } from "@/i18n/config";
 import { ROUTE_BY_ID } from "@/data/routes";
 import { ORIGINS } from "./planData";
 import { parseSaved, type SavedPlan } from "./savedPlans";
@@ -37,6 +38,7 @@ export function cleanPlans(raw: unknown): SavedPlan[] {
           address: text(p.address, 300),
           lat: p.lat,
           lng: p.lng,
+          ...(isLang(p.lang) && { lang: p.lang }),
           ...(typeof p.image === "string" && p.image.startsWith("https://") && { image: p.image.slice(0, 500) }),
         },
       }),

@@ -8,9 +8,20 @@ const Ctx = createContext<Localizer | null>(null);
 
 export function I18nProvider({ data, children }: { data: LangData; children: React.ReactNode }) {
   const value = useMemo(() => createLocalizer(data), [data]);
-  // 공유받은 /en 같은 주소로 처음 들어온 사람도 다음부터 그 언어로 (이미 고른 언어가 있으면 그대로 둠)
+  // 지금 보는 화면의 언어를 쿠키에 맞춰 둠: 공유받은 /en 주소, 뒤로 가기로 돌아온 화면, 다른 탭에서 바꾼 뒤 이 탭으로 돌아온 경우에도
+  // 로그인 취소 후 "/" 로 돌아올 때 화면과 다른 언어로 가지 않게
   useEffect(() => {
-    if (!document.cookie.split("; ").some((c) => c.startsWith(`${LANG_COOKIE}=`))) rememberLang(data.lang);
+    const sync = () => {
+      if (document.visibilityState === "hidden") return;
+      if (!document.cookie.split("; ").includes(`${LANG_COOKIE}=${data.lang}`)) rememberLang(data.lang);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pageshow", sync);
+    };
   }, [data.lang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

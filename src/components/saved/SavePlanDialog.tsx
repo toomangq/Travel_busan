@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages/ko";
 import { NAME_MAX, SAVED_MAX, defaultName, type PlanSnapshot } from "@/lib/savedPlans";
+import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
 import { useSavedPlans } from "./useSavedPlans";
 
@@ -35,6 +36,7 @@ export default function SavePlanDialog({ snapshot, onSaved, onOpenReport, onOpen
   const [savedId, setSavedId] = useState<string | null>(null);
   const full = list.length >= SAVED_MAX;
   useEscape(onClose);
+  useBackClose(onClose);
 
   const submit = async (overwriteId?: string) => {
     if (busy) return;

@@ -9,6 +9,7 @@ import type { DayClosures } from "@/lib/planClosures";
 import type { Place } from "@/types/place";
 import { dayColor, type DayEnds } from "../plan/PlanLayer";
 import StopFlow from "./StopFlow";
+import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
 
 // A4 (210×297mm) 를 96dpi 로. 미리보기와 PDF 가 같은 요소를 씀
@@ -226,6 +227,7 @@ export default function A4Preview(props: Props) {
   const { t } = i18n;
   const { name, onClose } = props;
   useEscape(onClose);
+  useBackClose(onClose);
   const blocks = buildBlocks(props, i18n);
   const measure = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);

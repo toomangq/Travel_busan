@@ -6,6 +6,7 @@ import { Rich, useI18n } from "@/i18n/I18nProvider";
 import { NAME_MAX, SAVED_MAX, type SavedPlan } from "@/lib/savedPlans";
 import type { LoginProvider } from "@/auth";
 import AccountBox from "./AccountBox";
+import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
 import { useSavedPlans } from "./useSavedPlans";
 
@@ -118,6 +119,7 @@ export default function MyPlansPanel({ covered, logins, loginFailed, onOpen, onC
   const { t } = useI18n();
   const { list, status } = useSavedPlans();
   useEscape(onClose, !covered);
+  useBackClose(onClose);
   return createPortal(
     <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-start" onClick={onClose}>
       <section

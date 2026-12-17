@@ -54,6 +54,7 @@ async function search(lang: Lang, q: string, key: string): Promise<Place[]> {
       lat: Number(it.mapy),
       lng: Number(it.mapx),
       image: it.firstimage ? it.firstimage.replace(/^http:/, "https:") : undefined,
+      lang,
     }));
 }
 
