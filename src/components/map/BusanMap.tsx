@@ -244,7 +244,11 @@ export default function BusanMap({ title, logins }: { title: React.ReactNode; lo
   // 모바일: 화면(일정 창·편집 화면·접기·Day·명소 카드)이 바뀔 때마다 다시 그리게 함
   useEffect(() => {
     if (window.innerWidth < 640) repaint();
-  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, selected, placeId, foodId, routeId, checkedRoutes, kakao.loading, plan.days]);
+  }, [repaint, planOpen, editing, planCollapsed, planDay, viewMode, checkedRoutes, kakao.loading, plan.days]);
+  // 카드(명소·장소·맛집·루트)만 열고 닫을 때는 투명도를 건드리지 않는 가벼운 방식으로 (전체가 깜빡이지 않게)
+  useEffect(() => {
+    if (window.innerWidth < 640) repaint(true);
+  }, [repaint, selected, placeId, foodId, routeId]);
 
   const u = cam.u;
   // 축소 상태에서는 구·군 이름만, 확대하면 명소 마커로 자연스럽게 전환

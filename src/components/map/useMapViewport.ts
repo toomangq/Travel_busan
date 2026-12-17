@@ -286,7 +286,8 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
   // 모바일 앱 안 브라우저는 화면이 바뀌거나 다른 앱에 다녀오면 다시 그리지 않고 비워 두는 경우가 있음
   // (드래그하면 돌아옴) → 지도를 아주 살짝 움직였다 되돌려 다시 그리게 함
   const repaintTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const repaint = useCallback(() => {
+  /** soft: 명소·장소 카드처럼 지도 위에 얹은 카드만 열고 닫을 때. 투명도(0.99)는 건드리지 않고 지도만 살짝 밀었다 되돌림 (투명도를 바꾸면 모바일에서 화면 전체가 한 번 깜빡임) */
+  const repaint = useCallback((soft = false) => {
     /** 일정 시트의 스크롤 목록([data-scroll])도 1px 밀었다 되돌림. 값: 원래 위치 */
     const scrolled = new Map<HTMLElement, number>();
     const nudgeLists = (on: boolean) => {
@@ -307,15 +308,18 @@ export function useMapViewport({ width, height, minUnitsPerPx = 0.18 }: Options)
       const box = containerRef.current;
       const stage = stageRef.current;
       if (!box || !stage) return;
-      box.style.opacity = on ? "0.99" : "";
-      nudgeLists(on);
+      if (!soft) {
+        box.style.opacity = on ? "0.99" : "";
+        nudgeLists(on);
+      }
       if (on) stage.style.transform = "translate3d(0, 0.5px, 0)";
       else applyTransform();
     };
     repaintTimers.current.forEach(clearTimeout);
     nudgeLists(false); // 앞선 호출이 되돌리기 전에 끊겼으면 먼저 되돌림
+    if (soft && containerRef.current) containerRef.current.style.opacity = ""
     // 바뀐 직후에는 그리기가 무시될 수 있어 전환이 끝난 뒤(0.4초) 한 번 더
-    repaintTimers.current = [0, 400].flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
+    repaintTimers.current = (soft ? [0] : [0, 400]).flatMap((at) => [setTimeout(() => nudge(true), at), setTimeout(() => nudge(false), at + 80)]);
   }, [applyTransform]);
 
   useEffect(() => {
