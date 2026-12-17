@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ATTRACTIONS } from "@/data/attractions";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Lang } from "@/i18n/config";
+import type { Stop } from "@/lib/itinerary";
 import { googleMapUrl, kakaoPlaceUrl } from "@/lib/kakaoLink";
 
 /** public/data/food/<언어>.json 한 줄 (scripts/food/build.mjs 가 만듦) */
@@ -44,8 +45,8 @@ export function loadFood(lang: Lang) {
   return p;
 }
 
-/** 직선거리 500m 안에서 가까운 순서로 최대 max 곳 */
-function useNearby(lat: number, lng: number, max: number) {
+/** 현재 언어의 맛집 목록 (받는 동안·실패하면 null) */
+export function useFoodData() {
   const { lang } = useI18n();
   const [all, setAll] = useState<Food[] | null>(null);
   useEffect(() => {
@@ -58,12 +59,64 @@ function useNearby(lat: number, lng: number, max: number) {
       alive = false;
     };
   }, [lang]);
+  return all;
+}
 
+/** 직선거리 500m 안에서 가까운 순서로 최대 max 곳 */
+export function nearestFood(all: Food[] | null, lat: number, lng: number, max: number) {
   return (all ?? [])
     .map((f) => ({ f, km: Math.hypot((f.lat - lat) * 111, (f.lng - lng) * 91) }))
     .filter((x) => x.km <= MAX_KM)
     .sort((a, b) => a.km - b.km)
     .slice(0, max);
+}
+
+function useNearby(lat: number, lng: number, max: number) {
+  return nearestFood(useFoodData(), lat, lng, max);
+}
+
+export type FoodGroup = { label?: string; foods: Food[] };
+
+/** 보고서용: 방문지(걷기 루트면 지나는 명소마다)의 근처 맛집 3곳. 실제 좌표가 없는 명소는 뺌 */
+export function foodGroups(all: Food[] | null, s: Stop): FoodGroup[] {
+  if (!all) return [];
+  const spots = s.walk
+    ? (s.walk.reversed ? [...s.walk.members].reverse() : s.walk.members).map((m) => ({ id: m.id, label: m.name }))
+    : [{ id: s.id, label: undefined as string | undefined }];
+  return spots.flatMap(({ id, label }) => {
+    const a = ATTRACTIONS.find((x) => x.id === id);
+    if (s.walk && (a?.lat == null || a?.lng == null)) return [];
+    if (!s.walk && a && (a.lat == null || a.lng == null)) return [];
+    const foods = nearestFood(all, a?.lat ?? s.lat, a?.lng ?? s.lng, 3).map((x) => x.f);
+    return foods.length ? [{ label, foods }] : [];
+  });
+}
+
+/** 보고서·A4 용 정적 목록: 방문지 아래에 작게 (링크·펼침 없음) */
+export function StaticFood({ groups, className = "" }: { groups: FoodGroup[]; className?: string }) {
+  const { t } = useI18n();
+  if (!groups.length) return null;
+  return (
+    <div className={`mt-1.5 border-t border-dashed border-[#4a3426]/20 pt-1 text-[10.5px] leading-snug break-keep text-[#3b2a1e]/70 ${className}`}>
+      <p className="font-bold">
+        <span aria-hidden="true">🍽 </span>
+        {t("food.planTitle")}
+      </p>
+      {groups.map((g, i) => (
+        <p key={i}>
+          {g.label && <span className="font-bold">{g.label}: </span>}
+          {g.foods.map((f, j) => (
+            <span key={f.id}>
+              {j > 0 && " · "}
+              <span aria-hidden="true">{CAT_STYLE[f.cat].icon} </span>
+              {f.name}
+              {f.menu && <span className="opacity-70"> ({f.menu.replace(/\s+/g, " ").slice(0, 22)})</span>}
+            </span>
+          ))}
+        </p>
+      ))}
+    </div>
+  );
 }
 
 /** 일정의 명소 줄 아래 '추천 맛집': 이름·분류·대표 메뉴만 작게 3곳 */

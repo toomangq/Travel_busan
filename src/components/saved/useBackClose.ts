@@ -5,42 +5,57 @@ import { useEffect, useRef } from "react";
 /**
  * 브라우저 '뒤로 가기'로 맨 위 창만 닫기.
  * 보고서·내 일정 같은 창은 주소가 안 바뀌어 히스토리 항목이 없었고, 뒤로 가기를 누르면 창이 아니라 앞 페이지(다른 언어 지도 등)로 나갔음.
- * 창이 열려 있는 동안 히스토리 항목을 하나씩 쌓고, 뒤로 가기가 오면 맨 위 창만 닫는다.
- * 창을 버튼·Esc 로 닫으면 쌓아 둔 항목도 함께 되돌린다.
+ *
+ * 열린 창 수(stack)만큼 히스토리 항목(entries)을 쌓아 둠. 항목은 모두 같은 것이라 '수'만 맞추면 되고,
+ * 맞추는 일은 reconcile 한 곳에서만 함: 창이 닫히며 항목을 되돌리는 일과 다른 창이 열리며 항목을 쌓는 일이
+ * 같은 순간에 오면 서로 상쇄돼 아무것도 안 함 (저장 창 → 보고서처럼 창이 바로 이어서 바뀔 때 뒤로 가 버리던 문제).
  */
-type Layer = { close: () => void; dead: boolean };
-
-const stack: Layer[] = [];
-let listening = false;
-let pendingBack = 0;
-let backTimer: ReturnType<typeof setTimeout> | null = null;
+type Layer = { close: () => void };
 
 const KEY = "tbLayer";
+const stack: Layer[] = []; // 열려 있는 창 (아래부터)
+let entries = 0; // 우리가 쌓아 둔 히스토리 항목 수
+let busy = false; // history.go 가 끝나기(popstate)를 기다리는 중
+let timer: ReturnType<typeof setTimeout> | null = null;
+let listening = false;
 
-function onPop(e: PopStateEvent) {
-  // 쌓은 항목의 깊이. 앞으로 가기(깊이가 같거나 큼)와 우리가 직접 되돌린 경우(이미 stack 이 줄어 있음)는 건드리지 않음
-  const depth = typeof e.state?.[KEY] === "number" ? e.state[KEY] : 0;
-  while (stack.length > depth) {
-    const layer = stack.pop()!;
-    if (!layer.dead) layer.close();
+function schedule() {
+  timer ??= setTimeout(() => {
+    timer = null;
+    reconcile();
+  }, 0);
+}
+
+function reconcile() {
+  if (busy) return; // 되돌리는 중에는 끝난 뒤 다시 맞춤
+  while (entries < stack.length) {
+    entries++;
+    history.pushState({ ...(history.state ?? {}), [KEY]: entries }, "");
+  }
+  if (entries > stack.length) {
+    const k = entries - stack.length;
+    entries = stack.length;
+    busy = true;
+    history.go(-k);
+    setTimeout(() => {
+      if (!busy) return;
+      busy = false; // popstate 가 안 와도 멈춰 있지 않게
+      reconcile();
+    }, 600);
   }
 }
 
-function release(layer: Layer) {
-  layer.dead = true;
-  let n = 0;
-  while (stack.length && stack[stack.length - 1].dead) {
-    stack.pop();
-    n++;
+function onPop(e: PopStateEvent) {
+  if (busy) {
+    busy = false; // 우리가 되돌린 것
+    reconcile();
+    return;
   }
-  if (!n) return;
-  pendingBack += n;
-  backTimer ??= setTimeout(() => {
-    const k = pendingBack;
-    pendingBack = 0;
-    backTimer = null;
-    if (k > 0) history.go(-k);
-  }, 0);
+  // 사용자가 뒤로·앞으로 감. 항목의 깊이만큼만 창을 남김
+  const depth = typeof e.state?.[KEY] === "number" ? e.state[KEY] : 0;
+  entries = depth;
+  while (stack.length > depth) stack.pop()!.close();
+  schedule(); // 앞으로 가기로 항목이 남아 돌아왔으면 다시 맞춤
 }
 
 /** 이 컴포넌트가 화면에 있는 동안(=창이 열려 있는 동안) 뒤로 가기로 onClose 가 불리게 함 */
@@ -50,20 +65,17 @@ export function useBackClose(onClose: () => void) {
     ref.current = onClose;
   });
   useEffect(() => {
-    // 개발 모드(StrictMode)의 즉시 해제·재등록 때 항목이 두 번 쌓이지 않게 한 박자 늦춰 쌓음
-    let layer: Layer | null = null;
-    const id = setTimeout(() => {
-      if (!listening) {
-        window.addEventListener("popstate", onPop);
-        listening = true;
-      }
-      layer = { close: () => ref.current(), dead: false };
-      stack.push(layer);
-      history.pushState({ ...(history.state ?? {}), [KEY]: stack.length }, "");
-    }, 0);
+    if (!listening) {
+      window.addEventListener("popstate", onPop);
+      listening = true;
+    }
+    const layer: Layer = { close: () => ref.current() };
+    stack.push(layer);
+    schedule();
     return () => {
-      clearTimeout(id);
-      if (layer && !layer.dead) release(layer);
+      const i = stack.indexOf(layer);
+      if (i >= 0) stack.splice(i, 1);
+      schedule();
     };
   }, []);
 }

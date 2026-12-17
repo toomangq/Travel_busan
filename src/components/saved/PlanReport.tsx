@@ -14,6 +14,7 @@ import { editedTrip, toStops } from "@/lib/planData";
 import type { SavedPlan } from "@/lib/savedPlans";
 import type { Place } from "@/types/place";
 import { LegRow, WalkBox } from "../plan/PlanDay";
+import { foodGroups, StaticFood, useFoodData, type Food } from "../map/NearbyFood";
 import StopFlow from "./StopFlow";
 import PlanLayer, { dayColor, type DayEnds } from "../plan/PlanLayer";
 import A4Preview, { A4_BODY_W } from "./A4Preview";
@@ -72,7 +73,7 @@ function Photo({ src, name, credit }: { src: string; name: string; credit?: stri
 }
 
 /** 방문지 하나: 사진 + 소개·주소 (걷기 루트는 루트 사진·설명과 지나는 명소 묶음) */
-function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number; place?: Place; closures?: DayClosures }) {
+function StopCard({ s, n, d, place, closures, food }: { s: Stop; n: number; d: number; place?: Place; closures?: DayClosures; food: Food[] | null }) {
   const { t, lang, byId, categories, routeById, placeType, stop, duration, closure } = useI18n();
   const shown = stop(s);
   if (s.walk) {
@@ -86,6 +87,9 @@ function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number;
             <p className="text-sm leading-relaxed break-keep">{route.description}</p>
           </li>
         )}
+        <li className="px-2">
+          <StaticFood groups={foodGroups(food, s)} className="mt-0" />
+        </li>
       </>
     );
   }
@@ -118,6 +122,7 @@ function StopCard({ s, n, d, place, closures }: { s: Stop; n: number; d: number;
         {shown.note && <p className="mt-1 text-xs opacity-60">{shown.note}</p>}
         {address && <p className="mt-1.5 text-xs break-keep opacity-70">📍 {address}</p>}
         {a?.phone && <p className="mt-0.5 text-xs opacity-70">📞 {a.phone}</p>}
+        <StaticFood groups={foodGroups(food, s)} />
       </div>
     </li>
   );
@@ -136,6 +141,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPlan; onEdit: () => void; onClose: () => void }) {
   const { t, date, period: periodOf, pace, mode, district, stop, origin, duration, holiday } = useI18n();
   const [a4, setA4] = useState(false);
+  const food = useFoodData();
   useEscape(onClose, !a4);
   useBackClose(onClose);
   const { plan, items, routes } = saved;
@@ -239,7 +245,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
                     return (
                       <div key={s.id} className="contents">
                         {leg && from && <LegRow leg={leg} from={from} to={entryOf(s)} mode={plan.mode} />}
-                        <StopCard s={s} n={i + 1} d={d} place={places.get(s.id)} closures={c} />
+                        <StopCard s={s} n={i + 1} d={d} place={places.get(s.id)} closures={c} food={food} />
                       </div>
                     );
                   })}
@@ -267,6 +273,7 @@ export default function PlanReport({ saved, onEdit, onClose }: { saved: SavedPla
           days={days}
           ends={ends}
           closures={closures}
+          food={food}
           places={places}
           startDate={plan.startDate}
           mode={plan.mode}

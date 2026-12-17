@@ -154,7 +154,7 @@ export default function PlanDay({ d, day, start, end, mode, intensity, active, o
  * 걷기 루트 묶음: 버킷리스트 묶음과 같은 푸른 점선 박스. 소요 시간은 루트 전체로 한 번,
  * 안에는 걷는 방향대로 시작점 → 지나는 명소 → 종착점 (휴무인 명소는 그 줄에 표시)
  */
-export function WalkBox({ s, n, d, closures, actions, food }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode; /** 명소마다 근처 맛집 (일정 화면에서만, 저장 보고서에는 없음) */ food?: boolean }) {
+export function WalkBox({ s, n, d, closures, actions, food }: { s: Stop; n: number; d: number; closures?: DayClosures; actions?: ReactNode; /** 명소마다 근처 맛집을 눌러 펼침 (일정 화면 전용. 보고서·A4 는 StaticFood 로 정적 표시) */ food?: boolean }) {
   const { t, duration, closure, stop } = useI18n();
   const w = stop(s).walk!;
   const members = w.reversed ? [...w.members].reverse() : w.members;

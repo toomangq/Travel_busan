@@ -11,6 +11,7 @@ import { dayColor, type DayEnds } from "../plan/PlanLayer";
 import StopFlow from "./StopFlow";
 import { useBackClose } from "./useBackClose";
 import { useEscape } from "./useEscape";
+import { foodGroups, StaticFood, type Food } from "../map/NearbyFood";
 
 // A4 (210×297mm) 를 96dpi 로. 미리보기와 PDF 가 같은 요소를 씀
 const PAGE_W = 794;
@@ -62,7 +63,7 @@ function legBlock(key: string, leg: Leg, mode: TravelMode, { t, mode: modeName, 
   };
 }
 
-function stopBlock(raw: Stop, n: number, d: number, i18n: Localizer, place?: Place, closures?: DayClosures): Block {
+function stopBlock(raw: Stop, n: number, d: number, i18n: Localizer, food: Food[] | null, place?: Place, closures?: DayClosures): Block {
   const { t, byId, categories, routeById, placeType, duration, closure } = i18n;
   const s = i18n.stop(raw);
   const w = s.walk;
@@ -102,6 +103,7 @@ function stopBlock(raw: Stop, n: number, d: number, i18n: Localizer, place?: Pla
           {(address || a?.phone) && (
             <p className="mt-1 text-[10.5px] break-keep text-[#3b2a1e]/60">{[address, a?.phone].filter(Boolean).join("  ·  ")}</p>
           )}
+          <StaticFood groups={foodGroups(food, s)} />
         </div>
         <Thumb src={w ? route?.image : (a?.image ?? place?.image)} />
       </div>
@@ -116,13 +118,14 @@ type Props = {
   days: DayPlan[];
   ends: DayEnds[];
   closures: DayClosures[] | null;
+  food: Food[] | null;
   places: Map<string, Place>;
   startDate?: string;
   mode: TravelMode;
   onClose: () => void;
 };
 
-function buildBlocks({ name, facts, map, days, ends, closures, places, startDate, mode }: Props, i18n: Localizer): Block[] {
+function buildBlocks({ name, facts, map, days, ends, closures, food, places, startDate, mode }: Props, i18n: Localizer): Block[] {
   const { t, date, stop, origin, duration, holiday } = i18n;
   const blocks: Block[] = [
     {
@@ -182,7 +185,7 @@ function buildBlocks({ name, facts, map, days, ends, closures, places, startDate
       const leg = day.legs[i];
       if (leg && (i || start)) blocks.push(legBlock(`d${d}-l${i}`, leg, mode, i18n));
       else if (i) blocks.push({ key: `d${d}-gap${i}`, keep: true, node: <div className="h-2" /> });
-      blocks.push(stopBlock(s, i + 1, d, i18n, places.get(s.id), c));
+      blocks.push(stopBlock(s, i + 1, d, i18n, food, places.get(s.id), c));
     });
     if (!day.stops.length) blocks.push({ key: `d${d}-empty`, node: <p className="py-2 text-[11.5px] text-[#3b2a1e]/60">{t("plan.emptyDay")}</p> });
     if (end) {
@@ -247,7 +250,7 @@ export default function A4Preview(props: Props) {
     const els = measure.current?.children;
     if (!els) return;
     setPages(paginate(Array.from(els, (el) => el.getBoundingClientRect().height), buildBlocks(props, i18n)));
-  }, [props.days, fontsReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [props.days, props.food, fontsReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
     if (!root.current || state === "saving") return;
